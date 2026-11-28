@@ -1565,3 +1565,32 @@
     max-width: 66px !important;
   }
 }
+
+
+/* Más espacio útil para explorar productos en el selector móvil */
+@media (max-width: 600px) {
+  .combo-selector__container { display:flex!important; flex-direction:column!important; height:100dvh!important; max-height:100dvh!important; min-height:0!important; overflow:hidden!important; }
+  .combo-selector__header,.combo-selector__categories,.combo-selector__search,.combo-selector__selected,.combo-selector__footer { flex-shrink:0!important; }
+  .combo-selector__header { padding:9px 12px!important; gap:8px!important; }
+  .combo-selector__header-main { gap:5px!important; }
+  .combo-selector__header h3 { font-size:.94rem!important; line-height:1.2!important; }
+  .combo-selector__home { min-height:30px!important; padding:5px 9px!important; }
+  .combo-selector__categories { padding:7px 10px!important; gap:7px!important; }
+  .combo-selector__cat { padding:8px 13px!important; font-size:.82rem!important; }
+  .combo-selector__search { flex:0 0 auto!important; min-height:46px!important; margin:8px 10px 6px!important; padding:0 12px!important; }
+  .combo-selector__search input { height:42px!important; font-size:.9rem!important; }
+  .combo-selector__products { flex:1 1 0%!important; min-height:110px!important; height:auto!important; overflow-y:auto!important; overflow-x:hidden!important; -webkit-overflow-scrolling:touch!important; overscroll-behavior:contain!important; align-content:start!important; padding:8px 10px 12px!important; gap:9px!important; }
+  .combo-selector__product { min-height:88px!important; padding:8px!important; }
+  .combo-selector__product > img { width:62px!important; height:62px!important; min-width:62px!important; max-width:62px!important; }
+  .combo-selector__selected { gap:6px!important; padding:7px 10px!important; }
+  .combo-selector__selected-heading { font-size:.8rem!important; }
+  .combo-selector__selected-heading strong { font-size:.86rem!important; }
+  .combo-selector__selected-list { gap:7px!important; padding:1px 1px 3px!important; }
+  #comboSelectorSelected .combo-selector__selected-item { min-height:70px!important; }
+  #comboSelectorSelected .combo-selector__selected-thumb { width:46px!important; height:46px!important; min-height:46px!important; flex-basis:46px!important; }
+  #comboSelectorSelected .combo-selector__selected-name { font-size:10px!important; }
+  .combo-selector__footer { padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px))!important; }
+  .combo-selector__summary span:first-child { font-size:.76rem!important; }
+  .combo-selector__summary span:last-child { font-size:1.25rem!important; }
+  .combo-selector__view-btn { min-height:42px!important; padding:9px 13px!important; }
+}
