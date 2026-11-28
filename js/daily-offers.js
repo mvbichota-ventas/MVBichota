@@ -52,15 +52,21 @@
         .maybeSingle();
 
       if (settingResult.error) throw settingResult.error;
-      const config = settingResult.data?.setting_value;
+      let config = settingResult.data?.setting_value;
+      // Compatibilidad con filas antiguas que guardaron el JSON como texto.
+      if (typeof config === 'string') {
+        try { config = JSON.parse(config); } catch (_) { config = null; }
+      }
+      const active = config?.active === true || config?.active === 'true' || config?.active === 1;
       const selectedOffers = Array.isArray(config?.products) ? config.products : [];
 
-      if (config?.active !== true || !selectedOffers.length) {
+      if (!active || !selectedOffers.length) {
         grid.innerHTML = '<p class="daily-offers__empty">Próximamente encontrarás aquí nuestras ofertas especiales.</p>';
         return;
       }
 
-      const endTime = Date.parse(config.endsAt || '');
+      const fallbackEnd = config.startsAt && config.durationHours ? Date.parse(config.startsAt) + Number(config.durationHours) * 3600000 : NaN;
+      const endTime = Date.parse(config.endsAt || '') || fallbackEnd;
       if (!Number.isFinite(endTime) || endTime <= Date.now()) {
         grid.innerHTML = '<p class="daily-offers__empty">Las ofertas publicadas han finalizado. Muy pronto tendremos nuevas promociones.</p>';
         return;
@@ -68,7 +74,7 @@
 
       // El administrador guarda el UUID real de Supabase (products.id).
       // Consultamos esos UUID directamente, sin depender de la caché del catálogo.
-      const productIds = [...new Set(selectedOffers.map(item => String(item.productId || '')).filter(Boolean))];
+      const productIds = [...new Set(selectedOffers.map(item => String(item.productId || item.product_id || item.id || '')).filter(Boolean))];
       if (!productIds.length) {
         grid.innerHTML = '<p class="daily-offers__empty">No se encontraron productos vinculados a estas ofertas.</p>';
         return;
@@ -83,7 +89,8 @@
       const products = productResult.data || [];
 
       const offers = selectedOffers.map(offer => {
-        const product = products.find(item => String(item.id) === String(offer.productId));
+        const offerProductId = offer.productId || offer.product_id || offer.id;
+        const product = products.find(item => String(item.id) === String(offerProductId));
         const discount = Number(offer.discount);
         if (!product || product.is_available === false || Number(product.stock || 0) <= 0 ||
             !Number.isFinite(discount) || discount <= 0 || discount > 90) return null;
