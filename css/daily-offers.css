@@ -290,3 +290,51 @@
   #dailyOffers .daily-offer-card__image{width:82px;height:108px}
   #dailyOffers .daily-offer-card__add{font-size:11px}
 }
+
+
+/* FIX móvil: forzar visibilidad y ancho real del bloque y las tarjetas */
+#dailyOffers:not([hidden]){
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+  width:100%!important;
+  max-width:100%!important;
+  box-sizing:border-box!important;
+}
+#dailyOffers:not([hidden]) .daily-offers__inner,
+#dailyOffers:not([hidden]) .daily-offers__grid{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+@media screen and (max-width:760px){
+  body #dailyOffers:not([hidden]){display:block!important;margin:20px 0 28px!important;padding:22px 12px!important;overflow:visible!important}
+  body #dailyOffers:not([hidden]) .daily-offers__grid{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    justify-content:stretch!important;
+    gap:12px!important;
+  }
+  body #dailyOffers:not([hidden]) .daily-offer-card{
+    display:grid!important;
+    grid-template-columns:88px minmax(0,1fr)!important;
+    grid-template-rows:auto auto auto auto!important;
+    align-items:center!important;
+    gap:5px 11px!important;
+    width:100%!important;
+    min-width:0!important;
+    min-height:126px!important;
+    padding:10px!important;
+    box-sizing:border-box!important;
+  }
+  body #dailyOffers:not([hidden]) .daily-offer-card__image{
+    grid-column:1!important;grid-row:1/5!important;
+    width:88px!important;height:108px!important;
+    margin:0!important;padding:4px!important;
+  }
+  body #dailyOffers:not([hidden]) .daily-offer-card__image img{width:100%!important;height:100%!important;object-fit:contain!important}
+  body #dailyOffers:not([hidden]) .daily-offer-card__name{grid-column:2!important;min-height:0!important;margin:0!important;font-size:14px!important}
+  body #dailyOffers:not([hidden]) .daily-offer-card__prices{grid-column:2!important;margin:0!important}
+  body #dailyOffers:not([hidden]) .daily-offer-card__brand{grid-column:2!important;justify-self:start!important;margin:0!important}
+  body #dailyOffers:not([hidden]) .daily-offer-card__actions{grid-column:2!important;align-self:end!important;margin:0!important}
+}
+@media screen and (max-width:360px){
+  body #dailyOffers:not([hidden]) .daily-offer-card{grid-template-columns:76px minmax(0,1fr)!important;column-gap:8px!important}
+  body #dailyOffers:not([hidden]) .daily-offer-card__image{width:76px!important;height:98px!important}
+}
