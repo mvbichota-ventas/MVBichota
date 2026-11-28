@@ -202,9 +202,10 @@ class Checkout {
         const waWindow=window.open('about:blank','_blank');
         if(waWindow){try{waWindow.document.write('<p style="font-family:Arial;padding:24px">Guardando tu pedido…</p>')}catch(_){}}
         if(button){button.disabled=true;button.dataset.originalText=button.textContent;button.textContent='Guardando pedido…';}
+        let cart=null,customerInfo=null;
         try{
-            const fd=new FormData(form),cart=window.mvCart;
-            const customerInfo={name:String(fd.get('name')||'').trim(),phone:String(fd.get('phone')||'').trim(),
+            const fd=new FormData(form);cart=window.mvCart;
+            customerInfo={name:String(fd.get('name')||'').trim(),phone:String(fd.get('phone')||'').trim(),
                 municipality:String(fd.get('municipality')||'').trim(),address:String(fd.get('address')||'').trim(),
                 reference:String(fd.get('reference')||'').trim(),
                 paymentMethod:this.paymentMethods.find(m=>m.id===this.selectedPaymentMethod)?.name||this.selectedPaymentMethod||'No especificado',
