@@ -1175,70 +1175,196 @@
 }
 
 
-/* Ajuste de distribución: imagen, nombre/precio y acción siempre alineados */
+/* =========================================================
+   Selector de combos: tarjetas estables y responsive
+   Mantiene la estructura y eventos generados por combo-bar.js.
+   ========================================================= */
+.combo-selector__products {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    align-content: start;
+    gap: 14px;
+    min-width: 0;
+}
 .combo-selector__product {
-    display: grid !important;
+    display: grid;
     grid-template-columns: 76px minmax(0, 1fr) auto;
     align-items: center;
-    column-gap: 14px;
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+    min-height: 112px;
+    box-sizing: border-box;
+    padding: 12px;
+    overflow: hidden;
 }
 .combo-selector__product > img {
+    display: block;
     grid-column: 1;
     grid-row: 1;
     width: 76px;
     height: 76px;
-    min-width: 76px;
-    object-fit: cover;
+    min-width: 0;
+    max-width: 100%;
+    object-fit: contain;
+    object-position: center;
+    border-radius: 10px;
+    background: #f7f5f3;
 }
 .combo-selector__product-info {
     grid-column: 2;
     grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
     min-width: 0;
-    overflow-wrap: anywhere;
+    width: auto;
+    overflow: hidden;
 }
 .combo-selector__product-info h4 {
+    display: block;
+    max-width: 100%;
     margin: 0;
+    font-size: .96rem;
     line-height: 1.3;
-    overflow-wrap: anywhere;
+    font-weight: 700;
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: break-word;
+    hyphens: auto;
 }
 .combo-selector__product-price {
-    margin: 3px 0 0;
+    max-width: 100%;
+    margin: 0;
+    font-size: .88rem;
     line-height: 1.35;
     white-space: normal;
-    overflow-wrap: anywhere;
+    word-break: normal;
+    overflow-wrap: break-word;
 }
 .combo-selector__product-actions {
     grid-column: 3;
     grid-row: 1;
-    margin-left: 0;
     justify-self: end;
-    white-space: nowrap;
+    align-self: center;
+    min-width: 0;
+    max-width: 150px;
+    margin: 0;
 }
 .combo-selector__add-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 7px;
+    width: auto;
+    max-width: 100%;
     min-width: 108px;
+    min-height: 42px;
+    padding: 9px 12px;
+    white-space: normal;
+    line-height: 1.2;
+    text-align: center;
+}
+.combo-selector__add-btn svg {
+    flex: 0 0 17px;
+    width: 17px;
+    height: 17px;
 }
 .combo-selector__qty {
     display: flex;
     align-items: center;
     justify-content: center;
+    gap: 6px;
+    min-width: 0;
 }
-.combo-selector__products {
-    align-content: start;
+.combo-selector__qty-btn {
+    flex: 0 0 34px;
 }
-@media (max-width: 520px) {
+.combo-selector__products,
+.combo-selector__product,
+.combo-selector__product * {
+    box-sizing: border-box;
+}
+.combo-selector__empty {
+    grid-column: 1 / -1;
+    min-width: 0;
+}
+
+/* Miniaturas de los productos ya agregados al combo */
+#comboSelectorSelected .combo-selector__selected-list {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    min-width: 0;
+    min-height: 0;
+    padding: 2px 1px 4px;
+    overflow-x: auto;
+    overflow-y: visible;
+}
+#comboSelectorSelected .combo-selector__selected-item {
+    display: flex;
+    flex: 0 0 62px;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    width: 62px;
+    min-height: 0;
+    height: auto;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    background: transparent;
+}
+#comboSelectorSelected .combo-selector__selected-thumb {
+    position: relative;
+    display: block;
+    flex: 0 0 46px;
+    width: 46px;
+    height: 46px;
+    min-height: 46px;
+    padding: 2px;
+    border: 1px solid #e7d0d0;
+    border-radius: 9px;
+    background: #fff;
+}
+#comboSelectorSelected .combo-selector__selected-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 6px;
+    object-fit: contain;
+}
+#comboSelectorSelected .combo-selector__selected-name {
+    display: block;
+    position: static;
+    width: 100%;
+    max-width: 62px;
+    margin: 0;
+    padding: 0;
+    font-size: 10px;
+    line-height: 1.2;
+    text-align: center;
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: break-word;
+}
+
+/* Tablets */
+@media (min-width: 601px) and (max-width: 900px) {
+    .combo-selector__products {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    }
     .combo-selector__product {
-        grid-template-columns: 62px minmax(0, 1fr);
-        row-gap: 8px;
-        column-gap: 11px;
+        grid-template-columns: 68px minmax(0, 1fr);
+        gap: 9px 11px;
+        min-height: 112px;
     }
     .combo-selector__product > img {
-        width: 62px;
-        height: 62px;
-        min-width: 62px;
+        grid-column: 1;
+        grid-row: 1;
+        width: 68px;
+        height: 68px;
     }
     .combo-selector__product-info {
         grid-column: 2;
@@ -1248,399 +1374,223 @@
         grid-column: 2;
         grid-row: 2;
         justify-self: start;
-    }
-    .combo-selector__add-btn {
-        min-height: 36px;
-        min-width: 100px;
-        padding: 8px 12px;
-    }
-    .combo-selector__qty-btn {
-        width: 32px;
-        height: 32px;
+        max-width: 100%;
     }
 }
 
-
-/* Nombre visible debajo de cada miniatura del combo */
-.combo-selector__selected-list {
-    align-items: flex-start;
-}
-.combo-selector__selected-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    width: 76px;
-    height: auto;
-    min-height: 86px;
-    padding: 3px 3px 6px;
-    border: 0;
-    background: transparent;
-    overflow: visible;
-}
-.combo-selector__selected-thumb {
-    position: relative;
-    display: block;
-    width: 54px;
-    height: 54px;
-    flex: none;
-    padding: 3px;
-    border: 1px solid #e7d0d0;
-    border-radius: 11px;
-    background: #fff;
-}
-.combo-selector__selected-thumb img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    border-radius: 8px;
-    object-fit: cover;
-}
-.combo-selector__selected-name {
-    display: -webkit-box;
-    width: 100%;
-    color: #333;
-    font-size: .72rem;
-    font-weight: 650;
-    line-height: 1.2;
-    text-align: center;
-    overflow: hidden;
-    overflow-wrap: anywhere;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-}
-.combo-selector__selected-qty {
-    top: -6px;
-    right: -7px;
-}
-
-
-/* Estructura definitiva de miniatura + nombre visible debajo */
-#comboSelectorSelected .combo-selector__selected-list {
-    display: flex !important;
-    align-items: flex-start !important;
-    gap: 12px !important;
-    min-height: 88px;
-    padding: 4px 2px 8px !important;
-    overflow-x: auto;
-    overflow-y: visible;
-}
-#comboSelectorSelected .combo-selector__selected-item {
-    display: flex !important;
-    flex: 0 0 76px !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    justify-content: flex-start !important;
-    gap: 7px !important;
-    width: 76px !important;
-    height: auto !important;
-    min-height: 82px !important;
-    padding: 0 !important;
-    border: 0 !important;
-    border-radius: 0 !important;
-    background: transparent !important;
-    overflow: visible !important;
-    white-space: normal !important;
-}
-#comboSelectorSelected .combo-selector__selected-thumb {
-    position: relative !important;
-    display: block !important;
-    flex: 0 0 58px !important;
-    width: 58px !important;
-    height: 58px !important;
-    min-height: 58px !important;
-    padding: 3px !important;
-    border: 1px solid #e7d0d0 !important;
-    border-radius: 11px !important;
-    background: #fff !important;
-    cursor: pointer;
-}
-#comboSelectorSelected .combo-selector__selected-thumb img {
-    display: block !important;
-    width: 100% !important;
-    height: 100% !important;
-    border-radius: 8px !important;
-    object-fit: cover !important;
-}
-#comboSelectorSelected .combo-selector__selected-name {
-    display: block !important;
-    position: static !important;
-    width: 100% !important;
-    max-width: 76px;
-    height: auto !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    color: #292929 !important;
-    font-family: inherit;
-    font-size: 11px !important;
-    font-weight: 650 !important;
-    line-height: 1.25 !important;
-    text-align: center !important;
-    white-space: normal !important;
-    overflow-wrap: anywhere !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-}
-#comboSelectorSelected .combo-selector__selected-qty {
-    position: absolute !important;
-    top: -7px !important;
-    right: -7px !important;
-    z-index: 2;
-}
-
-
-/* Corrección móvil: tarjeta en una sola fila con acción lateral derecha */
+/* Phones: two-row card layout avoids squeezing product names */
 @media (max-width: 600px) {
+    .combo-selector__container {
+        display: flex !important;
+        flex-direction: column !important;
+        width: 100% !important;
+        height: 100dvh !important;
+        max-height: 100dvh !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
+    }
+    .combo-selector__header,
+    .combo-selector__categories,
+    .combo-selector__search,
+    .combo-selector__selected,
+    .combo-selector__footer {
+        flex: 0 0 auto !important;
+    }
+    .combo-selector__header {
+        padding: 9px 12px !important;
+        gap: 8px !important;
+    }
+    .combo-selector__header-main {
+        gap: 5px !important;
+    }
+    .combo-selector__header h3 {
+        font-size: .94rem !important;
+        line-height: 1.2 !important;
+    }
+    .combo-selector__home {
+        min-height: 32px !important;
+        padding: 5px 9px !important;
+    }
+    .combo-selector__categories {
+        padding: 8px 10px !important;
+        gap: 7px !important;
+        max-width: 100%;
+        overflow-x: auto;
+    }
+    .combo-selector__cat {
+        flex: 0 0 auto;
+        padding: 8px 13px !important;
+        font-size: .82rem !important;
+        white-space: nowrap;
+    }
+    .combo-selector__search {
+        flex: 0 0 auto !important;
+        min-height: 46px !important;
+        margin: 8px 10px 6px !important;
+        padding: 0 12px !important;
+    }
+    .combo-selector__search input {
+        min-width: 0 !important;
+        height: 42px !important;
+        font-size: .9rem !important;
+    }
     .combo-selector__products {
         display: grid !important;
+        flex: 1 1 0% !important;
         grid-template-columns: minmax(0, 1fr) !important;
-        gap: 10px !important;
+        min-width: 0 !important;
+        min-height: 100px !important;
+        height: auto !important;
         padding: 10px 12px 14px !important;
+        gap: 10px !important;
+        overflow-y: auto !important;
         overflow-x: hidden !important;
-        box-sizing: border-box !important;
+        align-content: start !important;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior: contain;
     }
     .combo-selector__product {
         display: grid !important;
-        grid-template-columns: 64px minmax(0, 1fr) 126px !important;
-        grid-template-rows: auto !important;
+        grid-template-columns: 68px minmax(0, 1fr) !important;
+        grid-template-rows: auto auto !important;
         align-items: center !important;
-        column-gap: 10px !important;
-        row-gap: 0 !important;
+        gap: 8px 11px !important;
         width: 100% !important;
         min-width: 0 !important;
-        min-height: 108px !important;
+        min-height: 0 !important;
         height: auto !important;
-        box-sizing: border-box !important;
         padding: 10px !important;
         overflow: hidden !important;
+        border-radius: 13px !important;
     }
     .combo-selector__product > img {
         grid-column: 1 !important;
-        grid-row: 1 !important;
-        width: 64px !important;
-        height: 64px !important;
-        min-width: 64px !important;
-        max-width: 64px !important;
-        border-radius: 10px !important;
-        object-fit: cover !important;
+        grid-row: 1 / span 2 !important;
+        align-self: center !important;
+        width: 68px !important;
+        height: 68px !important;
+        min-width: 0 !important;
+        max-width: 68px !important;
+        object-fit: contain !important;
+        background: #f7f5f3 !important;
     }
     .combo-selector__product-info {
         grid-column: 2 !important;
         grid-row: 1 !important;
         min-width: 0 !important;
-        width: 100% !important;
-        overflow: hidden !important;
+        width: auto !important;
+        overflow: visible !important;
     }
     .combo-selector__product-info h4 {
-        margin: 0 0 5px !important;
-        font-size: .88rem !important;
-        line-height: 1.2 !important;
-        overflow-wrap: anywhere !important;
+        margin: 0 0 4px !important;
+        font-size: .9rem !important;
+        line-height: 1.25 !important;
+        white-space: normal !important;
+        word-break: normal !important;
+        overflow-wrap: break-word !important;
+        hyphens: auto;
     }
     .combo-selector__product-price {
         margin: 0 !important;
         font-size: .82rem !important;
         line-height: 1.3 !important;
-        overflow-wrap: anywhere !important;
+        white-space: normal !important;
+        word-break: normal !important;
+        overflow-wrap: break-word !important;
     }
     .combo-selector__product-actions {
-        grid-column: 3 !important;
-        grid-row: 1 !important;
-        justify-self: stretch !important;
+        grid-column: 2 !important;
+        grid-row: 2 !important;
+        justify-self: start !important;
         align-self: center !important;
-        width: 100% !important;
+        width: auto !important;
+        max-width: 100% !important;
         min-width: 0 !important;
         margin: 0 !important;
-        white-space: normal !important;
     }
     .combo-selector__add-btn {
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        gap: 5px !important;
-        width: 100% !important;
+        display: inline-flex !important;
+        width: auto !important;
+        max-width: 100% !important;
         min-width: 0 !important;
-        min-height: 44px !important;
-        height: auto !important;
-        padding: 7px 6px !important;
-        border-radius: 9px !important;
-        font-size: .72rem !important;
-        line-height: 1.15 !important;
-        white-space: normal !important;
-        text-align: center !important;
-    }
-    .combo-selector__add-btn svg {
-        width: 17px !important;
-        height: 17px !important;
-        flex: 0 0 17px !important;
+        min-height: 38px !important;
+        padding: 8px 12px !important;
+        gap: 6px !important;
+        font-size: .78rem !important;
+        line-height: 1.2 !important;
+        white-space: nowrap !important;
     }
     .combo-selector__qty {
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        gap: 5px !important;
-        width: 100% !important;
+        justify-content: flex-start !important;
+        gap: 7px !important;
     }
     .combo-selector__qty-btn {
-        width: 30px !important;
-        height: 30px !important;
-        flex: 0 0 30px !important;
+        width: 32px !important;
+        height: 32px !important;
+        flex: 0 0 32px !important;
     }
-    .combo-selector__qty span {
-        min-width: 16px !important;
-        text-align: center !important;
-        font-size: .88rem !important;
+    .combo-selector__selected {
+        gap: 4px !important;
+        padding: 5px 10px 4px !important;
+    }
+    #comboSelectorSelected .combo-selector__selected-heading {
+        min-height: 17px;
+        line-height: 1.15;
+    }
+    #comboSelectorSelected .combo-selector__selected-list {
+        gap: 6px;
+        padding: 1px 1px 2px;
+    }
+    #comboSelectorSelected .combo-selector__selected-item {
+        flex-basis: 58px;
+        width: 58px;
+        gap: 3px;
+    }
+    #comboSelectorSelected .combo-selector__selected-thumb {
+        flex-basis: 42px;
+        width: 42px;
+        height: 42px;
+        min-height: 42px;
+    }
+    #comboSelectorSelected .combo-selector__selected-name {
+        max-width: 58px;
+        font-size: 9px;
+        line-height: 1.15;
+    }
+    .combo-selector__footer {
+        padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+    .combo-selector__summary span:first-child {
+        font-size: .76rem !important;
+    }
+    .combo-selector__summary span:last-child {
+        font-size: 1.25rem !important;
+    }
+    .combo-selector__view-btn {
+        min-height: 42px !important;
+        padding: 9px 13px !important;
     }
 }
-@media (max-width: 380px) {
+@media (max-width: 360px) {
     .combo-selector__product {
-        grid-template-columns: 56px minmax(0, 1fr) 112px !important;
-        column-gap: 7px !important;
+        grid-template-columns: 58px minmax(0, 1fr) !important;
+        gap: 7px 9px !important;
         padding: 8px !important;
     }
     .combo-selector__product > img {
-        width: 56px !important;
-        height: 56px !important;
-        min-width: 56px !important;
-        max-width: 56px !important;
+        width: 58px !important;
+        height: 58px !important;
+        max-width: 58px !important;
     }
-    .combo-selector__product-info h4 { font-size: .82rem !important; }
-    .combo-selector__product-price { font-size: .76rem !important; }
-    .combo-selector__add-btn { font-size: .67rem !important; padding: 6px 4px !important; }
-}
-
-
-/* Ajuste móvil: más aire entre buscador y productos, miniaturas más visibles */
-@media (max-width: 600px) {
-  .combo-selector__search {
-    margin: 16px 14px 0 !important;
-    min-height: 52px !important;
-  }
-  .combo-selector__search input {
-    height: 50px !important;
-    font-size: .98rem !important;
-  }
-  .combo-selector__products {
-    padding: 18px 14px 18px !important;
-    gap: 13px !important;
-  }
-  .combo-selector__product {
-    grid-template-columns: 76px minmax(0, 1fr) 112px !important;
-    min-height: 96px !important;
-    column-gap: 10px !important;
-    padding: 10px !important;
-    border-radius: 14px !important;
-  }
-  .combo-selector__product > img {
-    width: 76px !important;
-    height: 76px !important;
-    min-width: 76px !important;
-    max-width: 76px !important;
-    border-radius: 11px !important;
-  }
-  .combo-selector__product-info h4 {
-    font-size: .9rem !important;
-    line-height: 1.25 !important;
-  }
-  .combo-selector__product-price {
-    font-size: .83rem !important;
-  }
-  .combo-selector__add-btn {
-    min-height: 42px !important;
-    font-size: .76rem !important;
-    padding: 8px 7px !important;
-  }
-}
-@media (max-width: 380px) {
-  .combo-selector__products { padding: 15px 10px 16px !important; }
-  .combo-selector__product {
-    grid-template-columns: 66px minmax(0, 1fr) 104px !important;
-    column-gap: 7px !important;
-    min-height: 86px !important;
-  }
-  .combo-selector__product > img {
-    width: 66px !important;
-    height: 66px !important;
-    min-width: 66px !important;
-    max-width: 66px !important;
-  }
-}
-
-
-/* Más espacio útil para explorar productos en el selector móvil */
-@media (max-width: 600px) {
-  .combo-selector__container { display:flex!important; flex-direction:column!important; height:100dvh!important; max-height:100dvh!important; min-height:0!important; overflow:hidden!important; }
-  .combo-selector__header,.combo-selector__categories,.combo-selector__search,.combo-selector__selected,.combo-selector__footer { flex-shrink:0!important; }
-  .combo-selector__header { padding:9px 12px!important; gap:8px!important; }
-  .combo-selector__header-main { gap:5px!important; }
-  .combo-selector__header h3 { font-size:.94rem!important; line-height:1.2!important; }
-  .combo-selector__home { min-height:30px!important; padding:5px 9px!important; }
-  .combo-selector__categories { padding:7px 10px!important; gap:7px!important; }
-  .combo-selector__cat { padding:8px 13px!important; font-size:.82rem!important; }
-  .combo-selector__search { flex:0 0 auto!important; min-height:46px!important; margin:8px 10px 6px!important; padding:0 12px!important; }
-  .combo-selector__search input { height:42px!important; font-size:.9rem!important; }
-  .combo-selector__products { flex:1 1 0%!important; min-height:110px!important; height:auto!important; overflow-y:auto!important; overflow-x:hidden!important; -webkit-overflow-scrolling:touch!important; overscroll-behavior:contain!important; align-content:start!important; padding:8px 10px 12px!important; gap:9px!important; }
-  .combo-selector__product { min-height:88px!important; padding:8px!important; }
-  .combo-selector__product > img { width:62px!important; height:62px!important; min-width:62px!important; max-width:62px!important; }
-  .combo-selector__selected { gap:6px!important; padding:7px 10px!important; }
-  .combo-selector__selected-heading { font-size:.8rem!important; }
-  .combo-selector__selected-heading strong { font-size:.86rem!important; }
-  .combo-selector__selected-list { gap:7px!important; padding:1px 1px 3px!important; }
-  #comboSelectorSelected .combo-selector__selected-item { min-height:70px!important; }
-  #comboSelectorSelected .combo-selector__selected-thumb { width:46px!important; height:46px!important; min-height:46px!important; flex-basis:46px!important; }
-  #comboSelectorSelected .combo-selector__selected-name { font-size:10px!important; }
-  .combo-selector__footer { padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px))!important; }
-  .combo-selector__summary span:first-child { font-size:.76rem!important; }
-  .combo-selector__summary span:last-child { font-size:1.25rem!important; }
-  .combo-selector__view-btn { min-height:42px!important; padding:9px 13px!important; }
-}
-
-
-/* Reducir la altura del bloque "Tu combo" en móviles */
-@media (max-width: 600px) {
-  #comboSelectorSelected.combo-selector__selected,
-  .combo-selector__selected {
-    gap: 3px !important;
-    padding: 4px 10px 3px !important;
-  }
-  #comboSelectorSelected .combo-selector__selected-heading {
-    min-height: 17px !important;
-    line-height: 1.1 !important;
-  }
-  #comboSelectorSelected .combo-selector__selected-list {
-    min-height: 0 !important;
-    gap: 5px !important;
-    padding: 0 1px 1px !important;
-    align-items: flex-start !important;
-  }
-  #comboSelectorSelected .combo-selector__selected-item {
-    flex: 0 0 62px !important;
-    width: 62px !important;
-    min-height: 0 !important;
-    gap: 3px !important;
-  }
-  #comboSelectorSelected .combo-selector__selected-thumb {
-    flex: 0 0 40px !important;
-    width: 40px !important;
-    height: 40px !important;
-    min-height: 40px !important;
-    padding: 2px !important;
-    border-radius: 8px !important;
-  }
-  #comboSelectorSelected .combo-selector__selected-thumb img {
-    border-radius: 6px !important;
-  }
-  #comboSelectorSelected .combo-selector__selected-name {
-    max-width: 62px !important;
-    font-size: 9px !important;
-    line-height: 1.05 !important;
-    -webkit-line-clamp: 2;
-  }
-  #comboSelectorSelected .combo-selector__selected-qty {
-    top: -5px !important;
-    right: -5px !important;
-    min-width: 17px !important;
-    height: 17px !important;
-    font-size: 9px !important;
-  }
+    .combo-selector__product-info h4 {
+        font-size: .84rem !important;
+    }
+    .combo-selector__product-price {
+        font-size: .76rem !important;
+    }
+    .combo-selector__add-btn {
+        min-height: 36px !important;
+        padding: 7px 10px !important;
+        font-size: .74rem !important;
+    }
 }
