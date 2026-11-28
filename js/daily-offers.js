@@ -34,7 +34,12 @@
   async function init() {
     const section = $('#dailyOffers');
     const grid = $('#dailyOffersGrid');
-    if (!section || !grid || !window.MV_getSupabaseClient || !window.MVStoreData) return;
+    if (!section || !grid) return;
+    section.hidden = false;
+    if (!window.MV_getSupabaseClient || !window.MVStoreData) {
+      grid.innerHTML = '<p class="daily-offers__empty">No se pudo conectar con el catálogo. Recarga la página en unos segundos.</p>';
+      return;
+    }
 
     try {
       const [catalog, settingResult] = await Promise.all([
@@ -46,7 +51,10 @@
       const config = settingResult.data?.setting_value;
       const endTime = Date.parse(config?.endsAt || '');
       if (!config?.active || !Array.isArray(config.products) || !config.products.length ||
-          !Number.isFinite(endTime) || endTime <= Date.now()) return;
+          !Number.isFinite(endTime) || endTime <= Date.now()) {
+        grid.innerHTML = '<p class="daily-offers__empty">Próximamente encontrarás aquí nuestras ofertas especiales.</p>';
+        return;
+      }
 
       const products = catalog.products || [];
       const offers = config.products.map(offer => {
@@ -58,7 +66,10 @@
         return { product, discount, originalPrice, price: originalPrice * (1 - discount / 100) };
       }).filter(Boolean);
 
-      if (!offers.length) return;
+      if (!offers.length) {
+        grid.innerHTML = '<p class="daily-offers__empty">Las ofertas están configuradas, pero los productos seleccionados no están disponibles en el catálogo.</p>';
+        return;
+      }
 
       grid.innerHTML = offers.map(({ product, discount, originalPrice, price }) => {
         const image = product.image || '';
@@ -98,6 +109,7 @@
       window.MV_DAILY_OFFERS_TIMER = setInterval(() => renderTimer(endTime), 1000);
     } catch (error) {
       console.warn('[MV Bichota] No se pudieron cargar las Ofertas del Día:', error.message);
+      grid.innerHTML = '<p class="daily-offers__empty">No se pudieron cargar las ofertas. Comprueba la conexión y los permisos de lectura de ofertas en Supabase.</p>';
     }
   }
 
