@@ -3556,3 +3556,98 @@ html[data-theme="dark"] .header__actions .theme-toggle .theme-toggle__icon {
     font-size: 12px !important;
   }
 }
+
+
+/* ==========================================================
+   MV BICHOTA — contraste y legibilidad del modo nocturno
+   Solo afecta a data-theme="dark"; el tema claro no cambia.
+   ========================================================== */
+html[data-theme="dark"] {
+  --color-text: #FFF7F5;
+  --color-text-light: #E0D2D0;
+  --color-text-muted: #C2B1AF;
+  --color-accent: #F0C75E;
+  --color-accent-light: #FFE39A;
+  --color-border: #514040;
+  --color-border-light: #403333;
+}
+
+/* Texto general, etiquetas y encabezados */
+html[data-theme="dark"] body,
+html[data-theme="dark"] main,
+html[data-theme="dark"] .catalog,
+html[data-theme="dark"] .section,
+html[data-theme="dark"] .section--alt {
+  color: #FFF7F5;
+}
+html[data-theme="dark"] .section-title,
+html[data-theme="dark"] .featured-section__title,
+html[data-theme="dark"] .catalog__header h2,
+html[data-theme="dark"] .categories__header h2,
+html[data-theme="dark"] .product-card__title,
+html[data-theme="dark"] .carousel-card__title {
+  color: #FFF9F7 !important;
+}
+html[data-theme="dark"] .section-subtitle,
+html[data-theme="dark"] .featured-section__subtitle,
+html[data-theme="dark"] .product-card__description,
+html[data-theme="dark"] .carousel-card__description,
+html[data-theme="dark"] .about__description,
+html[data-theme="dark"] .catalog__count,
+html[data-theme="dark"] .hero__description {
+  color: #E0D2D0 !important;
+}
+html[data-theme="dark"] .section-label,
+html[data-theme="dark"] .product-card__category,
+html[data-theme="dark"] .catalog__filter,
+html[data-theme="dark"] .featured-section__link {
+  color: #F0C75E !important;
+}
+
+/* Precios: rojo claro de alto contraste, sin alterar los fondos */
+html[data-theme="dark"] .product-card__price-current,
+html[data-theme="dark"] .product-card__price,
+html[data-theme="dark"] .daily-offer-card__price,
+html[data-theme="dark"] .offer-price,
+html[data-theme="dark"] .combo-bar__total {
+  color: #FF7B83 !important;
+}
+html[data-theme="dark"] .product-card__price-old {
+  color: #C9B9B7 !important;
+}
+
+/* Contenido de banners y carruseles: legible sobre fotografías */
+html[data-theme="dark"] .hero__title,
+html[data-theme="dark"] .promo-card__title,
+html[data-theme="dark"] .promo-card__text,
+html[data-theme="dark"] .promo-card__label,
+html[data-theme="dark"] .carousel-slide__title,
+html[data-theme="dark"] .carousel-slide__description,
+html[data-theme="dark"] .banner-title,
+html[data-theme="dark"] .banner__title,
+html[data-theme="dark"] .banner__text,
+html[data-theme="dark"] .storefront-banner__title,
+html[data-theme="dark"] .storefront-banner__description {
+  color: #FFFFFF !important;
+  text-shadow: 0 2px 8px rgba(0,0,0,.72);
+}
+html[data-theme="dark"] .hero__label,
+html[data-theme="dark"] .hero__stat-label {
+  color: #FFF1D0 !important;
+}
+
+/* Textos auxiliares, conteos y controles */
+html[data-theme="dark"] .product-card__price-old,
+html[data-theme="dark"] .catalog__sort-select,
+html[data-theme="dark"] .search-overlay__hint,
+html[data-theme="dark"] .search-result-item__category,
+html[data-theme="dark"] .footer__tagline,
+html[data-theme="dark"] .footer__copyright {
+  color: #D7C8C6 !important;
+}
+html[data-theme="dark"] .catalog__filter:not(.active) {
+  color: #F7ECEA !important;
+}
+html[data-theme="dark"] .product-card__cart-btn {
+  color: #FFFFFF !important;
+}
