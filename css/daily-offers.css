@@ -1,377 +1,159 @@
-/* MV Bichota · sección Ofertas del Día */
-.daily-offers[hidden]{display:none!important}
-.daily-offers{margin:38px 0 46px;padding:48px 36px 50px;border-radius:30px;background:linear-gradient(135deg,#e7ecf3 0%,#cbd5e3 100%);color:#243c5b;overflow:hidden}
-.daily-offers__inner{max-width:1440px;margin:0 auto}
-.daily-offers__header{display:flex;justify-content:space-between;align-items:center;gap:24px;margin-bottom:42px}
-.daily-offers__header h2{margin:0 0 8px;font-size:clamp(25px,3vw,36px);font-weight:850;font-style:italic;letter-spacing:-1.5px;color:#203b5b}
-.daily-offers__header p{margin:0;font-size:18px;color:#405d80}
-.daily-offers__countdown{display:flex;align-items:center;gap:16px;white-space:nowrap;font-size:20px;color:#345578}
-.daily-offers__timer{display:flex;align-items:center;gap:7px;font-size:36px;color:#7b98bd;font-variant-numeric:tabular-nums}
-.daily-offers__timer b{min-width:58px;padding:5px 7px;border-radius:9px;background:#f7f9fc;text-align:center;font-weight:500}
-.daily-offers__timer i{font-style:normal}
-.daily-offers__grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
-.daily-offer-card{position:relative;display:flex;flex-direction:column;min-width:0;padding:15px 14px 14px;border-radius:13px;background:rgba(255,255,255,.43);color:#333}
-.daily-offer-card__badge{position:absolute;top:20px;left:0;z-index:1;padding:9px 10px;border-radius:0 8px 8px 0;background:#ffe1e3;color:#df1728;font-size:17px;font-weight:800}
-.daily-offer-card__image{display:grid;place-items:center;height:180px;margin:0 0 15px;overflow:hidden}
-.daily-offer-card__image img{width:min(180px,80%);height:100%;object-fit:contain;mix-blend-mode:multiply}
-.daily-offer-card__name{min-height:48px;margin:0 0 8px;color:#505050;font-size:17px;font-weight:500;line-height:1.4}
-.daily-offer-card__prices{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px}
-.daily-offer-card__prices strong{font-size:23px;color:#242424}
-.daily-offer-card__prices del{font-size:16px;color:#ee8293}
-.daily-offer-card__brand{align-self:flex-start;margin-bottom:16px;padding:5px 10px;background:#f4f6f9;color:#243c5b;font-size:12px;text-transform:uppercase}
-.daily-offer-card__actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto}
-.daily-offer-card__unit{font-size:12px;color:#66758a}
-.daily-offer-card__add{display:flex;align-items:center;justify-content:center;gap:8px;min-width:145px;min-height:48px;padding:10px 18px;border:0;border-radius:11px;background:#ffd36e;color:#263b56;font-size:16px;font-weight:750;cursor:pointer;transition:filter .2s,transform .2s}
-.daily-offer-card__add:hover{filter:brightness(.97);transform:translateY(-1px)}
-.daily-offers__notice{position:fixed;right:20px;bottom:25px;z-index:10000;padding:13px 18px;border-radius:12px;background:#253d5b;color:#fff;box-shadow:0 8px 28px #0002}
-@media(max-width:850px){.daily-offers{padding:34px 22px;border-radius:24px}.daily-offers__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.daily-offers__header{align-items:flex-start;flex-direction:column;gap:18px;margin-bottom:26px}.daily-offers__countdown{font-size:16px}.daily-offers__timer{font-size:27px}.daily-offers__timer b{min-width:48px}}
-@media(max-width:520px){.daily-offers{margin:25px 0 32px;padding:27px 14px;border-radius:20px}.daily-offers__header h2{font-size:26px}.daily-offers__header p{font-size:15px}.daily-offers__grid{grid-template-columns:1fr;gap:12px}.daily-offer-card{display:grid;grid-template-columns:104px minmax(0,1fr);grid-template-rows:auto auto auto 1fr;column-gap:12px;padding:12px}.daily-offer-card__image{grid-column:1;grid-row:1/5;height:132px;margin:0}.daily-offer-card__image img{width:100%;height:100%}.daily-offer-card__badge{top:10px;font-size:13px;padding:6px 8px}.daily-offer-card__name{grid-column:2;min-height:0;font-size:14px;margin:2px 0 6px}.daily-offer-card__prices{grid-column:2;margin-bottom:5px}.daily-offer-card__prices strong{font-size:19px}.daily-offer-card__prices del{font-size:13px}.daily-offer-card__brand{grid-column:2;margin-bottom:8px;font-size:10px}.daily-offer-card__actions{grid-column:2;gap:6px}.daily-offer-card__add{min-width:0;min-height:40px;flex:1;padding:8px 10px;font-size:14px}.daily-offers__timer{font-size:23px;gap:4px}.daily-offers__timer b{min-width:43px;padding:4px}}
-
-.daily-offers__empty{grid-column:1/-1;margin:0;padding:28px 20px;border:1px dashed #9aacc2;border-radius:14px;background:rgba(255,255,255,.45);color:#405d80;text-align:center;font-size:16px}
-
-
-/* ===== Identidad visual MV Bichota · Ofertas del Día ===== */
-.daily-offers{
-  margin:34px 0 42px;
-  padding:clamp(28px,4vw,52px) clamp(16px,3vw,38px);
-  border:1px solid #eee6df;
-  border-radius:24px;
-  background:linear-gradient(145deg,#fff 0%,#fdfbf8 100%);
-  color:#1a1a1a;
-  box-shadow:0 12px 34px rgba(26,26,26,.055);
-}
-.daily-offers__inner{width:100%;max-width:1440px;margin:0 auto}
-.daily-offers__header{
-  align-items:center;
-  margin-bottom:30px;
-  padding-bottom:22px;
-  border-bottom:1px solid #eee7e1;
-}
-.daily-offers__header h2{
-  position:relative;
-  display:inline-block;
-  margin:0 0 10px;
-  color:#1a1a1a;
-  font-family:var(--font-serif,Georgia,serif);
-  font-size:clamp(27px,3vw,38px);
-  font-style:normal;
-  font-weight:800;
-  letter-spacing:-.8px;
-}
-.daily-offers__header h2:after{
-  content:"";
-  display:block;
-  width:66px;
-  height:4px;
-  margin-top:9px;
-  border-radius:10px;
-  background:linear-gradient(90deg,#8b0000 0 72%,#c9a227 72% 100%);
-}
-.daily-offers__header p{color:#666;font-size:16px}
-.daily-offers__countdown{gap:12px;color:#555;font-size:16px;font-weight:600}
-.daily-offers__timer{gap:5px;color:#8b0000;font-size:clamp(23px,2.5vw,31px);font-weight:750}
-.daily-offers__timer b{
-  min-width:48px;
-  padding:7px 8px;
-  border:1px solid #eadfda;
-  border-radius:9px;
-  background:#fff;
-  color:#8b0000;
-  font-weight:750;
-  box-shadow:0 2px 7px rgba(26,26,26,.04);
-}
-.daily-offers__timer i{color:#c9a227;font-weight:800}
-.daily-offers__grid{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),360px));
-  justify-content:center;
-  align-items:stretch;
-  gap:20px;
-}
-.daily-offer-card{
-  padding:16px;
-  border:1px solid #eee8e3;
-  border-radius:16px;
-  background:#fff;
-  color:#1a1a1a;
-  box-shadow:0 5px 18px rgba(26,26,26,.055);
-  transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;
-}
-.daily-offer-card:hover{
-  transform:translateY(-4px);
-  border-color:#dfc4bd;
-  box-shadow:0 12px 26px rgba(26,26,26,.10);
-}
-.daily-offer-card__badge{
-  top:16px;
-  left:0;
-  padding:8px 11px;
-  border-radius:0 8px 8px 0;
-  background:#8b0000;
-  color:#fff;
-  font-size:14px;
-  box-shadow:0 3px 9px rgba(139,0,0,.18);
-}
-.daily-offer-card__image{
-  height:172px;
-  margin:0 0 14px;
-  padding:10px;
-  border-radius:12px;
-  background:#fdfbf8;
-}
-.daily-offer-card__image img{
-  width:min(170px,88%);
-  border-radius:7px;
-  mix-blend-mode:multiply;
-}
-.daily-offer-card__name{
-  min-height:48px;
-  margin-bottom:10px;
-  color:#242424;
-  font-size:16px;
-  font-weight:650;
-  line-height:1.4;
-}
-.daily-offer-card__prices{gap:9px;margin-bottom:9px}
-.daily-offer-card__prices strong{color:#8b0000;font-size:23px;font-weight:800}
-.daily-offer-card__prices del{color:#999;font-size:14px}
-.daily-offer-card__brand{
-  margin-bottom:14px;
-  border-radius:5px;
-  background:#f7f3ed;
-  color:#6e5415;
-  font-size:11px;
-  font-weight:700;
-  letter-spacing:.035em;
-}
-.daily-offer-card__unit{color:#777;font-size:12px}
-.daily-offer-card__add{
-  min-width:132px;
-  min-height:44px;
-  border:1px solid #8b0000;
-  border-radius:9px;
-  background:#8b0000;
-  color:#fff;
-  font-size:14px;
-  font-weight:750;
-  box-shadow:0 4px 10px rgba(139,0,0,.14);
-}
-.daily-offer-card__add:hover{
-  filter:none;
-  background:#5c0000;
-  border-color:#5c0000;
-  transform:translateY(-1px);
-}
-.daily-offers__empty{
-  border:1px dashed #d8c7bd;
-  background:#fff;
-  color:#6d5550;
-}
-@media(max-width:850px){
-  .daily-offers{padding:30px 20px;border-radius:20px}
-  .daily-offers__grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),360px));justify-content:center}
-}
-@media(max-width:520px){
-  .daily-offers{margin:22px 0 30px;padding:25px 13px;border-radius:17px}
-  .daily-offers__header{gap:14px;margin-bottom:20px;padding-bottom:17px}
-  .daily-offers__header h2{font-size:26px}
-  .daily-offers__header p{font-size:14px}
-  .daily-offers__countdown{gap:8px;font-size:13px}
-  .daily-offers__timer{font-size:21px}
-  .daily-offers__timer b{min-width:39px;padding:5px 6px}
-  .daily-offers__grid{grid-template-columns:minmax(0,1fr);gap:12px}
-  .daily-offer-card{grid-template-columns:100px minmax(0,1fr);padding:11px;border-radius:13px}
-  .daily-offer-card__image{height:124px;padding:5px}
-  .daily-offer-card__badge{top:9px;font-size:12px;padding:5px 7px}
-  .daily-offer-card__name{font-size:14px}
-  .daily-offer-card__prices strong{font-size:19px}
-  .daily-offer-card__add{min-height:39px;font-size:13px}
-}
-
-
-/* Ajuste integral de ancho y visibilidad en todos los dispositivos */
+/* MV Bichota · Ofertas del Día — estilos consolidados */
+#dailyOffers[hidden]{display:none!important}
 #dailyOffers.daily-offers{
-  display:block;
-  width:100%;
-  max-width:100%;
-  box-sizing:border-box;
-  margin:clamp(22px,3vw,38px) 0;
-  overflow:visible;
+  display:block;width:100%;max-width:100%;box-sizing:border-box;
+  margin:clamp(24px,3vw,38px) 0;padding:clamp(24px,3vw,38px);
+  overflow:visible;border:1px solid #eee5de;border-radius:22px;
+  background:linear-gradient(145deg,#fff 0%,#fdfaf7 100%);
+  color:#242020;box-shadow:0 10px 30px rgba(35,20,15,.055)
 }
-#dailyOffers .daily-offers__inner{
-  width:100%;
-  max-width:none;
-  box-sizing:border-box;
-  margin:0 auto;
+#dailyOffers .daily-offers__inner{width:100%;max-width:1440px;margin:0 auto}
+#dailyOffers .daily-offers__header{
+  display:flex;align-items:center;justify-content:space-between;gap:20px;
+  margin:0 0 24px;padding:0 0 18px;border-bottom:1px solid #eee7e1
 }
+#dailyOffers .daily-offers__header h2{
+  display:inline-block;margin:0 0 7px;color:#690b16;
+  font-family:var(--font-serif,Georgia,serif);font-size:clamp(25px,2.6vw,34px);
+  font-weight:750;letter-spacing:-.55px;line-height:1.15
+}
+#dailyOffers .daily-offers__header h2:after{
+  content:"";display:block;width:52px;height:3px;margin-top:8px;
+  border-radius:5px;background:linear-gradient(90deg,#790b18 0 72%,#c9a227 72%)
+}
+#dailyOffers .daily-offers__header p{margin:0;color:#716765;font-size:15px}
+#dailyOffers .daily-offers__countdown{
+  display:flex;align-items:center;gap:9px;white-space:nowrap;
+  color:#655a57;font-size:14px;font-weight:600
+}
+#dailyOffers .daily-offers__timer{
+  display:flex;align-items:center;gap:4px;color:#790b18;
+  font-size:clamp(20px,2vw,26px);font-variant-numeric:tabular-nums
+}
+#dailyOffers .daily-offers__timer b{
+  min-width:39px;padding:5px 6px;border:1px solid #eadfd8;border-radius:8px;
+  background:#fff;color:#790b18;text-align:center;font-weight:750;
+  box-shadow:0 2px 6px rgba(30,15,10,.035)
+}
+#dailyOffers .daily-offers__timer i{font-style:normal;color:#b58c35}
 #dailyOffers .daily-offers__grid{
-  width:100%;
-  max-width:none;
-  grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));
-  justify-content:stretch;
-  align-items:stretch;
-  box-sizing:border-box;
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));
+  align-items:stretch;gap:16px;width:100%;min-width:0
 }
 #dailyOffers .daily-offer-card{
-  width:100%;
-  min-width:0;
-  box-sizing:border-box;
+  position:relative;display:flex;flex-direction:column;min-width:0;width:100%;
+  box-sizing:border-box;padding:13px;border:1px solid #eee7e1;border-radius:14px;
+  background:#fff;color:#242020;box-shadow:0 4px 14px rgba(35,20,15,.045);
+  transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease
 }
-#dailyOffers .daily-offer-card__name,
-#dailyOffers .daily-offer-card__prices,
-#dailyOffers .daily-offer-card__brand,
-#dailyOffers .daily-offer-card__actions{min-width:0;overflow-wrap:anywhere}
-@media(max-width:760px){
-  #dailyOffers.daily-offers{
-    display:block!important;
-    width:100%!important;
-    max-width:100%!important;
-    margin:22px 0 28px!important;
-    padding:24px 14px!important;
-    border-radius:16px!important;
-  }
-  #dailyOffers .daily-offers__inner{width:100%!important;max-width:100%!important}
+#dailyOffers .daily-offer-card:hover{
+  transform:translateY(-2px);border-color:#dfc8bd;
+  box-shadow:0 9px 20px rgba(35,20,15,.085)
+}
+#dailyOffers .daily-offer-card__badge{
+  position:absolute;top:12px;left:0;z-index:1;padding:6px 9px;
+  border-radius:0 7px 7px 0;background:#790b18;color:#fff;
+  font-size:12px;font-weight:800;box-shadow:0 2px 7px #790b1825
+}
+#dailyOffers .daily-offer-card__image{
+  display:grid;place-items:center;width:100%;height:174px;min-height:0;
+  margin:0 0 11px;padding:8px;box-sizing:border-box;overflow:hidden;
+  border-radius:10px;background:#fdfbf9
+}
+#dailyOffers .daily-offer-card__image img{
+  display:block;width:100%;height:100%;max-width:100%;max-height:100%;
+  object-fit:contain;object-position:center
+}
+#dailyOffers .daily-offer-card__name{
+  min-width:0;min-height:2.5em;margin:0 0 7px;color:#282323;
+  font-size:15px;font-weight:700;line-height:1.3;overflow-wrap:anywhere
+}
+#dailyOffers .daily-offer-card__prices{
+  display:flex;align-items:baseline;flex-wrap:wrap;gap:7px;min-width:0;margin:0 0 8px
+}
+#dailyOffers .daily-offer-card__prices strong{
+  color:#790b18;font-size:21px;font-weight:850;font-variant-numeric:tabular-nums
+}
+#dailyOffers .daily-offer-card__prices del{color:#9b918e;font-size:13px}
+#dailyOffers .daily-offer-card__brand{
+  align-self:flex-start;margin:0 0 10px;padding:4px 7px;border-radius:5px;
+  background:#f7f2eb;color:#75591d;font-size:10px;font-weight:750;letter-spacing:.04em
+}
+#dailyOffers .daily-offer-card__actions{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  min-width:0;margin-top:auto
+}
+#dailyOffers .daily-offer-card__unit{min-width:0;color:#77706d;font-size:11px;overflow-wrap:anywhere}
+#dailyOffers .daily-offer-card__add{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  flex:0 0 auto;min-width:112px;min-height:42px;padding:8px 12px;
+  box-sizing:border-box;border:1px solid #790b18;border-radius:9px;
+  background:#790b18;color:#fff;font-size:13px;font-weight:750;cursor:pointer;
+  transition:background .18s ease,transform .18s ease
+}
+#dailyOffers .daily-offer-card__add:hover{background:#570710;border-color:#570710;transform:translateY(-1px)}
+#dailyOffers .daily-offer-card__add:focus-visible{outline:3px solid #c9a227;outline-offset:2px}
+#dailyOffers .daily-offers__empty{
+  grid-column:1/-1;margin:0;padding:22px;border:1px dashed #ddcec4;
+  border-radius:12px;background:#fff;color:#705c56;text-align:center
+}
+.daily-offers__notice{
+  position:fixed;right:16px;bottom:calc(24px + env(safe-area-inset-bottom,0px));
+  z-index:10040;max-width:min(90vw,380px);padding:12px 16px;
+  border-radius:10px;background:#690b16;color:#fff;box-shadow:0 7px 22px #0002
+}
+
+/* Tablet: dos o tres columnas según el ancho real */
+@media(max-width:900px){
+  #dailyOffers.daily-offers{padding:26px 20px;border-radius:19px}
+  #dailyOffers .daily-offers__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  #dailyOffers .daily-offer-card__image{height:160px}
+}
+
+/* Teléfonos: tarjeta horizontal compacta, fotografía protagonista e información legible */
+@media(max-width:600px){
+  #dailyOffers.daily-offers{margin:22px 0 28px;padding:20px 12px;border-radius:16px}
   #dailyOffers .daily-offers__header{
-    display:flex;
-    flex-direction:column;
-    align-items:flex-start;
-    gap:13px;
-    width:100%;
-    margin-bottom:18px;
-    padding-bottom:15px;
+    align-items:flex-start;flex-direction:column;gap:11px;
+    margin-bottom:16px;padding-bottom:14px
   }
-  #dailyOffers .daily-offers__countdown{
-    display:flex;
-    flex-wrap:wrap;
-    align-items:center;
-    gap:7px;
-    white-space:normal;
-  }
-  #dailyOffers .daily-offers__timer{font-size:20px;gap:3px}
-  #dailyOffers .daily-offers__timer b{min-width:36px;padding:5px 4px}
-  #dailyOffers .daily-offers__grid{
-    display:grid!important;
-    width:100%!important;
-    grid-template-columns:minmax(0,1fr)!important;
-    gap:12px;
-  }
+  #dailyOffers .daily-offers__header h2{font-size:25px}
+  #dailyOffers .daily-offers__header p{font-size:13px}
+  #dailyOffers .daily-offers__countdown{gap:7px;font-size:12px}
+  #dailyOffers .daily-offers__timer{font-size:19px}
+  #dailyOffers .daily-offers__timer b{min-width:34px;padding:4px 5px}
+  #dailyOffers .daily-offers__grid{grid-template-columns:minmax(0,1fr);gap:10px}
   #dailyOffers .daily-offer-card{
-    display:grid;
-    grid-template-columns:96px minmax(0,1fr);
-    grid-template-rows:auto auto auto 1fr;
-    gap:5px 12px;
-    width:100%;
-    min-height:142px;
-    padding:11px;
-    border-radius:13px;
+    display:grid;grid-template-columns:104px minmax(0,1fr);
+    grid-template-rows:auto auto auto 1fr;align-items:center;
+    gap:5px 11px;min-height:132px;padding:10px;border-radius:12px
   }
   #dailyOffers .daily-offer-card__image{
-    grid-column:1;
-    grid-row:1/5;
-    width:96px;
-    height:120px;
-    margin:0;
-    padding:5px;
+    grid-column:1;grid-row:1/5;width:104px;height:116px;
+    margin:0;padding:4px;border-radius:9px
   }
-  #dailyOffers .daily-offer-card__image img{width:100%;height:100%;object-fit:contain}
-  #dailyOffers .daily-offer-card__badge{top:8px;left:0;padding:5px 7px;font-size:11px}
-  #dailyOffers .daily-offer-card__name{grid-column:2;min-height:0;margin:0;font-size:14px;line-height:1.3}
-  #dailyOffers .daily-offer-card__prices{grid-column:2;gap:7px;margin:0}
-  #dailyOffers .daily-offer-card__prices strong{font-size:18px}
+  #dailyOffers .daily-offer-card__badge{top:8px;padding:5px 7px;font-size:11px}
+  #dailyOffers .daily-offer-card__name{
+    grid-column:2;min-height:0;margin:0;font-size:14px;line-height:1.25
+  }
+  #dailyOffers .daily-offer-card__prices{grid-column:2;gap:6px;margin:0}
+  #dailyOffers .daily-offer-card__prices strong{font-size:19px}
   #dailyOffers .daily-offer-card__prices del{font-size:12px}
-  #dailyOffers .daily-offer-card__brand{grid-column:2;justify-self:start;margin:0;padding:4px 7px;font-size:9px}
-  #dailyOffers .daily-offer-card__actions{grid-column:2;align-self:end;gap:6px;margin:0}
+  #dailyOffers .daily-offer-card__brand{grid-column:2;margin:0;padding:3px 6px;font-size:9px}
+  #dailyOffers .daily-offer-card__actions{
+    grid-column:2;align-self:end;justify-content:space-between;gap:6px;margin:0
+  }
   #dailyOffers .daily-offer-card__unit{font-size:10px}
-  #dailyOffers .daily-offer-card__add{min-width:0;min-height:36px;padding:7px 9px;font-size:12px}
+  #dailyOffers .daily-offer-card__add{min-width:100px;min-height:40px;padding:7px 9px;font-size:12px}
 }
 @media(max-width:360px){
-  #dailyOffers.daily-offers{padding:20px 10px!important}
-  #dailyOffers .daily-offer-card{grid-template-columns:82px minmax(0,1fr);column-gap:9px;padding:9px}
-  #dailyOffers .daily-offer-card__image{width:82px;height:108px}
-  #dailyOffers .daily-offer-card__add{font-size:11px}
+  #dailyOffers.daily-offers{padding:18px 9px}
+  #dailyOffers .daily-offer-card{grid-template-columns:88px minmax(0,1fr);column-gap:8px;padding:9px}
+  #dailyOffers .daily-offer-card__image{width:88px;height:106px}
+  #dailyOffers .daily-offer-card__name{font-size:13px}
+  #dailyOffers .daily-offer-card__prices strong{font-size:17px}
+  #dailyOffers .daily-offer-card__add{min-width:92px;min-height:40px;padding:6px 7px;font-size:11px}
 }
-
-
-/* FIX móvil: forzar visibilidad y ancho real del bloque y las tarjetas */
-#dailyOffers:not([hidden]){
-  display:block!important;
-  visibility:visible!important;
-  opacity:1!important;
-  width:100%!important;
-  max-width:100%!important;
-  box-sizing:border-box!important;
-}
-#dailyOffers:not([hidden]) .daily-offers__inner,
-#dailyOffers:not([hidden]) .daily-offers__grid{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
-@media screen and (max-width:760px){
-  body #dailyOffers:not([hidden]){display:block!important;margin:20px 0 28px!important;padding:22px 12px!important;overflow:visible!important}
-  body #dailyOffers:not([hidden]) .daily-offers__grid{
-    display:grid!important;
-    grid-template-columns:minmax(0,1fr)!important;
-    justify-content:stretch!important;
-    gap:12px!important;
-  }
-  body #dailyOffers:not([hidden]) .daily-offer-card{
-    display:grid!important;
-    grid-template-columns:88px minmax(0,1fr)!important;
-    grid-template-rows:auto auto auto auto!important;
-    align-items:center!important;
-    gap:5px 11px!important;
-    width:100%!important;
-    min-width:0!important;
-    min-height:126px!important;
-    padding:10px!important;
-    box-sizing:border-box!important;
-  }
-  body #dailyOffers:not([hidden]) .daily-offer-card__image{
-    grid-column:1!important;grid-row:1/5!important;
-    width:88px!important;height:108px!important;
-    margin:0!important;padding:4px!important;
-  }
-  body #dailyOffers:not([hidden]) .daily-offer-card__image img{width:100%!important;height:100%!important;object-fit:contain!important}
-  body #dailyOffers:not([hidden]) .daily-offer-card__name{grid-column:2!important;min-height:0!important;margin:0!important;font-size:14px!important}
-  body #dailyOffers:not([hidden]) .daily-offer-card__prices{grid-column:2!important;margin:0!important}
-  body #dailyOffers:not([hidden]) .daily-offer-card__brand{grid-column:2!important;justify-self:start!important;margin:0!important}
-  body #dailyOffers:not([hidden]) .daily-offer-card__actions{grid-column:2!important;align-self:end!important;margin:0!important}
-}
-@media screen and (max-width:360px){
-  body #dailyOffers:not([hidden]) .daily-offer-card{grid-template-columns:76px minmax(0,1fr)!important;column-gap:8px!important}
-  body #dailyOffers:not([hidden]) .daily-offer-card__image{width:76px!important;height:98px!important}
-}
-
-
-/* MV Bichota: acciones de Ofertas del Día ordenadas en móvil */
-@media screen and (max-width: 760px) {
-  body #dailyOffers:not([hidden]) .daily-offer-card__actions {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: stretch !important;
-    justify-content: flex-end !important;
-    gap: 5px !important;
-    width: 100% !important;
-    min-width: 0 !important;
-  }
-  body #dailyOffers:not([hidden]) .daily-offer-card__unit {
-    display: block !important;
-    align-self: flex-start !important;
-    font-size: 10px !important;
-    line-height: 1.2 !important;
-  }
-  body #dailyOffers:not([hidden]) .daily-offer-card__add {
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    box-sizing: border-box !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    height: 38px !important;
-    min-height: 38px !important;
-    max-height: 38px !important;
-    padding: 0 10px !important;
-    margin: 0 !important;
-    border-radius: 9px !important;
-    font-size: 12px !important;
-    line-height: 1 !important;
-    white-space: nowrap !important;
-  }
+@media(prefers-reduced-motion:reduce){
+  #dailyOffers .daily-offer-card,#dailyOffers .daily-offer-card__add{transition:none}
 }
