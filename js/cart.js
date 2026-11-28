@@ -206,7 +206,12 @@ class MVCart {
         this.sidebar.className = 'cart-sidebar';
         this.sidebar.innerHTML = `
             <div class="cart-sidebar__header">
-                <h3>Mi Carrito</h3>
+                <div class="cart-sidebar__header-main">
+                    <h3>Mi Carrito</h3>
+                    <button type="button" class="cart-home-btn" aria-label="Volver al menú principal">
+                        <i data-lucide="arrow-left"></i><span>Menú principal</span>
+                    </button>
+                </div>
                 <button class="close-cart" aria-label="Cerrar carrito">
                     <i data-lucide="x"></i>
                 </button>
@@ -264,6 +269,22 @@ class MVCart {
                 e.preventDefault();
                 e.stopPropagation();
                 this.closeCart();
+            });
+        }
+
+        // Mobile shortcut: close cart and return to the storefront home section.
+        const homeBtn = this.sidebar.querySelector('.cart-home-btn');
+        if (homeBtn) {
+            homeBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                this.closeCart();
+                const home = document.getElementById('inicio');
+                if (home) {
+                    history.replaceState(null, '', '#inicio');
+                    home.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                } else {
+                    window.location.hash = 'inicio';
+                }
             });
         }
 
