@@ -52,7 +52,12 @@
         .maybeSingle();
 
       if (settingResult.error) throw settingResult.error;
-      let config = settingResult.data?.setting_value;
+      if (!settingResult.data) {
+        grid.innerHTML = '<p class="daily-offers__empty">No se pudo leer la configuración pública de ofertas. Revisa los permisos de lectura de Supabase.</p>';
+        console.error('[MV Bichota] Supabase no devolvió la fila daily_offers. Comprueba la política RLS para el rol anon.');
+        return;
+      }
+      let config = settingResult.data.setting_value;
       // Compatibilidad con filas antiguas que guardaron el JSON como texto.
       if (typeof config === 'string') {
         try { config = JSON.parse(config); } catch (_) { config = null; }
