@@ -143,7 +143,29 @@ function renderGallery(){
  dialog.addEventListener('cancel',e=>{e.preventDefault();close()});dialog.addEventListener('click',e=>{if(e.target===dialog)close()});dialog.showModal();
 }
 function progress(value){const bar=$('#imageProgress');if(bar){bar.hidden=false;bar.firstElementChild.style.width=value+'%'}}
-async function upload(item,productId,index){if(!item.file)return item.url;const ext=item.file.type==='image/png'?'png':item.file.type==='image/webp'?'webp':'jpg',path=`${productId}/${crypto.randomUUID()}-${index}.${ext}`,{error}=await sb.storage.from(BUCKET).upload(path,item.file,{contentType:item.file.type,cacheControl:'3600',upsert:false});if(error)throw error;return sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl}
+async function convertImageToWebP(file,quality=.9){
+ let bitmap=null,sourceUrl=null,sourceImage=null;
+ try{
+  if(typeof createImageBitmap==='function')bitmap=await createImageBitmap(file,{imageOrientation:'from-image'});
+  let width=bitmap?.width||0,height=bitmap?.height||0;
+  if(!bitmap){sourceUrl=URL.createObjectURL(file);sourceImage=new Image();await new Promise((resolve,reject)=>{sourceImage.onload=resolve;sourceImage.onerror=()=>reject(new Error('No se pudo leer la imagen seleccionada.'));sourceImage.src=sourceUrl});width=sourceImage.naturalWidth;height=sourceImage.naturalHeight}
+  if(!width||!height)throw new Error('La imagen no tiene dimensiones válidas.');
+  const scale=Math.min(1,2200/Math.max(width,height)),w=Math.max(1,Math.round(width*scale)),h=Math.max(1,Math.round(height*scale)),canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+  const ctx=canvas.getContext('2d');if(!ctx)throw new Error('No se pudo iniciar el convertidor de imágenes.');
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(bitmap||sourceImage,0,0,w,h);
+  const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('El navegador no pudo convertir la imagen a WEBP.')),'image/webp',quality));
+  if(blob.type!=='image/webp')throw new Error('Este navegador no pudo generar WEBP. Prueba con Chrome actualizado.');
+  const base=(file.name||'imagen').replace(/\.[^.]+$/,'').replace(/[^a-zA-Z0-9_-]/g,'-')||'imagen';
+  return new File([blob],base+'.webp',{type:'image/webp',lastModified:Date.now()});
+ }finally{if(bitmap)bitmap.close?.();if(sourceUrl)URL.revokeObjectURL(sourceUrl)}
+}
+async function upload(item,productId,index){
+ if(!item.file)return item.url;
+ const webpFile=await convertImageToWebP(item.file,.9),path=`${productId}/${crypto.randomUUID()}-${index}.webp`;
+ const {error}=await sb.storage.from(BUCKET).upload(path,webpFile,{contentType:'image/webp',cacheControl:'3600',upsert:false});
+ if(error)throw error;
+ return sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl
+}
 async function save(e){e.preventDefault();const form=e.target;if(form.dataset.saving==='1')return;form.dataset.saving='1';const submit=form.querySelector('[type=submit]');submit.disabled=true;let productId=editing?.id;try{const fd=new FormData(form),v=n=>fd.get(n),checked=n=>form.elements[n].checked,name=String(v('name')||'').trim(),price=Number(v('price'));if(!name||!Number.isFinite(price)||price<0)throw Error('Indica un nombre y un precio válido.');const sale=v('sale_price')===''?null:Number(v('sale_price'));if(sale!==null&&(!Number.isFinite(sale)||sale<0))throw Error('El precio promocional no es válido.');const slug=editing?.slug||await uniqueSlug(name,productId);const cupValue=v('price_cup')===''?null:Number(v('price_cup'));if(cupPriceSupported&&cupValue!==null&&(!Number.isFinite(cupValue)||cupValue<0))throw Error('El precio CUP debe ser un número válido.');const base={name,slug,description:String(v('description')||''),price,sale_price:sale,...(cupPriceSupported?{price_cup:cupValue}:{}),unit:v('unit')||'unidad',stock:Math.max(0,Number(v('stock')||0)),category_id:v('category_id')||null,active:checked('active'),is_available:checked('is_available'),featured:checked('featured'),allow_in_combo:checked('allow_in_combo'),sort_order:Number(v('sort_order')||0),featured_order:Number(v('featured_order')||0)};
  if(productId){const {error}=await sb.from('products').update(base).eq('id',productId);if(error)throw error}else{const {data,error}=await sb.from('products').insert(base).select('id').single();if(error)throw error;productId=data.id}const kept=items.filter(x=>!x.removed),urls=[];for(let i=0;i<kept.length;i++){progress(Math.round(i/Math.max(1,kept.length)*100));urls.push(await upload(kept[i],productId,i))}const {error}=await sb.from('products').update({image_url:urls[0]||null,images:urls}).eq('id',productId);if(error)throw error;progress(100);$('#editor').close();toast(editing?'Producto actualizado.':'Producto creado.');if(typeof window.MV_ADMIN_REFRESH==='function')await window.MV_ADMIN_REFRESH();}catch(err){console.error('[MV Bichota] Product save failed',{message:err?.message,code:err?.code,details:err?.details,hint:err?.hint,error:err});toast(describeError(err),true)}finally{form.dataset.saving='';submit.disabled=false;const bar=$('#imageProgress');if(bar)bar.hidden=true}}
 document.addEventListener('DOMContentLoaded',()=>{if(!window.supabase||!window.MV_SUPABASE_URL||!window.MV_SUPABASE_KEY)return;try{sb=window.MV_SUPABASE_CLIENT||(typeof window.MV_getSupabaseClient==='function'?window.MV_getSupabaseClient():null)}catch(error){console.error(error)}if(!sb){console.error('[MV Bichota] Supabase client was not initialized');toast('No se pudo inicializar la conexión compartida con Supabase.',true);return;}const view=$('#view'),form=$('#editorForm');if(!view||!form)return;
