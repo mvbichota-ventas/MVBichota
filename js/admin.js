@@ -47,7 +47,7 @@ $('#editorTitle').textContent=({product:obj.id?'Editar producto':'Añadir produc
 async function convertAdminImageToWebP(file,quality=.9){
  let bitmap=null,sourceUrl=null,sourceImage=null;
  try{
-  if(typeof createImageBitmap==='function')bitmap=await createImageBitmap(file,{imageOrientation:'from-image'});
+  if(typeof createImageBitmap==='function'){try{bitmap=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(_){try{bitmap=await createImageBitmap(file)}catch(__){bitmap=null}}}
   let width=bitmap?.width||0,height=bitmap?.height||0;
   if(!bitmap){sourceUrl=URL.createObjectURL(file);sourceImage=new Image();await new Promise((resolve,reject)=>{sourceImage.onload=resolve;sourceImage.onerror=()=>reject(new Error('No se pudo leer la imagen seleccionada.'));sourceImage.src=sourceUrl});width=sourceImage.naturalWidth;height=sourceImage.naturalHeight}
   if(!width||!height)throw Error('La imagen no tiene dimensiones válidas.');
