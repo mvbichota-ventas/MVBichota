@@ -338,3 +338,40 @@
   body #dailyOffers:not([hidden]) .daily-offer-card{grid-template-columns:76px minmax(0,1fr)!important;column-gap:8px!important}
   body #dailyOffers:not([hidden]) .daily-offer-card__image{width:76px!important;height:98px!important}
 }
+
+
+/* MV Bichota: acciones de Ofertas del Día ordenadas en móvil */
+@media screen and (max-width: 760px) {
+  body #dailyOffers:not([hidden]) .daily-offer-card__actions {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-end !important;
+    gap: 5px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  body #dailyOffers:not([hidden]) .daily-offer-card__unit {
+    display: block !important;
+    align-self: flex-start !important;
+    font-size: 10px !important;
+    line-height: 1.2 !important;
+  }
+  body #dailyOffers:not([hidden]) .daily-offer-card__add {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    max-height: 38px !important;
+    padding: 0 10px !important;
+    margin: 0 !important;
+    border-radius: 9px !important;
+    font-size: 12px !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+  }
+}
