@@ -233,8 +233,40 @@ class Checkout {
             const url='https://wa.me/5354658602?text='+encodeURIComponent(cart.generateWhatsAppMessage(customerInfo));
             if(waWindow&&!waWindow.closed)waWindow.location.href=url;else window.open(url,'_blank');
             this.showConfirmation(data.order_number);cart.clearCart();form.reset();
-        }catch(error){console.error('No se pudo guardar el pedido:',error);if(waWindow&&!waWindow.closed)waWindow.close();
-            alert('No se pudo registrar tu pedido. Tu carrito se ha conservado.\n\n'+(error.message||'Inténtalo nuevamente.'));
+        }catch(error){
+            console.error('[MV Bichota] Falló el registro del pedido en Supabase:',{
+                message:error?.message,code:error?.code,status:error?.status,
+                details:error?.details,hint:error?.hint,name:error?.name,error
+            });
+            const code=String(error?.code||'').toUpperCase();
+            const status=Number(error?.status||error?.statusCode||0);
+            let reason='No se pudo guardar el pedido en el sistema.';
+            if(/Failed to fetch|NetworkError|Load failed|fetch/i.test(String(error?.message||''))||!navigator.onLine){
+                reason='No se pudo establecer conexión con el servidor. Comprueba tu conexión a Internet.';
+            }else if(/JWT|API key|apikey|unauthorized|invalid.*key/i.test(String(error?.message||''))||status===401){
+                reason='La configuración pública de conexión necesita revisión.';
+            }else if(status===403||code==='42501'||/permission denied|row-level security| RLS/i.test(String(error?.message||''))){
+                reason='El sistema rechazó el registro por permisos de seguridad. El administrador debe revisar Supabase.';
+            }else if(status===404||code==='PGRST205'||code==='42P01'||/does not exist|could not find the function|schema cache/i.test(String(error?.message||''))){
+                reason='No se encontró la función o tabla necesaria para registrar el pedido.';
+            }else if(code.startsWith('22')||code==='23502'||code==='23514'||/invalid input|violates|not-null|check constraint/i.test(String(error?.message||''))){
+                reason='Hay datos del pedido que la base de datos no acepta. Revisa la información e inténtalo otra vez.';
+            }else if(/timeout|timed out|aborted/i.test(String(error?.message||''))){
+                reason='La operación tardó demasiado. No vuelvas a enviar el pedido hasta confirmar si quedó registrado.';
+            }
+            // Fallback: permitir que el cliente envíe los datos por WhatsApp sin afirmar que
+            // el pedido quedó guardado. El carrito se conserva para evitar pérdida de datos.
+            const fallbackMessage=cart.generateWhatsAppMessage(customerInfo)+
+                '\\n\\n*AVISO: REGISTRO AUTOMÁTICO PENDIENTE*\\n'+
+                'La tienda no pudo confirmar el registro automático. Este mensaje permite enviar los datos para revisión manual; todavía no tienes un número de pedido confirmado.';
+            const fallbackUrl='https://wa.me/5354658602?text='+encodeURIComponent(fallbackMessage);
+            let whatsappOpened=false;
+            try{
+                if(waWindow&&!waWindow.closed){waWindow.location.href=fallbackUrl;whatsappOpened=true;}
+                else{const opened=window.open(fallbackUrl,'_blank');whatsappOpened=!!opened;}
+            }catch(openError){console.error('[MV Bichota] No se pudo abrir WhatsApp:',openError);}
+            alert('No se pudo confirmar el registro automático. Tu carrito se ha conservado.\\n\\n'+reason+
+                (whatsappOpened?'\\n\\nAbrimos WhatsApp como alternativa para enviar los datos y que puedan revisarlos manualmente.':'\\n\\nNo se pudo abrir WhatsApp automáticamente. Puedes volver a intentarlo; tu carrito sigue guardado.'));
         }finally{if(button){button.disabled=false;button.textContent=button.dataset.originalText||'Enviar Pedido por WhatsApp';}}
     }
     showConfirmation(orderNumber){
