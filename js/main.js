@@ -415,15 +415,19 @@
     }
 
     function getCategoryImage(catId) {
+        // Fotografías temáticas propias de cada categoría; se prioriza una imagen
+        // configurada en Supabase y se usa esta selección como respaldo.
         const images = {
-            alimentos: 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=400&h=500&fit=crop',
-            aseo: 'https://images.unsplash.com/photo-1556228578-0d85b1a4d571?w=400&h=500&fit=crop',
-            confituras: 'https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=400&h=500&fit=crop',
-            bebidas: 'https://images.unsplash.com/photo-1558618666-fcd25c85f82e?w=400&h=500&fit=crop',
-            bufet: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400&h=500&fit=crop',
-            electrodomesticos: 'https://images.unsplash.com/photo-1583394838336-acd977736f90?w=400&h=500&fit=crop'
+            alimentos: 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=900&h=1100&fit=crop&auto=format&q=85',
+            aseo: 'https://images.unsplash.com/photo-1556228578-0d85b1a4d571?w=900&h=1100&fit=crop&auto=format&q=85',
+            confituras: 'https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=900&h=1100&fit=crop&auto=format&q=85',
+            bebidas: 'https://images.unsplash.com/photo-1544145945-f90425340c7e?w=900&h=1100&fit=crop&auto=format&q=85',
+            bufet: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=900&h=1100&fit=crop&auto=format&q=85',
+            electrodomesticos: 'https://images.unsplash.com/photo-1556911220-e15b29be8c8f?w=900&h=1100&fit=crop&auto=format&q=85'
         };
-        return images[catId] || 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=400&h=500&fit=crop';
+        const category = (storeCategories || []).find(item => String(item.id) === String(catId));
+        const configuredImage = category && (category.image_url || category.image);
+        return configuredImage || images[catId] || images.alimentos;
     }
 
     // ================================================
