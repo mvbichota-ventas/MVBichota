@@ -154,34 +154,21 @@
       startLiveUpdates(client);
 
       let timeoutId;
-      const productFields = 'id,legacy_id,slug,name,description,price,sale_price,unit,category_id,image_url,images,stock,is_available,active,featured,sort_order,allow_in_combo,combo_order,featured_order';
       const loadProducts = async () => {
-        let result = await client.from('products')
-          .select(productFields + ',price_cup')
-          .eq('active', true)
-          .order('sort_order', { ascending: true });
-
-        // price_cup es opcional hasta que se apruebe y ejecute la migración.
-        // Si aún no existe, seguimos cargando el catálogo con el esquema anterior.
-        const errorText = [result.error?.message, result.error?.details, result.error?.hint].join(' ');
-        const missingCupColumn = result.error &&
-          /price_cup/i.test(errorText) &&
-          (['42703', 'PGRST204'].includes(result.error.code) || /(column|schema cache|does not exist|not found)/i.test(errorText));
-        if (missingCupColumn) {
-          result = await client.from('products')
-            .select(productFields)
-            .eq('active', true)
-            .order('sort_order', { ascending: true });
-        }
-        return result;
+        // No enumerar columnas: el esquema de Supabase puede variar entre
+        // instalaciones y una sola columna opcional provoca HTTP 400 en PostgREST.
+        // Leemos las filas y aplicamos el orden en JavaScript para no depender
+        // de que sort_order exista en todas las versiones de la tabla.
+        return await client.from('products')
+          .select('*')
+          .eq('active', true);
       };
 
       const request = Promise.all([
         loadProducts(),
         client.from('categories')
-          .select('id,name,slug,description,image_url,active,allow_in_combo,sort_order,icon')
+          .select('*')
           .eq('active', true)
-          .order('sort_order', { ascending: true })
       ]);
       const timeout = new Promise((_, reject) => {
         timeoutId = setTimeout(
@@ -202,7 +189,7 @@
 
       // Si no hay productos activos, respetamos el resultado de Supabase:
       // no sustituimos un catálogo vacío por datos locales desactualizados.
-      const productRows = productResult.data || [];
+      const productRows = (productResult.data || []).slice().sort((a, b) => Number(a.sort_order || 0) - Number(b.sort_order || 0));
       const categoryRows = !categoryResult.error && Array.isArray(categoryResult.data)
         ? categoryResult.data
         : [];
