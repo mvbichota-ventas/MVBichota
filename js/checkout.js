@@ -194,104 +194,58 @@ class Checkout {
         });
     }
 
-    submitOrder() {
-        // Validate form
-        const form = document.getElementById('checkoutForm');
-        if (!form.checkValidity()) {
-            form.reportValidity();
-            return;
-        }
-
-        // Get form data
-        const formData = new FormData(form);
-        const customerInfo = {
-            name: formData.get('name'),
-            phone: formData.get('phone'),
-            municipality: formData.get('municipality'),
-            address: formData.get('address'),
-            reference: formData.get('reference'),
-            paymentMethod: this.paymentMethods.find(m => m.id === this.selectedPaymentMethod)?.name || this.selectedPaymentMethod,
-            comments: formData.get('comments'),
-            deliveryDate: formData.get('deliveryDate'),
-            deliveryTime: formData.get('deliveryTime')
-        };
-
-        // Send to WhatsApp
-        if (window.mvCart) {
-            window.mvCart.sendToWhatsApp(customerInfo);
-            
-            // Show confirmation
-            this.showConfirmation();
-        } else {
-            alert('Error: Sistema de carrito no disponible');
-        }
+    async submitOrder() {
+        const form=document.getElementById('checkoutForm');
+        if(!form.checkValidity()){form.reportValidity();return;}
+        if(!window.mvCart||(!window.mvCart.cart.items.length&&!window.mvCart.cart.combos.length)){alert('Tu carrito está vacío.');return;}
+        const button=document.getElementById('submitOrder');if(button?.disabled)return;
+        const waWindow=window.open('about:blank','_blank');
+        if(waWindow){try{waWindow.document.write('<p style="font-family:Arial;padding:24px">Guardando tu pedido…</p>')}catch(_){}}
+        if(button){button.disabled=true;button.dataset.originalText=button.textContent;button.textContent='Guardando pedido…';}
+        try{
+            const fd=new FormData(form),cart=window.mvCart;
+            const customerInfo={name:String(fd.get('name')||'').trim(),phone:String(fd.get('phone')||'').trim(),
+                municipality:String(fd.get('municipality')||'').trim(),address:String(fd.get('address')||'').trim(),
+                reference:String(fd.get('reference')||'').trim(),
+                paymentMethod:this.paymentMethods.find(m=>m.id===this.selectedPaymentMethod)?.name||this.selectedPaymentMethod||'No especificado',
+                comments:String(fd.get('comments')||'').trim(),deliveryDate:String(fd.get('deliveryDate')||''),deliveryTime:String(fd.get('deliveryTime')||'')};
+            if(typeof window.MV_getSupabaseClient!=='function')throw new Error('No está disponible la conexión con Supabase.');
+            const sb=window.MV_getSupabaseClient(),subtotal=cart.getSubtotal(),total=cart.getTotal(this.selectedPaymentMethod);
+            const notes=['Municipio: '+customerInfo.municipality,'Referencia: '+(customerInfo.reference||'No indicada'),
+                'Método de pago: '+customerInfo.paymentMethod,'Fecha de entrega: '+customerInfo.deliveryDate,
+                'Horario: '+(customerInfo.deliveryTime||'No especificado'),'Entrega: '+(cart.getDeliveryFee()===0?'Gratis':'$'+cart.getDeliveryFee().toFixed(2)),
+                'Descuento: $'+cart.getDiscount().toFixed(2),'Recargo de pago: $'+cart.getSurcharge(this.selectedPaymentMethod).toFixed(2),
+                'Comentarios: '+(customerInfo.comments||'Ninguno')].join('\n');
+            const orderItems=cart.cart.items.map(item=>({product_id:String(item.id??''),product_name:String(item.name||'Producto'),
+                product_image:item.image||null,quantity:Math.max(1,Number(item.quantity)||1),unit_price:Number(item.price)||0,
+                line_total:(Number(item.price)||0)*(Number(item.quantity)||1),item_type:'product'}));
+            cart.cart.combos.forEach(combo=>{
+                orderItems.push({product_id:String(combo.id||''),product_name:String(combo.name||'Combo personalizado'),product_image:null,
+                    quantity:1,unit_price:Number(combo.total)||0,line_total:Number(combo.total)||0,item_type:'combo'});
+                (combo.items||[]).forEach(component=>orderItems.push({product_id:String(component.id||''),
+                    product_name:'↳ '+String(component.name||'Artículo del combo'),product_image:component.image||component.image_url||null,
+                    quantity:Math.max(1,Number(component.quantity)||1),unit_price:0,line_total:0,item_type:'combo_item'}));
+            });
+            const {data,error}=await sb.rpc('create_public_order',{p_order:{customer_name:customerInfo.name,phone:customerInfo.phone,
+                address:customerInfo.address,notes,subtotal,total},p_items:orderItems});
+            if(error)throw error;if(!data?.success||!data?.order_number)throw new Error('Supabase no confirmó el registro del pedido.');
+            customerInfo.orderNumber=data.order_number;
+            const url='https://wa.me/5354658602?text='+encodeURIComponent(cart.generateWhatsAppMessage(customerInfo));
+            if(waWindow&&!waWindow.closed)waWindow.location.href=url;else window.open(url,'_blank');
+            this.showConfirmation(data.order_number);cart.clearCart();form.reset();
+        }catch(error){console.error('No se pudo guardar el pedido:',error);if(waWindow&&!waWindow.closed)waWindow.close();
+            alert('No se pudo registrar tu pedido. Tu carrito se ha conservado.\n\n'+(error.message||'Inténtalo nuevamente.'));
+        }finally{if(button){button.disabled=false;button.textContent=button.dataset.originalText||'Enviar Pedido por WhatsApp';}}
     }
-
-    showConfirmation() {
-        const modal = document.createElement('div');
-        modal.className = 'checkout-confirmation';
-        modal.innerHTML = `
-            <div class="checkout-confirmation__content">
-                <div class="confirmation-icon">📱</div>
-                <h2>Abriendo WhatsApp...</h2>
-                <p>Tu pedido será enviado por WhatsApp. Por favor completa los datos si es necesario.</p>
-                <p class="confirmation-note">Si WhatsApp no se abrió automáticamente, copia el mensaje y envíalo manualmente.</p>
-                <a href="index.html" class="btn btn-primary">Volver a la Tienda</a>
-            </div>
-        `;
-
-        document.body.appendChild(modal);
-
-        // Add styles
-        const style = document.createElement('style');
-        style.textContent = `
-            .checkout-confirmation {
-                position: fixed;
-                top: 0;
-                left: 0;
-                right: 0;
-                bottom: 0;
-                background: rgba(0, 0, 0, 0.7);
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                z-index: 10000;
-            }
-            .checkout-confirmation__content {
-                background: white;
-                padding: 40px;
-                border-radius: 20px;
-                text-align: center;
-                max-width: 400px;
-                margin: 20px;
-            }
-            .confirmation-icon {
-                font-size: 4rem;
-                margin-bottom: 20px;
-            }
-            .checkout-confirmation__content h2 {
-                font-family: var(--font-serif);
-                font-size: 1.5rem;
-                margin-bottom: 10px;
-            }
-            .checkout-confirmation__content p {
-                color: #666;
-                margin-bottom: 15px;
-            }
-            .confirmation-note {
-                font-size: 0.875rem;
-                color: #999;
-                margin-bottom: 30px;
-            }
-        `;
+    showConfirmation(orderNumber){
+        const modal=document.createElement('div');modal.className='checkout-confirmation';
+        modal.innerHTML=`<div class="checkout-confirmation__content"><div class="confirmation-icon">✓</div><h2>¡Pedido registrado!</h2>
+            <p>Tu número de pedido es <strong>#${orderNumber}</strong>.</p><p>Se abrió WhatsApp para que puedas enviar los detalles y confirmar tu pedido.</p>
+            <p class="confirmation-note">El registro se completó. El envío del mensaje depende de que lo confirmes en WhatsApp.</p>
+            <a href="index.html" class="btn btn-primary">Volver a la Tienda</a></div>`;
+        document.body.appendChild(modal);const style=document.createElement('style');
+        style.textContent=`.checkout-confirmation{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:10000}.checkout-confirmation__content{background:white;padding:40px;border-radius:20px;text-align:center;max-width:420px;margin:20px}.confirmation-icon{font-size:4rem;margin-bottom:20px;color:#16834a}.checkout-confirmation__content h2{font-family:var(--font-serif);font-size:1.5rem;margin-bottom:10px}.checkout-confirmation__content p{color:#666;margin-bottom:15px}.confirmation-note{font-size:.875rem;color:#999;margin-bottom:30px}`;
         document.head.appendChild(style);
-
-        // Clear cart after order
-        setTimeout(() => {
-            if (window.mvCart) {
-                window.mvCart.clearCart();
-            }
-        }, 2000);
     }
 }
 
