@@ -92,7 +92,7 @@
     timer = window.setInterval(() => {
       activeIndex = (activeIndex + 1) % banners.length;
       render();
-    }, 4000);
+    }, 5200);
   }
 
   async function loadBanners() {
