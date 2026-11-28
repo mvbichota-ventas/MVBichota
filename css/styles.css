@@ -3651,3 +3651,22 @@ html[data-theme="dark"] .catalog__filter:not(.active) {
 html[data-theme="dark"] .product-card__cart-btn {
   color: #FFFFFF !important;
 }
+
+/* Corrección específica: precios del catálogo en modo nocturno.
+   Sobrescribe la regla más específica del catálogo que usaba rojo oscuro. */
+html[data-theme="dark"] #catalogo .product-card__price,
+html[data-theme="dark"] #catalogo .product-card__price .price-current,
+html[data-theme="dark"] #catalogo .product-card__price-current,
+html[data-theme="dark"] #catalogo .price-current,
+html[data-theme="dark"] .product-card__price .price-current,
+html[data-theme="dark"] .daily-offer-card__price,
+html[data-theme="dark"] .daily-offer-card__price .price-current,
+html[data-theme="dark"] .carousel-card__price,
+html[data-theme="dark"] .carousel-card__price-current {
+  color: #FFD76A !important;
+}
+html[data-theme="dark"] #catalogo .product-card__price .price-cup,
+html[data-theme="dark"] #catalogo .product-card__price .price-original {
+  color: #D8C9A5 !important;
+}
+
