@@ -146,7 +146,7 @@ function progress(value){const bar=$('#imageProgress');if(bar){bar.hidden=false;
 async function convertImageToWebP(file,quality=.9){
  let bitmap=null,sourceUrl=null,sourceImage=null;
  try{
-  if(typeof createImageBitmap==='function')bitmap=await createImageBitmap(file,{imageOrientation:'from-image'});
+  if(typeof createImageBitmap==='function'){try{bitmap=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(_){try{bitmap=await createImageBitmap(file)}catch(__){bitmap=null}}}
   let width=bitmap?.width||0,height=bitmap?.height||0;
   if(!bitmap){sourceUrl=URL.createObjectURL(file);sourceImage=new Image();await new Promise((resolve,reject)=>{sourceImage.onload=resolve;sourceImage.onerror=()=>reject(new Error('No se pudo leer la imagen seleccionada.'));sourceImage.src=sourceUrl});width=sourceImage.naturalWidth;height=sourceImage.naturalHeight}
   if(!width||!height)throw new Error('La imagen no tiene dimensiones válidas.');
