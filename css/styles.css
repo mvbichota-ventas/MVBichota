@@ -3808,3 +3808,46 @@ html[data-theme="dark"] #searchResults .search-result-item__name { color:#fff !i
 html[data-theme="dark"] #searchResults .search-result-item__category { color:#d2c3c3 !important; }
 html[data-theme="dark"] #searchResults .search-result-item__price { color:#ffd76a !important; }
 
+
+
+/* Acceso rápido al menú principal desde el carrito móvil */
+.cart-sidebar__header-main {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-width:0;
+}
+.cart-home-btn {
+  display:none;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  min-height:36px;
+  padding:7px 11px;
+  border:1px solid var(--color-border,#e5dada);
+  border-radius:999px;
+  background:var(--color-bg-alt,#f7f2f2);
+  color:var(--color-primary,#790d18);
+  font:inherit;
+  font-size:.78rem;
+  font-weight:700;
+  cursor:pointer;
+  white-space:nowrap;
+}
+.cart-home-btn i,
+.cart-home-btn svg { width:16px; height:16px; }
+@media (max-width:700px) {
+  .cart-sidebar__header {
+    justify-content:flex-start;
+    gap:10px;
+    padding:12px 14px;
+  }
+  .cart-sidebar__header-main {
+    flex:1 1 auto;
+    flex-wrap:wrap;
+    gap:8px 10px;
+  }
+  .cart-sidebar__header h3 { margin:0; font-size:1.12rem; }
+  .cart-home-btn { display:inline-flex; }
+  .cart-sidebar__header > .close-cart { flex:0 0 36px; }
+}
