@@ -1594,3 +1594,53 @@
   .combo-selector__summary span:last-child { font-size:1.25rem!important; }
   .combo-selector__view-btn { min-height:42px!important; padding:9px 13px!important; }
 }
+
+
+/* Reducir la altura del bloque "Tu combo" en móviles */
+@media (max-width: 600px) {
+  #comboSelectorSelected.combo-selector__selected,
+  .combo-selector__selected {
+    gap: 3px !important;
+    padding: 4px 10px 3px !important;
+  }
+  #comboSelectorSelected .combo-selector__selected-heading {
+    min-height: 17px !important;
+    line-height: 1.1 !important;
+  }
+  #comboSelectorSelected .combo-selector__selected-list {
+    min-height: 0 !important;
+    gap: 5px !important;
+    padding: 0 1px 1px !important;
+    align-items: flex-start !important;
+  }
+  #comboSelectorSelected .combo-selector__selected-item {
+    flex: 0 0 62px !important;
+    width: 62px !important;
+    min-height: 0 !important;
+    gap: 3px !important;
+  }
+  #comboSelectorSelected .combo-selector__selected-thumb {
+    flex: 0 0 40px !important;
+    width: 40px !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    padding: 2px !important;
+    border-radius: 8px !important;
+  }
+  #comboSelectorSelected .combo-selector__selected-thumb img {
+    border-radius: 6px !important;
+  }
+  #comboSelectorSelected .combo-selector__selected-name {
+    max-width: 62px !important;
+    font-size: 9px !important;
+    line-height: 1.05 !important;
+    -webkit-line-clamp: 2;
+  }
+  #comboSelectorSelected .combo-selector__selected-qty {
+    top: -5px !important;
+    right: -5px !important;
+    min-width: 17px !important;
+    height: 17px !important;
+    font-size: 9px !important;
+  }
+}
