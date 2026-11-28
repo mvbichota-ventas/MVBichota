@@ -78,17 +78,47 @@
     function applyCatalogFilters() {
       const searchInput = document.getElementById('catalogSearch');
       const query = (searchInput ? searchInput.value : '').trim().toLocaleLowerCase('es');
-      let visible = 0;
-      grid.querySelectorAll('.product-card').forEach(card => {
-        const matches = !query || card.textContent.toLocaleLowerCase('es').includes(query);
-        card.hidden = !matches;
-        if (matches) visible += 1;
-      });
+      const resultsBox = document.getElementById('catalogSearchResults');
+      const products = window.MV_PUBLIC_PRODUCTS || [];
+      const normalize = value => String(value || '').toLocaleLowerCase('es').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '');
+      const term = normalize(query);
+      const matches = term ? products.filter(product =>
+        normalize(product.name).includes(term) ||
+        normalize(product.description).includes(term) ||
+        normalize(product.category).includes(term)
+      ) : [];
+
       const count = document.getElementById('catalogCount');
-      if (count && query) count.textContent = visible + ' producto' + (visible === 1 ? '' : 's') +
-        ' encontrado' + (visible === 1 ? '' : 's');
+      if (count && query) count.textContent = matches.length + ' producto' + (matches.length === 1 ? '' : 's') +
+        ' encontrado' + (matches.length === 1 ? '' : 's');
+
+      if (resultsBox) {
+        if (!term) {
+          resultsBox.hidden = true;
+          resultsBox.innerHTML = '';
+        } else if (!matches.length) {
+          resultsBox.hidden = false;
+          resultsBox.innerHTML = '<p class="catalog-search__empty">No se encontraron productos para esta búsqueda.</p>';
+        } else {
+          resultsBox.hidden = false;
+          resultsBox.innerHTML = matches.map(product => {
+            const image = product.image || (Array.isArray(product.images) ? product.images[0] : '') || '';
+            const category = product.categoryName || product.category || 'Producto';
+            const price = Number(product.price || 0).toFixed(2);
+            return `<button type="button" class="catalog-search__result" data-product-id="${String(product.id).replace(/"/g, '&quot;')}">
+              <img class="catalog-search__image" src="${image}" alt="" loading="lazy">
+              <span class="catalog-search__info"><strong>${product.name || 'Producto'}</strong><small>${category}</small></span>
+              <span class="catalog-search__price">USD ${price}</span>
+            </button>`;
+          }).join('');
+        }
+      }
+
+      // El buscador funciona como una lista de resultados debajo del campo,
+      // sin ocultar ni desordenar las tarjetas del catálogo.
+      grid.querySelectorAll('.product-card').forEach(card => { card.hidden = false; });
       const empty = document.getElementById('catalogEmpty');
-      if (empty && query) empty.style.display = visible ? 'none' : 'flex';
+      if (empty) empty.style.display = 'none';
     }
 
     if (!document.getElementById('catalogSearch')) {
@@ -98,10 +128,36 @@
       search.type = 'search';
       search.placeholder = 'Buscar productos…';
       search.setAttribute('aria-label', 'Buscar productos en el catálogo');
-      controls.prepend(search);
-      search.addEventListener('input', applyCatalogFilters);
-    }
 
+      const wrapper = document.createElement('div');
+      wrapper.className = 'catalog-search';
+      controls.prepend(wrapper);
+      wrapper.appendChild(search);
+      const results = document.createElement('div');
+      results.id = 'catalogSearchResults';
+      results.className = 'catalog-search__results';
+      results.hidden = true;
+      wrapper.appendChild(results);
+      search.addEventListener('input', applyCatalogFilters);
+
+      results.addEventListener('click', event => {
+        const result = event.target.closest('.catalog-search__result');
+        if (!result) return;
+        const productId = result.dataset.productId;
+        search.value = '';
+        applyCatalogFilters();
+        window.requestAnimationFrame(() => {
+          const card = Array.from(grid.querySelectorAll('.product-card')).find(item =>
+            String(item.dataset.id || item.querySelector('[data-product-id]')?.dataset.productId || '') === String(productId)
+          );
+          if (card) {
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            card.classList.add('is-search-target');
+            window.setTimeout(() => card.classList.remove('is-search-target'), 1800);
+          }
+        });
+      });
+    }
     function decorateCards() {
       const products = window.MV_PUBLIC_PRODUCTS || [];
       grid.querySelectorAll('.product-card').forEach(card => {
