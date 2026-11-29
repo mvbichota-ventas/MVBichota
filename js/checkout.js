@@ -261,7 +261,7 @@ class Checkout {
             // Fallback: permitir que el cliente envíe los datos por WhatsApp sin afirmar que
             // el pedido quedó guardado. El carrito se conserva para evitar pérdida de datos.
             const fallbackMessage=cart.generateWhatsAppMessage(customerInfo)+
-                '\\n\\n*AVISO: REGISTRO AUTOMÁTICO PENDIENTE*\\n'+
+                '\n\n*AVISO: REGISTRO AUTOMÁTICO PENDIENTE*\n'+
                 'La tienda no pudo confirmar el registro automático. Este mensaje permite enviar los datos para revisión manual; todavía no tienes un número de pedido confirmado.';
             const fallbackUrl='https://wa.me/5354658602?text='+encodeURIComponent(fallbackMessage);
             let whatsappOpened=false;
@@ -270,7 +270,7 @@ class Checkout {
                 else{const opened=window.open(fallbackUrl,'_blank');whatsappOpened=!!opened;}
             }catch(openError){console.error('[MV Bichota] No se pudo abrir WhatsApp:',openError);}
             alert('No se pudo confirmar el registro automático. Tu carrito se ha conservado.\\n\\n'+reason+
-                (whatsappOpened?'\\n\\nAbrimos WhatsApp como alternativa para enviar los datos y que puedan revisarlos manualmente.':'\\n\\nNo se pudo abrir WhatsApp automáticamente. Puedes volver a intentarlo; tu carrito sigue guardado.'));
+                (whatsappOpened?'\n\nAbrimos WhatsApp como alternativa para enviar los datos y que puedan revisarlos manualmente.':'\n\nNo se pudo abrir WhatsApp automáticamente. Puedes volver a intentarlo; tu carrito sigue guardado.'));
         }finally{if(button){button.disabled=false;button.textContent=button.dataset.originalText||'Enviar Pedido por WhatsApp';}}
     }
     showConfirmation(orderNumber){
