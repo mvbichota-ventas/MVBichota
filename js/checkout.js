@@ -211,7 +211,7 @@ class Checkout {
                 paymentMethod:this.paymentMethods.find(m=>m.id===this.selectedPaymentMethod)?.name||this.selectedPaymentMethod||'No especificado',
                 comments:String(fd.get('comments')||'').trim(),deliveryDate:String(fd.get('deliveryDate')||''),deliveryTime:String(fd.get('deliveryTime')||'')};
             if(typeof window.MV_getSupabaseClient!=='function')throw new Error('No está disponible la conexión con Supabase.');
-            const sb=window.MV_getSupabaseClient(),subtotal=cart.getSubtotal(),total=cart.getTotal(this.selectedPaymentMethod);
+            const sb=window.MV_getSupabaseClient(),subtotal=cart.getSubtotal(),total=cart.getTotal(this.selectedPaymentMethod);\n            customerInfo.subtotal=subtotal;customerInfo.total=total;customerInfo.discount=cart.getDiscount();customerInfo.deliveryFee=cart.getDeliveryFee();
             const notes=['Municipio: '+customerInfo.municipality,'Referencia: '+(customerInfo.reference||'No indicada'),
                 'Método de pago: '+customerInfo.paymentMethod,'Fecha de entrega: '+customerInfo.deliveryDate,
                 'Horario: '+(customerInfo.deliveryTime||'No especificado'),'Entrega: '+(cart.getDeliveryFee()===0?'Gratis':'$'+cart.getDeliveryFee().toFixed(2)),
@@ -233,7 +233,7 @@ class Checkout {
             customerInfo.orderNumber=data.order_number;
             const url='https://wa.me/5354658602?text='+encodeURIComponent(cart.generateWhatsAppMessage(customerInfo));
             if(waWindow&&!waWindow.closed)waWindow.location.href=url;else window.open(url,'_blank');
-            this.showConfirmation(data.order_number);cart.clearCart();form.reset();
+            this.showConfirmation(result.order_number);cart.clearCart();form.reset();
         }catch(error){
             console.error('[MV Bichota] Falló el registro del pedido en Supabase:',{
                 message:error?.message,code:error?.code,status:error?.status,
