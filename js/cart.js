@@ -590,17 +590,17 @@ class MVCart {
         }
         
         message += `\n*RESUMEN:*\n`;
-        message += `Subtotal: ${Number(customerInfo.subtotal ?? this.getSubtotal()).toFixed(2)}\n`;
-        
-        const discount = this.getDiscount();
+        message += `Subtotal: $${Number(customerInfo.subtotal ?? this.getSubtotal()).toFixed(2)}\n`;
+
+        const discount = Number(customerInfo.discount ?? this.getDiscount());
         if (discount > 0) {
             message += `Descuento: -$${discount.toFixed(2)}\n`;
         }
-        
+
         const deliveryFee = Number(customerInfo.deliveryFee ?? this.getDeliveryFee());
-        message += `Entrega: ${deliveryFee === 0 ? 'Gratis' : '
-        message += `*TOTAL: ${Number(customerInfo.total ?? this.getTotal()).toFixed(2)}*\n`;
-        
+        message += `Entrega: ${deliveryFee === 0 ? 'Gratis' : '$' + deliveryFee.toFixed(2)}\n`;
+        message += `*TOTAL: $${Number(customerInfo.total ?? this.getTotal()).toFixed(2)}*\n`;
+
         if (customerInfo.name) {
             message += `\n*CLIENTE:*\n`;
             message += `Nombre: ${customerInfo.name}\n`;
