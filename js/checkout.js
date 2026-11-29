@@ -31,7 +31,7 @@ class Checkout {
 
     async loadPaymentMethods() {
         try {
-            const response = await fetch('data/products.json');
+            const response = await fetch('data/products.json?v=20261129-recipient-payment1');
             const data = await response.json();
             this.paymentMethods = data.paymentMethods.filter(m => m.active);
         } catch (error) {
