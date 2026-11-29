@@ -569,7 +569,7 @@ class MVCart {
         let message = `Hola, quiero realizar un pedido en MV Bichota.\n\n`;
         
         message += `*PEDIDO:*\n`;
-        if (customerInfo.orderNumber) message += `Número de pedido: #${customerInfo.orderNumber}\\n`;
+        if (customerInfo.orderNumber) message += `Número de pedido: #${customerInfo.orderNumber}\n`;
         
         if (this.cart.items.length > 0) {
             message += `\n*Productos:*\n`;
