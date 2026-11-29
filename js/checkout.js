@@ -39,9 +39,7 @@ class Checkout {
             this.paymentMethods = [
                 { id: 'zelle', name: 'Zelle', instructions: 'Envía el pago a través de Zelle.', surchargePercent: 0 },
                 { id: 'efectivo_usd', name: 'Efectivo en USD', instructions: 'Pago en efectivo en USD al momento de la entrega.', surchargePercent: 0 },
-                { id: 'tarjeta_clasica', name: 'Tarjeta clásica', instructions: 'La forma de pago se confirmará al coordinar el pedido por WhatsApp.', surchargePercent: 0 },
-                { id: 'transferencia', name: 'Transferencia Bancaria', instructions: 'Realiza la transferencia a nuestra cuenta.', surchargePercent: 5 }
-            ];
+                { id: 'tarjeta_clasica', name: 'Tarjeta clásica', instructions: 'La forma de pago se confirmará al coordinar el pedido por WhatsApp.', surchargePercent: 0 },            ];
         }
     }
 
