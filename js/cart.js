@@ -605,6 +605,7 @@ class MVCart {
             message += `\n*CLIENTE:*\n`;
             message += `Nombre: ${customerInfo.name}\n`;
             message += `WhatsApp: ${customerInfo.phone}\n`;
+            if (customerInfo.recipientName) message += `\n*PERSONA QUE RECIBE:*\nNombre y apellido: ${customerInfo.recipientName}\nTeléfono: ${customerInfo.recipientPhone}\n`;
             message += `Municipio: ${customerInfo.municipality}\n`;
             message += `Dirección: ${customerInfo.address}\n`;
             if (customerInfo.reference) message += `Referencia: ${customerInfo.reference}\n`;
