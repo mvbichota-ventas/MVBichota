@@ -211,7 +211,8 @@ class Checkout {
                 paymentMethod:this.paymentMethods.find(m=>m.id===this.selectedPaymentMethod)?.name||this.selectedPaymentMethod||'No especificado',
                 comments:String(fd.get('comments')||'').trim(),deliveryDate:String(fd.get('deliveryDate')||''),deliveryTime:String(fd.get('deliveryTime')||'')};
             if(typeof window.MV_getSupabaseClient!=='function')throw new Error('No está disponible la conexión con Supabase.');
-            const sb=window.MV_getSupabaseClient(),subtotal=cart.getSubtotal(),total=cart.getTotal(this.selectedPaymentMethod);\n            customerInfo.subtotal=subtotal;customerInfo.total=total;customerInfo.discount=cart.getDiscount();customerInfo.deliveryFee=cart.getDeliveryFee();
+            const sb=window.MV_getSupabaseClient(),subtotal=cart.getSubtotal(),total=cart.getTotal(this.selectedPaymentMethod);
+            customerInfo.subtotal=subtotal;customerInfo.total=total;customerInfo.discount=cart.getDiscount();customerInfo.deliveryFee=cart.getDeliveryFee();
             const notes=['Municipio: '+customerInfo.municipality,'Referencia: '+(customerInfo.reference||'No indicada'),
                 'Método de pago: '+customerInfo.paymentMethod,'Fecha de entrega: '+customerInfo.deliveryDate,
                 'Horario: '+(customerInfo.deliveryTime||'No especificado'),'Entrega: '+(cart.getDeliveryFee()===0?'Gratis':'$'+cart.getDeliveryFee().toFixed(2)),
@@ -229,8 +230,10 @@ class Checkout {
             });
             const {data,error}=await sb.rpc('create_public_order',{p_order:{customer_name:customerInfo.name,phone:customerInfo.phone,
                 address:customerInfo.address,notes,subtotal,total},p_items:orderItems});
-            if(error)throw error;if(!data?.success||!data?.order_number)throw new Error('Supabase no confirmó el registro del pedido.');
-            customerInfo.orderNumber=data.order_number;
+            if(error){console.error('[MV Bichota][Supabase RPC create_public_order]',{message:error.message,details:error.details,hint:error.hint,code:error.code,status:error.status});throw error;}
+            const result=Array.isArray(data)?data[0]:data;
+            if(!result?.success||!result?.order_number)throw new Error('Supabase respondió sin success=true y order_number. Respuesta: '+JSON.stringify(data));
+            customerInfo.orderNumber=result.order_number;
             const url='https://wa.me/5354658602?text='+encodeURIComponent(cart.generateWhatsAppMessage(customerInfo));
             if(waWindow&&!waWindow.closed)waWindow.location.href=url;else window.open(url,'_blank');
             this.showConfirmation(result.order_number);cart.clearCart();form.reset();
