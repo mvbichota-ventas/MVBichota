@@ -38,7 +38,8 @@ class Checkout {
             console.error('Error loading payment methods:', error);
             this.paymentMethods = [
                 { id: 'zelle', name: 'Zelle', instructions: 'Envía el pago a través de Zelle.', surchargePercent: 0 },
-                { id: 'efectivo', name: 'Efectivo / CUP', instructions: 'Pago en efectivo al momento de la entrega.', surchargePercent: 0 },
+                { id: 'efectivo_usd', name: 'Efectivo en USD', instructions: 'Pago en efectivo en USD al momento de la entrega.', surchargePercent: 0 },
+                { id: 'tarjeta_clasica', name: 'Tarjeta clásica', instructions: 'La forma de pago se confirmará al coordinar el pedido por WhatsApp.', surchargePercent: 0 },
                 { id: 'transferencia', name: 'Transferencia Bancaria', instructions: 'Realiza la transferencia a nuestra cuenta.', surchargePercent: 5 }
             ];
         }
@@ -134,7 +135,7 @@ class Checkout {
             <div class="payment-method" data-id="${method.id}">
                 <div class="payment-method__radio"></div>
                 <div class="payment-method__icon">
-                    <i data-lucide="${method.id === 'zelle' ? 'smartphone' : method.id === 'efectivo' ? 'banknote' : 'building-2'}"></i>
+                    <i data-lucide="${method.id === 'zelle' ? 'smartphone' : method.id.startsWith('efectivo') ? 'banknote' : method.id === 'tarjeta_clasica' ? 'credit-card' : 'building-2'}"></i>
                 </div>
                 <div class="payment-method__info">
                     <h4 class="payment-method__name">${method.name}</h4>
@@ -206,6 +207,7 @@ class Checkout {
         try{
             const fd=new FormData(form);cart=window.mvCart;
             customerInfo={name:String(fd.get('name')||'').trim(),phone:String(fd.get('phone')||'').trim(),
+                recipientName:String(fd.get('recipientName')||'').trim(),recipientPhone:String(fd.get('recipientPhone')||'').trim(),
                 municipality:String(fd.get('municipality')||'').trim(),address:String(fd.get('address')||'').trim(),
                 reference:String(fd.get('reference')||'').trim(),
                 paymentMethod:this.paymentMethods.find(m=>m.id===this.selectedPaymentMethod)?.name||this.selectedPaymentMethod||'No especificado',
@@ -213,7 +215,8 @@ class Checkout {
             if(typeof window.MV_getSupabaseClient!=='function')throw new Error('No está disponible la conexión con Supabase.');
             const sb=window.MV_getSupabaseClient(),subtotal=cart.getSubtotal(),total=cart.getTotal(this.selectedPaymentMethod);
             customerInfo.subtotal=subtotal;customerInfo.total=total;customerInfo.discount=cart.getDiscount();customerInfo.deliveryFee=cart.getDeliveryFee();
-            const notes=['Municipio: '+customerInfo.municipality,'Referencia: '+(customerInfo.reference||'No indicada'),
+            const notes=['Persona que recibe: '+customerInfo.recipientName,'Teléfono de quien recibe: '+customerInfo.recipientPhone,
+                'Municipio: '+customerInfo.municipality,'Referencia: '+(customerInfo.reference||'No indicada'),
                 'Método de pago: '+customerInfo.paymentMethod,'Fecha de entrega: '+customerInfo.deliveryDate,
                 'Horario: '+(customerInfo.deliveryTime||'No especificado'),'Entrega: '+(cart.getDeliveryFee()===0?'Gratis':'$'+cart.getDeliveryFee().toFixed(2)),
                 'Descuento: $'+cart.getDiscount().toFixed(2),'Recargo de pago: $'+cart.getSurcharge(this.selectedPaymentMethod).toFixed(2),
