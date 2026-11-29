@@ -160,10 +160,18 @@
                                "active":  true
                            },
                            {
-                               "id":  "efectivo",
-                               "name":  "Efectivo / CUP",
+                               "id":  "efectivo_usd",
+                               "name":  "Efectivo en USD",
                                "icon":  "banknote",
-                               "instructions":  "Pago en efectivo al momento de la entrega.",
+                               "instructions":  "Pago en efectivo en USD al momento de la entrega.",
+                               "surchargePercent":  0,
+                               "active":  true
+                           },
+                           {
+                               "id":  "tarjeta_clasica",
+                               "name":  "Tarjeta clásica",
+                               "icon":  "credit-card",
+                               "instructions":  "Selecciona esta opción si pagarás con tarjeta clásica. La forma de pago se confirmará al coordinar el pedido por WhatsApp.",
                                "surchargePercent":  0,
                                "active":  true
                            },
