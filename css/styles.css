@@ -4099,3 +4099,47 @@ html[data-theme="dark"] .footer { color:var(--mv-dark-text); }
   color:#f4e8e8 !important;
   opacity:1;
 }
+
+
+/* MV Bichota: unificar TODOS los controles del carrito, incluidos enlaces CTA */
+#cartSidebar button,
+#cartSidebar a.btn,
+#cartSidebar .btn,
+#cartSidebar [role="button"] {
+  background: #8f0000 !important;
+  background-color: #8f0000 !important;
+  border-color: #8f0000 !important;
+  color: #ffffff !important;
+  box-shadow: none;
+}
+#cartSidebar button *,
+#cartSidebar a.btn *,
+#cartSidebar .btn *,
+#cartSidebar [role="button"] * {
+  color: #ffffff !important;
+}
+#cartSidebar button:hover:not(:disabled),
+#cartSidebar a.btn:hover,
+#cartSidebar .btn:hover:not(:disabled),
+#cartSidebar [role="button"]:hover {
+  background: #6f0000 !important;
+  background-color: #6f0000 !important;
+  border-color: #6f0000 !important;
+  color: #ffffff !important;
+}
+#cartSidebar button:focus-visible,
+#cartSidebar a.btn:focus-visible,
+#cartSidebar .btn:focus-visible,
+#cartSidebar [role="button"]:focus-visible {
+  outline: 3px solid #f2ce70 !important;
+  outline-offset: 2px !important;
+}
+#cartSidebar button:disabled,
+#cartSidebar button[aria-disabled="true"],
+#cartSidebar .btn[aria-disabled="true"] {
+  background: #704044 !important;
+  background-color: #704044 !important;
+  border-color: #704044 !important;
+  color: #f4e8e8 !important;
+  opacity: 1;
+}
