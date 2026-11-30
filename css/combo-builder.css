@@ -603,3 +603,13 @@
         width: 100%;
     }
 }
+
+
+/* WCAG AA: custom combo builder dark theme */
+html[data-theme="dark"] .combo-builder,html[data-theme="dark"] .combo-builder__container,html[data-theme="dark"] .combo-builder__panel,html[data-theme="dark"] .combo-builder__summary,html[data-theme="dark"] .combo-builder__card,html[data-theme="dark"] .combo-builder__product,html[data-theme="dark"] .combo-builder__empty { background:#251d1d !important; color:#fff7f5 !important; border-color:#594343 !important; }
+html[data-theme="dark"] .combo-builder h1,html[data-theme="dark"] .combo-builder h2,html[data-theme="dark"] .combo-builder h3,html[data-theme="dark"] .combo-builder h4,html[data-theme="dark"] .combo-builder strong,html[data-theme="dark"] .combo-builder label { color:#fff7f5 !important; }
+html[data-theme="dark"] .combo-builder p,html[data-theme="dark"] .combo-builder small,html[data-theme="dark"] .combo-builder .muted,html[data-theme="dark"] .combo-builder .description { color:#ddcfcd !important; }
+html[data-theme="dark"] .combo-builder input,html[data-theme="dark"] .combo-builder select,html[data-theme="dark"] .combo-builder textarea { background:#1c1717 !important; color:#fff7f5 !important; border-color:#594343 !important; }
+html[data-theme="dark"] .combo-builder input::placeholder,html[data-theme="dark"] .combo-builder textarea::placeholder { color:#c8b8b8 !important; opacity:1; }
+html[data-theme="dark"] .combo-builder :focus-visible { outline:3px solid #f2ce70; outline-offset:2px; }
+
