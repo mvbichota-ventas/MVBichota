@@ -3871,3 +3871,145 @@ html[data-theme="dark"] #searchResults .search-result-item__price { color:#ffd76
     outline: 3px solid rgba(143, 0, 0, .28);
     outline-offset: 2px;
 }
+
+
+/* ==========================================================
+   MV BICHOTA — ajuste integral de contraste del modo oscuro
+   ========================================================== */
+/* En modo claro, las tarjetas de categoría respetan el fondo claro. */
+html:not([data-theme="dark"]) .category-card {
+  background: var(--color-bg);
+}
+html[data-theme="dark"] {
+  --color-bg: #171313;
+  --color-bg-alt: #211a1a;
+  --color-bg-cream: #292020;
+  --color-text: #fff7f5;
+  --color-text-light: #dfd0ce;
+  --color-text-muted: #b9a7a5;
+  --color-border: #493737;
+  --color-border-light: #382b2b;
+  --color-accent: #f2ce70;
+  --color-accent-light: #ffe5a2;
+  --shadow-sm: 0 2px 7px rgba(0,0,0,.28);
+  --shadow-md: 0 6px 18px rgba(0,0,0,.34);
+  --shadow-lg: 0 12px 30px rgba(0,0,0,.4);
+}
+html[data-theme="dark"] body,
+html[data-theme="dark"] main,
+html[data-theme="dark"] .section,
+html[data-theme="dark"] .section--alt,
+html[data-theme="dark"] .categories,
+html[data-theme="dark"] .featured,
+html[data-theme="dark"] .featured-section,
+html[data-theme="dark"] .catalog,
+html[data-theme="dark"] #catalogo {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+}
+html[data-theme="dark"] .category-card,
+html[data-theme="dark"] .product-card,
+html[data-theme="dark"] .carousel-card,
+html[data-theme="dark"] .daily-offer-card,
+html[data-theme="dark"] .promo-card,
+html[data-theme="dark"] .cart-drawer,
+html[data-theme="dark"] .cart-sidebar,
+html[data-theme="dark"] .modal,
+html[data-theme="dark"] .search-overlay__container,
+html[data-theme="dark"] .combo-bar,
+html[data-theme="dark"] .combo-panel,
+html[data-theme="dark"] .combo-builder,
+html[data-theme="dark"] .newsletter__form,
+html[data-theme="dark"] .contact-card,
+html[data-theme="dark"] .benefit-card {
+  background-color: #251d1d;
+  color: var(--color-text);
+  border-color: var(--color-border);
+}
+html[data-theme="dark"] .product-card__content,
+html[data-theme="dark"] .product-card__image,
+html[data-theme="dark"] .carousel-card__image,
+html[data-theme="dark"] .category-card__image,
+html[data-theme="dark"] .daily-offer-card__image {
+  background-color: #302525;
+}
+html[data-theme="dark"] .product-card__title,
+html[data-theme="dark"] .category-card__title,
+html[data-theme="dark"] .category-card__name,
+html[data-theme="dark"] .section-title,
+html[data-theme="dark"] .featured-section__title,
+html[data-theme="dark"] .catalog__header h2,
+html[data-theme="dark"] .order-summary-title,
+html[data-theme="dark"] .cart-drawer h2,
+html[data-theme="dark"] .cart-sidebar h2 {
+  color: #fff8f6 !important;
+}
+html[data-theme="dark"] p,
+html[data-theme="dark"] .section-subtitle,
+html[data-theme="dark"] .featured-section__subtitle,
+html[data-theme="dark"] .product-card__description,
+html[data-theme="dark"] .catalog__count,
+html[data-theme="dark"] .about__description,
+html[data-theme="dark"] .cart-item__details,
+html[data-theme="dark"] .cart-item__meta,
+html[data-theme="dark"] .combo-bar__hint {
+  color: #ddcfcd;
+}
+html[data-theme="dark"] input,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] select,
+html[data-theme="dark"] .catalog__sort-select,
+html[data-theme="dark"] .search-overlay__input {
+  background: #1c1717;
+  color: #fff7f5;
+  border-color: #594343;
+}
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder,
+html[data-theme="dark"] .search-overlay__input::placeholder {
+  color: #bba9a7;
+  opacity: 1;
+}
+html[data-theme="dark"] .btn-outline,
+html[data-theme="dark"] .cart-home-btn,
+html[data-theme="dark"] .catalog__filter:not(.active),
+html[data-theme="dark"] .carousel__nav {
+  background: #302525;
+  color: #fff4f1;
+  border-color: #634848;
+}
+html[data-theme="dark"] .product-card__cart-btn,
+html[data-theme="dark"] .btn-primary,
+html[data-theme="dark"] .combo-bar__button,
+html[data-theme="dark"] .cart-summary__actions .btn {
+  color: #fff !important;
+}
+html[data-theme="dark"] .cart-count {
+  background: #f2ce70;
+  color: #3a2100 !important;
+}
+html[data-theme="dark"] .footer,
+html[data-theme="dark"] .offers,
+html[data-theme="dark"] .benefits,
+html[data-theme="dark"] .combo-cta {
+  background: #100d0d;
+  color: #f7eeee;
+}
+html[data-theme="dark"] .footer a,
+html[data-theme="dark"] .footer p,
+html[data-theme="dark"] .footer h3 {
+  color: #eee2e0;
+}
+html[data-theme="dark"] .summary-row,
+html[data-theme="dark"] .cart-summary,
+html[data-theme="dark"] .cart-item {
+  border-color: #493737;
+}
+html[data-theme="dark"] .search-result-item {
+  background: #251d1d !important;
+  color: #fff7f5 !important;
+  border-color: #493737 !important;
+}
+html[data-theme="dark"] .search-result-item__name { color:#fff7f5 !important; }
+html[data-theme="dark"] .search-result-item__category { color:#d2c1bf !important; }
+html[data-theme="dark"] .search-result-item__price { color:#f2ce70 !important; }
