@@ -356,3 +356,13 @@ html[data-theme="dark"] .banner-crop-modal {
   background: #211a1a;
   color: #f7eeee;
 }
+
+
+
+/* WCAG AA reinforcement for admin dark theme only */
+html[data-theme="dark"] .admin,html[data-theme="dark"] .admin-content,html[data-theme="dark"] .admin p,html[data-theme="dark"] .admin li,html[data-theme="dark"] .admin label,html[data-theme="dark"] .admin small { color:#f4e9e7; }
+html[data-theme="dark"] .admin h1,html[data-theme="dark"] .admin h2,html[data-theme="dark"] .admin h3,html[data-theme="dark"] .admin h4,html[data-theme="dark"] .admin th { color:#fff7f5; }
+html[data-theme="dark"] .admin .text-muted,html[data-theme="dark"] .admin .muted,html[data-theme="dark"] .admin .help-text { color:#d7c7c5; }
+html[data-theme="dark"] .admin input::placeholder,html[data-theme="dark"] .admin textarea::placeholder { color:#c8b8b8; opacity:1; }
+html[data-theme="dark"] .admin :focus-visible { outline:3px solid #f2ce70; outline-offset:2px; }
+
