@@ -116,7 +116,12 @@ class Checkout {
 
             const price = document.createElement('span');
             price.className = 'order-item__price';
-            price.textContent = '
+            price.textContent = '$' + (Number(combo.total) || 0).toFixed(2);
+            comboEl.append(thumb, info, price);
+            itemsContainer.appendChild(comboEl);
+        });
+
+        this.updateTotals();
     }
 
     updateTotals() {
