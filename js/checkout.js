@@ -11,22 +11,42 @@ class Checkout {
     }
 
     async init() {
-        // Load payment methods
-        await this.loadPaymentMethods();
-        
-        // Render order summary
+        // Render immediately from the cart already restored by cart.js.
+        this.bindCartUpdates();
         this.renderOrderSummary();
-        
-        // Initialize payment methods UI
+
+        // Load payment methods without delaying the first invoice render.
+        await this.loadPaymentMethods();
+
+        // Initialize payment methods UI and form.
         this.initPaymentMethods();
-        
-        // Initialize form
         this.initForm();
-        
-        // Initialize icons
+        this.updateTotals();
+
         if (typeof lucide !== 'undefined') {
             lucide.createIcons();
         }
+    }
+
+    bindCartUpdates() {
+        // Updates made from the cart drawer must be reflected in the invoice.
+        window.addEventListener('mvbichota:cart-updated', () => {
+            this.renderOrderSummary();
+        });
+
+        // Also refresh when returning to this tab or restoring the page from cache.
+        window.addEventListener('pageshow', () => {
+            this.renderOrderSummary();
+        });
+
+        window.addEventListener('storage', (event) => {
+            if (event.key === 'mvbichota_cart') {
+                if (window.mvCart && typeof window.mvCart.loadCart === 'function') {
+                    window.mvCart.cart = window.mvCart.loadCart();
+                }
+                this.renderOrderSummary();
+            }
+        });
     }
 
     async loadPaymentMethods() {
