@@ -461,3 +461,52 @@ html[data-theme="dark"] .summary-row--surcharge { color: #f2ce70; }
 html[data-theme="dark"] .checkout .theme-toggle {
   color: #fff4d5;
 }
+
+
+/* Resumen del checkout: tarjetas de componentes de combos, iguales al carrito */
+.order-item__combo-products {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+    gap: 8px;
+    margin: 9px 0 6px;
+}
+.order-item__combo-product {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 5px;
+    border: 1px solid #ececec;
+    border-radius: 10px;
+    background: #fff;
+    text-align: center;
+}
+.order-item__combo-product-image {
+    display: block;
+    width: 54px;
+    height: 54px;
+    border-radius: 9px;
+    object-fit: cover;
+    background: #f1f1f1;
+}
+.order-item__combo-product-name {
+    width: 100%;
+    color: #333;
+    font-size: .72rem;
+    font-weight: 650;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+.order-item__combo-product-quantity {
+    color: #8e0000;
+    font-size: .7rem;
+    font-weight: 800;
+}
+.order-item--combo { align-items: flex-start; }
+.order-item--combo .order-item__price { flex: 0 0 auto; white-space: nowrap; }
+@media (max-width: 600px) {
+    .order-item__combo-products { grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); gap: 7px; }
+    .order-item__combo-product-image { width: 50px; height: 50px; }
+    .order-item__combo-product-name { font-size: .68rem; }
+}
