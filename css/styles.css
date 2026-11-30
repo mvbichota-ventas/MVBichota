@@ -4013,3 +4013,32 @@ html[data-theme="dark"] .search-result-item {
 html[data-theme="dark"] .search-result-item__name { color:#fff7f5 !important; }
 html[data-theme="dark"] .search-result-item__category { color:#d2c1bf !important; }
 html[data-theme="dark"] .search-result-item__price { color:#f2ce70 !important; }
+
+/* MV Bichota — botones de agregar al carrito del catálogo en modo oscuro */
+html[data-theme="dark"] #catalogo .product-card__cart-btn:not(:disabled),
+html[data-theme="dark"] #catalogo .product-card__cart-btn:not(.is-unavailable) {
+  background: #a80018 !important;
+  background-color: #a80018 !important;
+  border-color: #c21d32 !important;
+  color: #fff !important;
+  box-shadow: 0 3px 10px rgba(168, 0, 24, .24);
+}
+html[data-theme="dark"] #catalogo .product-card__cart-btn:not(:disabled):not(.is-unavailable):hover {
+  background: #c0182d !important;
+  background-color: #c0182d !important;
+  border-color: #df3448 !important;
+  color: #fff !important;
+}
+html[data-theme="dark"] #catalogo .product-card__cart-btn:not(:disabled):not(.is-unavailable):focus-visible {
+  outline: 3px solid rgba(255, 110, 125, .55);
+  outline-offset: 3px;
+}
+html[data-theme="dark"] #catalogo .product-card__cart-btn:disabled,
+html[data-theme="dark"] #catalogo .product-card__cart-btn.is-unavailable {
+  background: #493237 !important;
+  background-color: #493237 !important;
+  border-color: #63434a !important;
+  color: #d8c6c8 !important;
+  box-shadow: none;
+  cursor: not-allowed;
+}
