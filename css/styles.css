@@ -3851,3 +3851,23 @@ html[data-theme="dark"] #searchResults .search-result-item__price { color:#ffd76
   .cart-home-btn { display:inline-flex; }
   .cart-sidebar__header > .close-cart { flex:0 0 36px; }
 }
+
+
+/* MV Bichota: botones del carrito en rojo vino */
+#cartSidebar .cart-summary__actions .btn,
+#cartSidebar .cart-item__qty button {
+    background: #8f0000 !important;
+    border-color: #8f0000 !important;
+    color: #fff !important;
+}
+#cartSidebar .cart-summary__actions .btn:hover,
+#cartSidebar .cart-item__qty button:hover {
+    background: #6f0000 !important;
+    border-color: #6f0000 !important;
+    color: #fff !important;
+}
+#cartSidebar .cart-summary__actions .btn:focus-visible,
+#cartSidebar .cart-item__qty button:focus-visible {
+    outline: 3px solid rgba(143, 0, 0, .28);
+    outline-offset: 2px;
+}
