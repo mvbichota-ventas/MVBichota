@@ -157,3 +157,14 @@
 @media(prefers-reduced-motion:reduce){
   #dailyOffers .daily-offer-card,#dailyOffers .daily-offer-card__add{transition:none}
 }
+
+
+
+/* WCAG AA: daily offers dark theme */
+html[data-theme="dark"] #dailyOffers,html[data-theme="dark"] #dailyOffers .daily-offers__header,html[data-theme="dark"] #dailyOffers .daily-offer-card,html[data-theme="dark"] #dailyOffers .daily-offer-card__body { background:#251d1d !important; color:#fff7f5 !important; border-color:#594343 !important; }
+html[data-theme="dark"] #dailyOffers .daily-offers__header h2,html[data-theme="dark"] #dailyOffers .daily-offer-card__name,html[data-theme="dark"] #dailyOffers .daily-offer-card__title { color:#fff7f5 !important; }
+html[data-theme="dark"] #dailyOffers .daily-offers__header p,html[data-theme="dark"] #dailyOffers .daily-offer-card__unit,html[data-theme="dark"] #dailyOffers .daily-offer-card__prices del,html[data-theme="dark"] #dailyOffers .daily-offers__timer,html[data-theme="dark"] #dailyOffers .daily-offers__empty { color:#ddcfcd !important; }
+html[data-theme="dark"] #dailyOffers .daily-offer-card__price,html[data-theme="dark"] #dailyOffers .daily-offer-card__prices strong { color:#f2ce70 !important; }
+html[data-theme="dark"] #dailyOffers .daily-offers__timer span { background:#493719 !important; color:#ffe6a3 !important; }
+html[data-theme="dark"] #dailyOffers button:focus-visible { outline:3px solid #f2ce70; outline-offset:2px; }
+
