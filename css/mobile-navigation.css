@@ -351,3 +351,12 @@
         bottom:calc(var(--mobile-bottom-nav-height) + env(safe-area-inset-bottom, 0px));
     }
 }
+
+/* Carrito inferior: contador visible y botón en rojo vino */
+@media (max-width: 768px) {
+  .mobile-nav-item--cart { background: #7b263a; color: #fff; border-radius: 12px; margin: 5px 3px; height: 58px; box-shadow: 0 3px 10px rgba(55, 8, 22, .22); }
+  .mobile-nav-item--cart i, .mobile-nav-item--cart svg { color: #fff; }
+  .mobile-nav-item--cart > span:not(.cart-count) { color: #fff; }
+  .mobile-nav-item--cart .mobile-cart-count { top: 3px; right: calc(50% - 27px); width: 19px; height: 19px; min-width: 19px; padding: 0; background: #d6ad42; color: #2b171b; border: 2px solid #7b263a; font-size: 10px; line-height: 1; z-index: 2; }
+  .mobile-nav-item--cart:active { background: #641d30; }
+}
