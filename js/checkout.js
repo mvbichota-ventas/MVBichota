@@ -125,26 +125,10 @@ class Checkout {
             itemsContainer.appendChild(itemEl);
         });
 
-        // Render personalized combos with every selected component visible.
+        // Render combos con las mismas tarjetas de productos que aparecen en el carrito.
         (cart.cart.combos || []).forEach(combo => {
             const comboEl = document.createElement('div');
             comboEl.className = 'order-item order-item--combo';
-
-            const components = Array.isArray(combo.items) ? combo.items : [];
-            const firstImage = components.find(item => item.image || item.image_url)?.image || components.find(item => item.image_url)?.image_url || '';
-            const thumb = document.createElement('div');
-            thumb.className = 'order-item__combo-thumb';
-            if (firstImage) {
-                const image = document.createElement('img');
-                image.className = 'order-item__image';
-                image.src = firstImage;
-                image.alt = combo.name || 'Combo personalizado';
-                image.loading = 'lazy';
-                image.onerror = () => { image.remove(); thumb.textContent = 'Combo'; };
-                thumb.appendChild(image);
-            } else {
-                thumb.textContent = 'Combo';
-            }
 
             const info = document.createElement('div');
             info.className = 'order-item__info order-item__info--combo';
@@ -153,30 +137,46 @@ class Checkout {
             heading.textContent = combo.name || 'Combo personalizado';
             info.appendChild(heading);
 
-            const list = document.createElement('ul');
-            list.className = 'order-item__combo-list';
+            const components = Array.isArray(combo.items) ? combo.items : [];
+            const products = document.createElement('div');
+            products.className = 'order-item__combo-products';
+
             components.forEach(component => {
-                const entry = document.createElement('li');
-                const label = document.createElement('span');
-                label.textContent = component.name || 'Producto';
-                const quantity = document.createElement('strong');
-                quantity.textContent = '× ' + Math.max(1, Number(component.quantity) || 1);
-                entry.append(label, quantity);
-                list.appendChild(entry);
+                const card = document.createElement('div');
+                card.className = 'order-item__combo-product';
+
+                const image = document.createElement('img');
+                image.className = 'order-item__combo-product-image';
+                image.src = component.image || component.image_url || '';
+                image.alt = component.name || 'Producto del combo';
+                image.loading = 'lazy';
+                image.onerror = () => { image.style.visibility = 'hidden'; };
+
+                const name = document.createElement('span');
+                name.className = 'order-item__combo-product-name';
+                name.textContent = component.name || 'Producto';
+
+                const quantity = document.createElement('span');
+                quantity.className = 'order-item__combo-product-quantity';
+                quantity.textContent = 'x' + Math.max(1, Number(component.quantity) || 1);
+
+                card.append(image, name, quantity);
+                products.appendChild(card);
             });
-            if (!components.length) {
+
+            if (components.length) {
+                info.appendChild(products);
+            } else {
                 const empty = document.createElement('p');
                 empty.className = 'order-item__combo-items';
-                empty.textContent = 'No hay productos detallados en este combo.';
+                empty.textContent = 'Combo personalizado';
                 info.appendChild(empty);
-            } else {
-                info.appendChild(list);
             }
 
             const price = document.createElement('span');
             price.className = 'order-item__price';
             price.textContent = '$' + (Number(combo.total) || 0).toFixed(2);
-            comboEl.append(thumb, info, price);
+            comboEl.append(info, price);
             itemsContainer.appendChild(comboEl);
         });
 
