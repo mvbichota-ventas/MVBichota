@@ -117,6 +117,428 @@ class Checkout {
             const price = document.createElement('span');
             price.className = 'order-item__price';
             price.textContent = '
+    }
+
+    updateTotals() {
+        if (!window.mvCart) return;
+
+        const subtotal = window.mvCart.getSubtotal();
+        const discount = window.mvCart.getDiscount();
+        const delivery = window.mvCart.getDeliveryFee();
+        const surcharge = window.mvCart.getSurcharge(this.selectedPaymentMethod);
+        const total = window.mvCart.getTotal(this.selectedPaymentMethod);
+
+        document.getElementById('summarySubtotal').textContent = `$${subtotal.toFixed(2)}`;
+        
+        // Discount
+        const discountRow = document.getElementById('summaryDiscountRow');
+        if (discount > 0) {
+            discountRow.style.display = 'flex';
+            document.getElementById('summaryDiscount').textContent = `-$${discount.toFixed(2)}`;
+        } else {
+            discountRow.style.display = 'none';
+        }
+        
+        // Delivery
+        document.getElementById('summaryDelivery').textContent = delivery === 0 ? 'Gratis' : `$${delivery.toFixed(2)}`;
+        
+        // Surcharge
+        const surchargeRow = document.getElementById('summarySurchargeRow');
+        const method = this.paymentMethods.find(m => m.id === this.selectedPaymentMethod);
+        if (surcharge > 0 && method) {
+            surchargeRow.style.display = 'flex';
+            document.getElementById('surchargePercent').textContent = method.surchargePercent;
+            document.getElementById('summarySurcharge').textContent = `$${surcharge.toFixed(2)}`;
+        } else {
+            surchargeRow.style.display = 'none';
+        }
+        
+        // Total
+        document.getElementById('summaryTotal').textContent = `$${total.toFixed(2)}`;
+    }
+
+    initPaymentMethods() {
+        const container = document.getElementById('paymentMethods');
+        if (!container) return;
+
+        container.innerHTML = this.paymentMethods.map(method => `
+            <div class="payment-method" data-id="${method.id}">
+                <div class="payment-method__radio"></div>
+                <div class="payment-method__icon">
+                    <i data-lucide="${method.id === 'zelle' ? 'smartphone' : method.id.startsWith('efectivo') ? 'banknote' : method.id === 'tarjeta_clasica' ? 'credit-card' : 'building-2'}"></i>
+                </div>
+                <div class="payment-method__info">
+                    <h4 class="payment-method__name">${method.name}</h4>
+                    ${method.surchargePercent > 0 ? `<p class="payment-method__surcharge">+${method.surchargePercent}% de recargo</p>` : ''}
+                </div>
+            </div>
+        `).join('');
+
+        // Add click handlers
+        container.querySelectorAll('.payment-method').forEach(el => {
+            el.addEventListener('click', () => {
+                container.querySelectorAll('.payment-method').forEach(m => m.classList.remove('selected'));
+                el.classList.add('selected');
+                
+                this.selectedPaymentMethod = el.dataset.id;
+                
+                // Show instructions
+                const method = this.paymentMethods.find(m => m.id === this.selectedPaymentMethod);
+                const instructionsEl = document.getElementById('paymentInstructions');
+                const instructionsText = document.getElementById('paymentInstructionsText');
+                
+                if (method && method.instructions) {
+                    instructionsEl.style.display = 'block';
+                    instructionsText.textContent = method.instructions;
+                } else {
+                    instructionsEl.style.display = 'none';
+                }
+                
+                this.updateTotals();
+                
+                if (typeof lucide !== 'undefined') {
+                    lucide.createIcons();
+                }
+            });
+        });
+
+        // Select first method by default
+        if (this.paymentMethods.length > 0) {
+            container.querySelector('.payment-method').click();
+        }
+    }
+
+    initForm() {
+        const form = document.getElementById('checkoutForm');
+        if (!form) return;
+
+        // Set minimum date to today
+        const dateInput = document.getElementById('deliveryDate');
+        if (dateInput) {
+            const today = new Date().toISOString().split('T')[0];
+            dateInput.min = today;
+        }
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            this.submitOrder();
+        });
+    }
+
+    async submitOrder() {
+        const form=document.getElementById('checkoutForm');
+        if(!form.checkValidity()){form.reportValidity();return;}
+        if(!window.mvCart||(!window.mvCart.cart.items.length&&!window.mvCart.cart.combos.length)){alert('Tu carrito está vacío.');return;}
+        const button=document.getElementById('submitOrder');if(button?.disabled)return;
+        const waWindow=window.open('about:blank','_blank');
+        if(waWindow){try{waWindow.document.write('<p style="font-family:Arial;padding:24px">Guardando tu pedido…</p>')}catch(_){}}
+        if(button){button.disabled=true;button.dataset.originalText=button.textContent;button.textContent='Guardando pedido…';}
+        let cart=null,customerInfo=null;
+        try{
+            const fd=new FormData(form);cart=window.mvCart;
+            customerInfo={name:String(fd.get('name')||'').trim(),phone:String(fd.get('phone')||'').trim(),
+                recipientName:String(fd.get('recipientName')||'').trim(),recipientPhone:String(fd.get('recipientPhone')||'').trim(),
+                municipality:String(fd.get('municipality')||'').trim(),address:String(fd.get('address')||'').trim(),
+                reference:String(fd.get('reference')||'').trim(),
+                paymentMethod:this.paymentMethods.find(m=>m.id===this.selectedPaymentMethod)?.name||this.selectedPaymentMethod||'No especificado',
+                comments:String(fd.get('comments')||'').trim(),deliveryDate:String(fd.get('deliveryDate')||''),deliveryTime:String(fd.get('deliveryTime')||'')};
+            if(typeof window.MV_getSupabaseClient!=='function')throw new Error('No está disponible la conexión con Supabase.');
+            const sb=window.MV_getSupabaseClient(),subtotal=cart.getSubtotal(),total=cart.getTotal(this.selectedPaymentMethod);
+            customerInfo.subtotal=subtotal;customerInfo.total=total;customerInfo.discount=cart.getDiscount();customerInfo.deliveryFee=cart.getDeliveryFee();
+            const notes=['Persona que recibe: '+customerInfo.recipientName,'Teléfono de quien recibe: '+customerInfo.recipientPhone,
+                'Municipio: '+customerInfo.municipality,'Referencia: '+(customerInfo.reference||'No indicada'),
+                'Método de pago: '+customerInfo.paymentMethod,'Fecha de entrega: '+customerInfo.deliveryDate,
+                'Horario: '+(customerInfo.deliveryTime||'No especificado'),'Entrega: '+(cart.getDeliveryFee()===0?'Gratis':'$'+cart.getDeliveryFee().toFixed(2)),
+                'Descuento: $'+cart.getDiscount().toFixed(2),'Recargo de pago: $'+cart.getSurcharge(this.selectedPaymentMethod).toFixed(2),
+                'Comentarios: '+(customerInfo.comments||'Ninguno')].join('\n');
+            const orderItems=cart.cart.items.map(item=>({product_id:String(item.id??''),product_name:String(item.name||'Producto'),
+                product_image:item.image||null,quantity:Math.max(1,Number(item.quantity)||1),unit_price:Number(item.price)||0,
+                line_total:(Number(item.price)||0)*(Number(item.quantity)||1),item_type:'product'}));
+            cart.cart.combos.forEach(combo=>{
+                orderItems.push({product_id:String(combo.id||''),product_name:String(combo.name||'Combo personalizado'),product_image:null,
+                    quantity:1,unit_price:Number(combo.total)||0,line_total:Number(combo.total)||0,item_type:'combo'});
+                (combo.items||[]).forEach(component=>orderItems.push({product_id:String(component.id||''),
+                    product_name:'↳ '+String(component.name||'Artículo del combo'),product_image:component.image||component.image_url||null,
+                    quantity:Math.max(1,Number(component.quantity)||1),unit_price:0,line_total:0,item_type:'combo_item'}));
+            });
+            const {data,error}=await sb.rpc('create_public_order',{p_order:{customer_name:customerInfo.name,phone:customerInfo.phone,
+                address:customerInfo.address,notes,subtotal,total},p_items:orderItems});
+            if(error){console.error('[MV Bichota][Supabase RPC create_public_order]',{message:error.message,details:error.details,hint:error.hint,code:error.code,status:error.status});throw error;}
+            const result=Array.isArray(data)?data[0]:data;
+            if(!result?.success||!result?.order_number)throw new Error('Supabase respondió sin success=true y order_number. Respuesta: '+JSON.stringify(data));
+            customerInfo.orderNumber=result.order_number;
+            const url='https://wa.me/5354658602?text='+encodeURIComponent(cart.generateWhatsAppMessage(customerInfo));
+            if(waWindow&&!waWindow.closed)waWindow.location.href=url;else window.open(url,'_blank');
+            this.showConfirmation(result.order_number);cart.clearCart();form.reset();
+        }catch(error){
+            console.error('[MV Bichota] Falló el registro del pedido en Supabase:',{
+                message:error?.message,code:error?.code,status:error?.status,
+                details:error?.details,hint:error?.hint,name:error?.name,error
+            });
+            const code=String(error?.code||'').toUpperCase();
+            const status=Number(error?.status||error?.statusCode||0);
+            let reason='No se pudo guardar el pedido en el sistema.';
+            if(/Failed to fetch|NetworkError|Load failed|fetch/i.test(String(error?.message||''))||!navigator.onLine){
+                reason='No se pudo establecer conexión con el servidor. Comprueba tu conexión a Internet.';
+            }else if(/JWT|API key|apikey|unauthorized|invalid.*key/i.test(String(error?.message||''))||status===401){
+                reason='La configuración pública de conexión necesita revisión.';
+            }else if(status===403||code==='42501'||/permission denied|row-level security| RLS/i.test(String(error?.message||''))){
+                reason='El sistema rechazó el registro por permisos de seguridad. El administrador debe revisar Supabase.';
+            }else if(status===404||code==='PGRST205'||code==='42P01'||/does not exist|could not find the function|schema cache/i.test(String(error?.message||''))){
+                reason='No se encontró la función o tabla necesaria para registrar el pedido.';
+            }else if(code.startsWith('22')||code==='23502'||code==='23514'||/invalid input|violates|not-null|check constraint/i.test(String(error?.message||''))){
+                reason='Hay datos del pedido que la base de datos no acepta. Revisa la información e inténtalo otra vez.';
+            }else if(/timeout|timed out|aborted/i.test(String(error?.message||''))){
+                reason='La operación tardó demasiado. No vuelvas a enviar el pedido hasta confirmar si quedó registrado.';
+            }
+            // Fallback: permitir que el cliente envíe los datos por WhatsApp sin afirmar que
+            // el pedido quedó guardado. El carrito se conserva para evitar pérdida de datos.
+            const fallbackMessage=cart.generateWhatsAppMessage(customerInfo)+
+                '\n\n*AVISO: REGISTRO AUTOMÁTICO PENDIENTE*\n'+
+                'La tienda no pudo confirmar el registro automático. Este mensaje permite enviar los datos para revisión manual; todavía no tienes un número de pedido confirmado.';
+            const fallbackUrl='https://wa.me/5354658602?text='+encodeURIComponent(fallbackMessage);
+            let whatsappOpened=false;
+            try{
+                if(waWindow&&!waWindow.closed){waWindow.location.href=fallbackUrl;whatsappOpened=true;}
+                else{const opened=window.open(fallbackUrl,'_blank');whatsappOpened=!!opened;}
+            }catch(openError){console.error('[MV Bichota] No se pudo abrir WhatsApp:',openError);}
+            alert('No se pudo confirmar el registro automático. Tu carrito se ha conservado.\\n\\n'+reason+
+                (whatsappOpened?'\n\nAbrimos WhatsApp como alternativa para enviar los datos y que puedan revisarlos manualmente.':'\n\nNo se pudo abrir WhatsApp automáticamente. Puedes volver a intentarlo; tu carrito sigue guardado.'));
+        }finally{if(button){button.disabled=false;button.textContent=button.dataset.originalText||'Enviar Pedido por WhatsApp';}}
+    }
+    showConfirmation(orderNumber){
+        const modal=document.createElement('div');modal.className='checkout-confirmation';
+        modal.innerHTML=`<div class="checkout-confirmation__content"><div class="confirmation-icon">✓</div><h2>¡Pedido registrado!</h2>
+            <p>Tu número de pedido es <strong>#${orderNumber}</strong>.</p><p>Se abrió WhatsApp para que puedas enviar los detalles y confirmar tu pedido.</p>
+            <p class="confirmation-note">El registro se completó. El envío del mensaje depende de que lo confirmes en WhatsApp.</p>
+            <a href="index.html" class="btn btn-primary">Volver a la Tienda</a></div>`;
+        document.body.appendChild(modal);const style=document.createElement('style');
+        style.textContent=`.checkout-confirmation{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:10000}.checkout-confirmation__content{background:white;padding:40px;border-radius:20px;text-align:center;max-width:420px;margin:20px}.confirmation-icon{font-size:4rem;margin-bottom:20px;color:#16834a}.checkout-confirmation__content h2{font-family:var(--font-serif);font-size:1.5rem;margin-bottom:10px}.checkout-confirmation__content p{color:#666;margin-bottom:15px}.confirmation-note{font-size:.875rem;color:#999;margin-bottom:30px}`;
+        document.head.appendChild(style);
+    }
+}
+
+// Initialize checkout when DOM is ready
+document.addEventListener('DOMContentLoaded', () => {
+    if (document.querySelector('.checkout')) {
+        new Checkout();
+    }
+}); + (Number(combo.total) || 0).toFixed(2);
+            comboEl.append(thumb, info, price);
+            itemsContainer.appendChild(comboEl);
+        });
+
+        this.updateTotals();
+    }
+
+    updateTotals() {
+        if (!window.mvCart) return;
+
+        const subtotal = window.mvCart.getSubtotal();
+        const discount = window.mvCart.getDiscount();
+        const delivery = window.mvCart.getDeliveryFee();
+        const surcharge = window.mvCart.getSurcharge(this.selectedPaymentMethod);
+        const total = window.mvCart.getTotal(this.selectedPaymentMethod);
+
+        document.getElementById('summarySubtotal').textContent = `$${subtotal.toFixed(2)}`;
+        
+        // Discount
+        const discountRow = document.getElementById('summaryDiscountRow');
+        if (discount > 0) {
+            discountRow.style.display = 'flex';
+            document.getElementById('summaryDiscount').textContent = `-$${discount.toFixed(2)}`;
+        } else {
+            discountRow.style.display = 'none';
+        }
+        
+        // Delivery
+        document.getElementById('summaryDelivery').textContent = delivery === 0 ? 'Gratis' : `$${delivery.toFixed(2)}`;
+        
+        // Surcharge
+        const surchargeRow = document.getElementById('summarySurchargeRow');
+        const method = this.paymentMethods.find(m => m.id === this.selectedPaymentMethod);
+        if (surcharge > 0 && method) {
+            surchargeRow.style.display = 'flex';
+            document.getElementById('surchargePercent').textContent = method.surchargePercent;
+            document.getElementById('summarySurcharge').textContent = `$${surcharge.toFixed(2)}`;
+        } else {
+            surchargeRow.style.display = 'none';
+        }
+        
+        // Total
+        document.getElementById('summaryTotal').textContent = `$${total.toFixed(2)}`;
+    }
+
+    initPaymentMethods() {
+        const container = document.getElementById('paymentMethods');
+        if (!container) return;
+
+        container.innerHTML = this.paymentMethods.map(method => `
+            <div class="payment-method" data-id="${method.id}">
+                <div class="payment-method__radio"></div>
+                <div class="payment-method__icon">
+                    <i data-lucide="${method.id === 'zelle' ? 'smartphone' : method.id.startsWith('efectivo') ? 'banknote' : method.id === 'tarjeta_clasica' ? 'credit-card' : 'building-2'}"></i>
+                </div>
+                <div class="payment-method__info">
+                    <h4 class="payment-method__name">${method.name}</h4>
+                    ${method.surchargePercent > 0 ? `<p class="payment-method__surcharge">+${method.surchargePercent}% de recargo</p>` : ''}
+                </div>
+            </div>
+        `).join('');
+
+        // Add click handlers
+        container.querySelectorAll('.payment-method').forEach(el => {
+            el.addEventListener('click', () => {
+                container.querySelectorAll('.payment-method').forEach(m => m.classList.remove('selected'));
+                el.classList.add('selected');
+                
+                this.selectedPaymentMethod = el.dataset.id;
+                
+                // Show instructions
+                const method = this.paymentMethods.find(m => m.id === this.selectedPaymentMethod);
+                const instructionsEl = document.getElementById('paymentInstructions');
+                const instructionsText = document.getElementById('paymentInstructionsText');
+                
+                if (method && method.instructions) {
+                    instructionsEl.style.display = 'block';
+                    instructionsText.textContent = method.instructions;
+                } else {
+                    instructionsEl.style.display = 'none';
+                }
+                
+                this.updateTotals();
+                
+                if (typeof lucide !== 'undefined') {
+                    lucide.createIcons();
+                }
+            });
+        });
+
+        // Select first method by default
+        if (this.paymentMethods.length > 0) {
+            container.querySelector('.payment-method').click();
+        }
+    }
+
+    initForm() {
+        const form = document.getElementById('checkoutForm');
+        if (!form) return;
+
+        // Set minimum date to today
+        const dateInput = document.getElementById('deliveryDate');
+        if (dateInput) {
+            const today = new Date().toISOString().split('T')[0];
+            dateInput.min = today;
+        }
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            this.submitOrder();
+        });
+    }
+
+    async submitOrder() {
+        const form=document.getElementById('checkoutForm');
+        if(!form.checkValidity()){form.reportValidity();return;}
+        if(!window.mvCart||(!window.mvCart.cart.items.length&&!window.mvCart.cart.combos.length)){alert('Tu carrito está vacío.');return;}
+        const button=document.getElementById('submitOrder');if(button?.disabled)return;
+        const waWindow=window.open('about:blank','_blank');
+        if(waWindow){try{waWindow.document.write('<p style="font-family:Arial;padding:24px">Guardando tu pedido…</p>')}catch(_){}}
+        if(button){button.disabled=true;button.dataset.originalText=button.textContent;button.textContent='Guardando pedido…';}
+        let cart=null,customerInfo=null;
+        try{
+            const fd=new FormData(form);cart=window.mvCart;
+            customerInfo={name:String(fd.get('name')||'').trim(),phone:String(fd.get('phone')||'').trim(),
+                recipientName:String(fd.get('recipientName')||'').trim(),recipientPhone:String(fd.get('recipientPhone')||'').trim(),
+                municipality:String(fd.get('municipality')||'').trim(),address:String(fd.get('address')||'').trim(),
+                reference:String(fd.get('reference')||'').trim(),
+                paymentMethod:this.paymentMethods.find(m=>m.id===this.selectedPaymentMethod)?.name||this.selectedPaymentMethod||'No especificado',
+                comments:String(fd.get('comments')||'').trim(),deliveryDate:String(fd.get('deliveryDate')||''),deliveryTime:String(fd.get('deliveryTime')||'')};
+            if(typeof window.MV_getSupabaseClient!=='function')throw new Error('No está disponible la conexión con Supabase.');
+            const sb=window.MV_getSupabaseClient(),subtotal=cart.getSubtotal(),total=cart.getTotal(this.selectedPaymentMethod);
+            customerInfo.subtotal=subtotal;customerInfo.total=total;customerInfo.discount=cart.getDiscount();customerInfo.deliveryFee=cart.getDeliveryFee();
+            const notes=['Persona que recibe: '+customerInfo.recipientName,'Teléfono de quien recibe: '+customerInfo.recipientPhone,
+                'Municipio: '+customerInfo.municipality,'Referencia: '+(customerInfo.reference||'No indicada'),
+                'Método de pago: '+customerInfo.paymentMethod,'Fecha de entrega: '+customerInfo.deliveryDate,
+                'Horario: '+(customerInfo.deliveryTime||'No especificado'),'Entrega: '+(cart.getDeliveryFee()===0?'Gratis':'$'+cart.getDeliveryFee().toFixed(2)),
+                'Descuento: $'+cart.getDiscount().toFixed(2),'Recargo de pago: $'+cart.getSurcharge(this.selectedPaymentMethod).toFixed(2),
+                'Comentarios: '+(customerInfo.comments||'Ninguno')].join('\n');
+            const orderItems=cart.cart.items.map(item=>({product_id:String(item.id??''),product_name:String(item.name||'Producto'),
+                product_image:item.image||null,quantity:Math.max(1,Number(item.quantity)||1),unit_price:Number(item.price)||0,
+                line_total:(Number(item.price)||0)*(Number(item.quantity)||1),item_type:'product'}));
+            cart.cart.combos.forEach(combo=>{
+                orderItems.push({product_id:String(combo.id||''),product_name:String(combo.name||'Combo personalizado'),product_image:null,
+                    quantity:1,unit_price:Number(combo.total)||0,line_total:Number(combo.total)||0,item_type:'combo'});
+                (combo.items||[]).forEach(component=>orderItems.push({product_id:String(component.id||''),
+                    product_name:'↳ '+String(component.name||'Artículo del combo'),product_image:component.image||component.image_url||null,
+                    quantity:Math.max(1,Number(component.quantity)||1),unit_price:0,line_total:0,item_type:'combo_item'}));
+            });
+            const {data,error}=await sb.rpc('create_public_order',{p_order:{customer_name:customerInfo.name,phone:customerInfo.phone,
+                address:customerInfo.address,notes,subtotal,total},p_items:orderItems});
+            if(error){console.error('[MV Bichota][Supabase RPC create_public_order]',{message:error.message,details:error.details,hint:error.hint,code:error.code,status:error.status});throw error;}
+            const result=Array.isArray(data)?data[0]:data;
+            if(!result?.success||!result?.order_number)throw new Error('Supabase respondió sin success=true y order_number. Respuesta: '+JSON.stringify(data));
+            customerInfo.orderNumber=result.order_number;
+            const url='https://wa.me/5354658602?text='+encodeURIComponent(cart.generateWhatsAppMessage(customerInfo));
+            if(waWindow&&!waWindow.closed)waWindow.location.href=url;else window.open(url,'_blank');
+            this.showConfirmation(result.order_number);cart.clearCart();form.reset();
+        }catch(error){
+            console.error('[MV Bichota] Falló el registro del pedido en Supabase:',{
+                message:error?.message,code:error?.code,status:error?.status,
+                details:error?.details,hint:error?.hint,name:error?.name,error
+            });
+            const code=String(error?.code||'').toUpperCase();
+            const status=Number(error?.status||error?.statusCode||0);
+            let reason='No se pudo guardar el pedido en el sistema.';
+            if(/Failed to fetch|NetworkError|Load failed|fetch/i.test(String(error?.message||''))||!navigator.onLine){
+                reason='No se pudo establecer conexión con el servidor. Comprueba tu conexión a Internet.';
+            }else if(/JWT|API key|apikey|unauthorized|invalid.*key/i.test(String(error?.message||''))||status===401){
+                reason='La configuración pública de conexión necesita revisión.';
+            }else if(status===403||code==='42501'||/permission denied|row-level security| RLS/i.test(String(error?.message||''))){
+                reason='El sistema rechazó el registro por permisos de seguridad. El administrador debe revisar Supabase.';
+            }else if(status===404||code==='PGRST205'||code==='42P01'||/does not exist|could not find the function|schema cache/i.test(String(error?.message||''))){
+                reason='No se encontró la función o tabla necesaria para registrar el pedido.';
+            }else if(code.startsWith('22')||code==='23502'||code==='23514'||/invalid input|violates|not-null|check constraint/i.test(String(error?.message||''))){
+                reason='Hay datos del pedido que la base de datos no acepta. Revisa la información e inténtalo otra vez.';
+            }else if(/timeout|timed out|aborted/i.test(String(error?.message||''))){
+                reason='La operación tardó demasiado. No vuelvas a enviar el pedido hasta confirmar si quedó registrado.';
+            }
+            // Fallback: permitir que el cliente envíe los datos por WhatsApp sin afirmar que
+            // el pedido quedó guardado. El carrito se conserva para evitar pérdida de datos.
+            const fallbackMessage=cart.generateWhatsAppMessage(customerInfo)+
+                '\n\n*AVISO: REGISTRO AUTOMÁTICO PENDIENTE*\n'+
+                'La tienda no pudo confirmar el registro automático. Este mensaje permite enviar los datos para revisión manual; todavía no tienes un número de pedido confirmado.';
+            const fallbackUrl='https://wa.me/5354658602?text='+encodeURIComponent(fallbackMessage);
+            let whatsappOpened=false;
+            try{
+                if(waWindow&&!waWindow.closed){waWindow.location.href=fallbackUrl;whatsappOpened=true;}
+                else{const opened=window.open(fallbackUrl,'_blank');whatsappOpened=!!opened;}
+            }catch(openError){console.error('[MV Bichota] No se pudo abrir WhatsApp:',openError);}
+            alert('No se pudo confirmar el registro automático. Tu carrito se ha conservado.\\n\\n'+reason+
+                (whatsappOpened?'\n\nAbrimos WhatsApp como alternativa para enviar los datos y que puedan revisarlos manualmente.':'\n\nNo se pudo abrir WhatsApp automáticamente. Puedes volver a intentarlo; tu carrito sigue guardado.'));
+        }finally{if(button){button.disabled=false;button.textContent=button.dataset.originalText||'Enviar Pedido por WhatsApp';}}
+    }
+    showConfirmation(orderNumber){
+        const modal=document.createElement('div');modal.className='checkout-confirmation';
+        modal.innerHTML=`<div class="checkout-confirmation__content"><div class="confirmation-icon">✓</div><h2>¡Pedido registrado!</h2>
+            <p>Tu número de pedido es <strong>#${orderNumber}</strong>.</p><p>Se abrió WhatsApp para que puedas enviar los detalles y confirmar tu pedido.</p>
+            <p class="confirmation-note">El registro se completó. El envío del mensaje depende de que lo confirmes en WhatsApp.</p>
+            <a href="index.html" class="btn btn-primary">Volver a la Tienda</a></div>`;
+        document.body.appendChild(modal);const style=document.createElement('style');
+        style.textContent=`.checkout-confirmation{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:10000}.checkout-confirmation__content{background:white;padding:40px;border-radius:20px;text-align:center;max-width:420px;margin:20px}.confirmation-icon{font-size:4rem;margin-bottom:20px;color:#16834a}.checkout-confirmation__content h2{font-family:var(--font-serif);font-size:1.5rem;margin-bottom:10px}.checkout-confirmation__content p{color:#666;margin-bottom:15px}.confirmation-note{font-size:.875rem;color:#999;margin-bottom:30px}`;
+        document.head.appendChild(style);
+    }
+}
+
+// Initialize checkout when DOM is ready
+document.addEventListener('DOMContentLoaded', () => {
+    if (document.querySelector('.checkout')) {
+        new Checkout();
+    }
+}); + (Number(combo.total) || 0).toFixed(2);
+            comboEl.append(thumb, info, price);
+            itemsContainer.appendChild(comboEl);
+        });
 
         this.updateTotals();
     }
