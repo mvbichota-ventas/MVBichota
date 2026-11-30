@@ -551,3 +551,19 @@ html[data-theme="dark"] .carousel-card { background:#191515 !important; color:#f
 html[data-theme="dark"] .carousel-card__image { background:#302626 !important; }
 html[data-theme="dark"] .carousel-card__title { color:#f8eeee !important; }
 html[data-theme="dark"] .carousel-card__wishlist { background:#302626 !important; }
+
+
+/* Dark mode: featured-product cart action must keep the brand wine-red color. */
+html[data-theme="dark"] .carousel-card__cart-btn:not(.carousel-card__cart-btn--disabled) {
+    background: #9f1239 !important;
+    color: #ffffff !important;
+}
+html[data-theme="dark"] .carousel-card__cart-btn:not(.carousel-card__cart-btn--disabled):hover,
+html[data-theme="dark"] .carousel-card__cart-btn:not(.carousel-card__cart-btn--disabled):focus-visible {
+    background: #be123c !important;
+    color: #ffffff !important;
+}
+html[data-theme="dark"] .carousel-card__cart-btn--disabled {
+    background: #514247 !important;
+    color: #e8dfe2 !important;
+}
