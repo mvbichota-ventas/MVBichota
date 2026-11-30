@@ -4143,3 +4143,36 @@ html[data-theme="dark"] .footer { color:var(--mv-dark-text); }
   color: #f4e8e8 !important;
   opacity: 1;
 }
+
+
+/* FIX explícito para el tema claro: el carrito no debe heredar botones negros */
+html:not([data-theme="dark"]) body #cartSidebar button,
+html:not([data-theme="dark"]) body #cartSidebar a.btn,
+html:not([data-theme="dark"]) body #cartSidebar .btn,
+html:not([data-theme="dark"]) body #cartSidebar [role="button"],
+html:not([data-theme="dark"]) body #cartSidebar .qty-btn,
+html:not([data-theme="dark"]) body #cartSidebar .cart-item__remove,
+html:not([data-theme="dark"]) body #cartSidebar .close-cart {
+  background: #8f0000 !important;
+  background-color: #8f0000 !important;
+  background-image: none !important;
+  border-color: #8f0000 !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+html:not([data-theme="dark"]) body #cartSidebar button *,
+html:not([data-theme="dark"]) body #cartSidebar a.btn *,
+html:not([data-theme="dark"]) body #cartSidebar .btn *,
+html:not([data-theme="dark"]) body #cartSidebar [role="button"] * {
+  color: #ffffff !important;
+}
+html:not([data-theme="dark"]) body #cartSidebar button:hover:not(:disabled),
+html:not([data-theme="dark"]) body #cartSidebar a.btn:hover,
+html:not([data-theme="dark"]) body #cartSidebar .btn:hover:not(:disabled),
+html:not([data-theme="dark"]) body #cartSidebar [role="button"]:hover {
+  background: #6f0000 !important;
+  background-color: #6f0000 !important;
+  background-image: none !important;
+  border-color: #6f0000 !important;
+  color: #ffffff !important;
+}
