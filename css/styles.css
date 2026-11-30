@@ -4065,3 +4065,37 @@ html[data-theme="dark"] button:disabled,html[data-theme="dark"] .is-disabled { c
 html[data-theme="dark"] :focus-visible { outline:3px solid #f2ce70; outline-offset:2px; }
 html[data-theme="dark"] .footer { color:var(--mv-dark-text); }
 
+
+
+/* MV Bichota: todos los botones del carrito lateral del catálogo en rojo vino */
+#cartSidebar button,
+#cartSidebar .cart-home-btn {
+  background:#8f0000 !important;
+  background-color:#8f0000 !important;
+  border-color:#8f0000 !important;
+  color:#fff !important;
+}
+#cartSidebar button i,
+#cartSidebar button svg,
+#cartSidebar .cart-home-btn i,
+#cartSidebar .cart-home-btn svg { color:#fff !important; stroke:currentColor; }
+#cartSidebar button:hover:not(:disabled),
+#cartSidebar .cart-home-btn:hover {
+  background:#6f0000 !important;
+  background-color:#6f0000 !important;
+  border-color:#6f0000 !important;
+  color:#fff !important;
+}
+#cartSidebar button:focus-visible,
+#cartSidebar .cart-home-btn:focus-visible {
+  outline:3px solid #f2ce70 !important;
+  outline-offset:2px !important;
+}
+#cartSidebar button:disabled,
+#cartSidebar button[aria-disabled="true"] {
+  background:#704044 !important;
+  background-color:#704044 !important;
+  border-color:#704044 !important;
+  color:#f4e8e8 !important;
+  opacity:1;
+}
