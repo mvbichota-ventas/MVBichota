@@ -28,6 +28,42 @@ class Checkout {
         }
     }
 
+    syncCartFromStorage() {
+        // Ensure the checkout uses the same persisted cart as the storefront.
+        // This also recovers products when the in-memory instance is empty/stale.
+        let cart = window.mvCart;
+        if (!cart && typeof MVCart === 'function') {
+            cart = new MVCart();
+            window.mvCart = cart;
+        }
+        if (!cart) return null;
+
+        try {
+            const raw = localStorage.getItem('mvbichota_cart');
+            if (raw) {
+                const saved = JSON.parse(raw);
+                const savedItems = Array.isArray(saved?.items) ? saved.items : [];
+                const savedCombos = Array.isArray(saved?.combos) ? saved.combos : [];
+                const currentItems = Array.isArray(cart.cart?.items) ? cart.cart.items : [];
+                const currentCombos = Array.isArray(cart.cart?.combos) ? cart.cart.combos : [];
+
+                // Restore from persistent storage when the checkout instance has no
+                // products, without replacing a non-empty live cart.
+                if ((!currentItems.length && !currentCombos.length) &&
+                    (savedItems.length || savedCombos.length)) {
+                    cart.cart = { ...saved, items: savedItems, combos: savedCombos };
+                }
+            }
+        } catch (error) {
+            console.error('[MV Bichota] No se pudo recuperar el carrito guardado:', error);
+        }
+
+        if (!cart.cart || typeof cart.cart !== 'object') cart.cart = { items: [], combos: [] };
+        if (!Array.isArray(cart.cart.items)) cart.cart.items = [];
+        if (!Array.isArray(cart.cart.combos)) cart.cart.combos = [];
+        return cart;
+    }
+
     bindCartUpdates() {
         // Updates made from the cart drawer must be reflected in the invoice.
         window.addEventListener('mvbichota:cart-updated', () => {
@@ -64,15 +100,18 @@ class Checkout {
     }
 
     renderOrderSummary() {
-        if (!window.mvCart) return;
-
+        const cart = this.syncCartFromStorage();
         const itemsContainer = document.getElementById('orderItems');
         if (!itemsContainer) return;
 
         itemsContainer.innerHTML = '';
+        if (!cart) {
+            itemsContainer.innerHTML = '<p class="order-summary__empty">No se pudo cargar el carrito. Vuelve a la tienda e inténtalo de nuevo.</p>';
+            return;
+        }
 
         // Render individual items
-        window.mvCart.cart.items.forEach(item => {
+        cart.cart.items.forEach(item => {
             const itemEl = document.createElement('div');
             itemEl.className = 'order-item';
             itemEl.innerHTML = `
@@ -87,7 +126,7 @@ class Checkout {
         });
 
         // Render personalized combos with every selected component visible.
-        (window.mvCart.cart.combos || []).forEach(combo => {
+        (cart.cart.combos || []).forEach(combo => {
             const comboEl = document.createElement('div');
             comboEl.className = 'order-item order-item--combo';
 
@@ -145,13 +184,14 @@ class Checkout {
     }
 
     updateTotals() {
-        if (!window.mvCart) return;
+        const cart = this.syncCartFromStorage();
+        if (!cart) return;
 
-        const subtotal = window.mvCart.getSubtotal();
-        const discount = window.mvCart.getDiscount();
-        const delivery = window.mvCart.getDeliveryFee();
-        const surcharge = window.mvCart.getSurcharge(this.selectedPaymentMethod);
-        const total = window.mvCart.getTotal(this.selectedPaymentMethod);
+        const subtotal = cart.getSubtotal();
+        const discount = cart.getDiscount();
+        const delivery = cart.getDeliveryFee();
+        const surcharge = cart.getSurcharge(this.selectedPaymentMethod);
+        const total = cart.getTotal(this.selectedPaymentMethod);
 
         document.getElementById('summarySubtotal').textContent = `$${subtotal.toFixed(2)}`;
         
