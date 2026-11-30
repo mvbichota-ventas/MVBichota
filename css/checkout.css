@@ -375,3 +375,89 @@
     flex: 0 0 auto;
     white-space: nowrap;
 }
+
+
+/* Checkout — colores accesibles en modo oscuro */
+html[data-theme="dark"] .checkout {
+  background: #171313;
+  color: #fff7f5;
+}
+html[data-theme="dark"] .checkout__title,
+html[data-theme="dark"] .form-section__title,
+html[data-theme="dark"] .order-summary__title,
+html[data-theme="dark"] .order-item__name,
+html[data-theme="dark"] .summary-row {
+  color: #fff7f5;
+}
+html[data-theme="dark"] .form-section,
+html[data-theme="dark"] .order-summary {
+  background: #251d1d;
+  color: #fff7f5;
+  border: 1px solid #493737;
+}
+html[data-theme="dark"] .form-section__title,
+html[data-theme="dark"] .order-summary__title,
+html[data-theme="dark"] .order-summary__totals,
+html[data-theme="dark"] .summary-row--total,
+html[data-theme="dark"] .order-item {
+  border-color: #493737;
+}
+html[data-theme="dark"] .form-group label {
+  color: #f3e7e5;
+}
+html[data-theme="dark"] .form-group input,
+html[data-theme="dark"] .form-group select,
+html[data-theme="dark"] .form-group textarea {
+  background: #1b1616;
+  color: #fff7f5;
+  border-color: #594343;
+}
+html[data-theme="dark"] .form-group input::placeholder,
+html[data-theme="dark"] .form-group textarea::placeholder {
+  color: #bba9a7;
+}
+html[data-theme="dark"] .payment-method {
+  background: #1d1717;
+  color: #fff7f5;
+  border-color: #594343;
+}
+html[data-theme="dark"] .payment-method.selected {
+  background: #382326;
+  border-color: #c56b76;
+}
+html[data-theme="dark"] .payment-method__name,
+html[data-theme="dark"] .payment-method__info {
+  color: #fff7f5;
+}
+html[data-theme="dark"] .payment-method__surcharge {
+  color: #f2ce70;
+}
+html[data-theme="dark"] .payment-method__icon {
+  background: #302323;
+  color: #f2ce70;
+}
+html[data-theme="dark"] .payment-instructions {
+  background: #493719;
+  color: #ffe6a3;
+}
+html[data-theme="dark"] .order-item__quantity,
+html[data-theme="dark"] .order-item__combo-items,
+html[data-theme="dark"] .order-item__combo-list {
+  color: #d9c9c7;
+}
+html[data-theme="dark"] .order-item__combo-list li strong {
+  color: #fff7f5;
+}
+html[data-theme="dark"] .order-item__combo-thumb {
+  background: #302525;
+  color: #f3e7e5;
+}
+html[data-theme="dark"] .order-item__price,
+html[data-theme="dark"] .form-section__title i {
+  color: #ff8b91;
+}
+html[data-theme="dark"] .summary-row--discount { color: #71d6a0; }
+html[data-theme="dark"] .summary-row--surcharge { color: #f2ce70; }
+html[data-theme="dark"] .checkout .theme-toggle {
+  color: #fff4d5;
+}
