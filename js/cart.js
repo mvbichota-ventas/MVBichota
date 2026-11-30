@@ -38,6 +38,10 @@ class MVCart {
             localStorage.setItem(this.storageKey, JSON.stringify(this.cart));
             this.updateCartCount();
             this.updateCartDisplay();
+            // Keep the checkout invoice synchronized with every cart mutation.
+            window.dispatchEvent(new CustomEvent('mvbichota:cart-updated', {
+                detail: { cart: this.cart }
+            }));
         } catch (e) {
             console.error('Error saving cart:', e);
         }
@@ -134,11 +138,11 @@ class MVCart {
         let subtotal = 0;
         
         this.cart.items.forEach(item => {
-            subtotal += item.price * item.quantity;
+            subtotal += (Number(item.price) || 0) * (Number(item.quantity) || 0);
         });
         
         this.cart.combos.forEach(combo => {
-            subtotal += combo.total;
+            subtotal += Number(combo.total) || 0;
         });
         
         return subtotal;
@@ -148,7 +152,7 @@ class MVCart {
         let discount = 0;
         
         this.cart.combos.forEach(combo => {
-            discount += combo.discount || 0;
+            discount += Number(combo.discount) || 0;
         });
         
         return discount;
