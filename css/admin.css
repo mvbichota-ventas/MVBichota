@@ -283,3 +283,76 @@ html[data-theme="dark"] .crop-dialog-pro .crop-toolbar select{background:#302528
 
 /* Estado del banner: opciones Activo / No activo */
 .banner-status-options{display:flex;gap:10px;flex-wrap:wrap;margin-top:7px}.banner-status-options label{position:relative;display:inline-flex;align-items:center;cursor:pointer}.banner-status-options input{position:absolute;opacity:0;pointer-events:none}.banner-status-options label span{display:inline-flex;align-items:center;justify-content:center;min-width:112px;padding:10px 18px;border:1px solid var(--line);border-radius:9px;background:#f7f5f5;color:var(--ink);font-weight:700;transition:.18s}.banner-status-options label:has(input:checked) span{background:#7b263a;border-color:#7b263a;color:#fff;box-shadow:0 3px 10px rgba(123,38,58,.18)}.banner-status-options label:has(input[value="false"]:checked) span{background:#eee9eb;border-color:#8c7b80;color:#51444a;box-shadow:none}
+
+
+/* Administración — refinamiento de contraste del modo oscuro */
+html[data-theme="dark"] .main-area,
+html[data-theme="dark"] .view { color: #f7eeee; }
+html[data-theme="dark"] .field,
+html[data-theme="dark"] .login-card label,
+html[data-theme="dark"] .setting-row,
+html[data-theme="dark"] .daily-offers-settings,
+html[data-theme="dark"] .banner-crop-tools label {
+  color: #f1e5e5;
+}
+html[data-theme="dark"] .muted,
+html[data-theme="dark"] .section-head p,
+html[data-theme="dark"] .data-table td small,
+html[data-theme="dark"] .daily-offers-list-head span,
+html[data-theme="dark"] .daily-offer-product small,
+html[data-theme="dark"] .banner-crop-head p,
+html[data-theme="dark"] .hint,
+html[data-theme="dark"] .field small {
+  color: #c8b8b8;
+}
+html[data-theme="dark"] .data-table tbody tr,
+html[data-theme="dark"] .daily-offer-row,
+html[data-theme="dark"] .setting-row,
+html[data-theme="dark"] .banner-crop-modal {
+  background: #211a1a;
+  color: #f5eaea;
+  border-color: #493737;
+}
+html[data-theme="dark"] .data-table tbody tr:hover,
+html[data-theme="dark"] .daily-offer-row:hover {
+  background: #302020;
+}
+html[data-theme="dark"] .data-table th {
+  background: #302323;
+  color: #f0dede;
+}
+html[data-theme="dark"] .field input,
+html[data-theme="dark"] .field textarea,
+html[data-theme="dark"] .field select,
+html[data-theme="dark"] .toolbar input,
+html[data-theme="dark"] .toolbar select,
+html[data-theme="dark"] .banner-crop-tools select,
+html[data-theme="dark"] .daily-offer-discount input {
+  background: #171313;
+  color: #fff7f5;
+  border-color: #594343;
+}
+html[data-theme="dark"] .field input::placeholder,
+html[data-theme="dark"] .field textarea::placeholder {
+  color: #bba9a7;
+}
+html[data-theme="dark"] .pill.good { background:#173b2b; color:#9ce4ba; }
+html[data-theme="dark"] .pill.bad { background:#4a2025; color:#ffb6bd; }
+html[data-theme="dark"] .banner-status-options label span {
+  background: #302525;
+  color: #f5eaea;
+  border-color: #594343;
+}
+html[data-theme="dark"] .banner-status-options label:has(input[value="false"]:checked) span {
+  background: #3a3030;
+  color: #f2e8e8;
+  border-color: #776565;
+}
+html[data-theme="dark"] .daily-offer-row>img { background:#302525; }
+html[data-theme="dark"] .small-btn:hover,
+html[data-theme="dark"] .btn.ghost:hover { background:#493033; }
+html[data-theme="dark"] .editor,
+html[data-theme="dark"] .banner-crop-modal {
+  background: #211a1a;
+  color: #f7eeee;
+}
