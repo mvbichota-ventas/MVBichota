@@ -510,3 +510,12 @@ html[data-theme="dark"] .checkout .theme-toggle {
     .order-item__combo-product-image { width: 50px; height: 50px; }
     .order-item__combo-product-name { font-size: .68rem; }
 }
+
+
+
+/* WCAG AA reinforcement for checkout dark theme */
+html[data-theme="dark"] .checkout,html[data-theme="dark"] .checkout p,html[data-theme="dark"] .checkout li,html[data-theme="dark"] .checkout small,html[data-theme="dark"] .checkout .form-group label { color:#fff7f5; }
+html[data-theme="dark"] .checkout .order-item__quantity,html[data-theme="dark"] .checkout .order-item__combo-items,html[data-theme="dark"] .checkout .order-item__combo-list,html[data-theme="dark"] .checkout .form-hint { color:#ddcfcd; }
+html[data-theme="dark"] .checkout input::placeholder,html[data-theme="dark"] .checkout textarea::placeholder { color:#c8b8b8; opacity:1; }
+html[data-theme="dark"] .checkout :focus-visible { outline:3px solid #f2ce70; outline-offset:2px; }
+
