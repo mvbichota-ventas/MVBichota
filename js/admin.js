@@ -25,7 +25,7 @@ function applyRowFilters(){
  const search=$('#searchRows');
  const query=(search?.value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
  const category=$('#categoryFilter')?.value||'';
- const rows=$('#rows [data-search]');
+ const rows=$$('#rows [data-search]');
  let visible=0;
  rows.forEach(row=>{
   const haystack=(row.dataset.search||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
