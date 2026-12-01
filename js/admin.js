@@ -23,12 +23,12 @@ function toolbar(placeholder,filter=''){return '<div class="toolbar"><input id="
 function productTable(rows){return '<table class="data-table"><thead><tr><th>PRODUCTO</th><th>PRECIO</th><th>STOCK</th><th>ESTADO</th><th>DESTACADO</th><th>ACCIONES</th></tr></thead><tbody>'+rows.map(p=>'<tr class="product-row" data-row-edit="product" data-id="'+p.id+'" data-category="'+esc(p.category_id||'')+'" data-search="'+esc((p.name+' '+p.slug+' '+(p.unit||'')+' '+(p.description||'')+' '+(categories.find(x=>x.id===p.category_id)?.name||'')).toLocaleLowerCase())+'"><td><div class="product-cell"><img src="'+esc(p.image_url||'')+'" onerror="this.style.visibility=\'hidden\'" alt=""><span><b>'+esc(p.name)+'</b><br><small class="muted">'+esc(p.unit||'unidad')+'</small></span></div></td><td>'+money(p.sale_price??p.price)+'</td><td>'+Number(p.stock||0)+'</td><td><span class="pill '+(p.active?'good':'bad')+'">'+(p.active?'Activo':'Oculto')+'</span></td><td>'+(p.featured?'Sí':'No')+'</td><td><div class="actions"><button class="small-btn" data-edit="product" data-id="'+p.id+'">Editar</button><button class="small-btn" data-toggle="product" data-id="'+p.id+'">'+(p.active?'Ocultar':'Activar')+'</button><button class="small-btn danger" data-delete="product" data-id="'+p.id+'">Eliminar</button></div></td></tr>').join('')+'</tbody></table>'}
 function applyRowFilters(){
  const search=$('#searchRows');
- const query=(search?.value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').trim().toLowerCase();
+ const query=(search?.value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
  const category=$('#categoryFilter')?.value||'';
  const rows=$('#rows [data-search]');
  let visible=0;
  rows.forEach(row=>{
-  const haystack=(row.dataset.search||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();
+  const haystack=(row.dataset.search||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   const matchesText=!query||haystack.includes(query);
   const matchesCategory=!category||row.dataset.category===category;
   const show=matchesText&&matchesCategory;
