@@ -32,6 +32,7 @@ function applyRowFilters(){
   const matchesText=!query||haystack.includes(query);
   const matchesCategory=!category||row.dataset.category===category;
   const show=matchesText&&matchesCategory;
+  row.style.display=show?'':'none';
   row.hidden=!show;
   if(show)visible++;
  });
