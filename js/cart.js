@@ -634,7 +634,8 @@ class MVCart {
 // ================================================
 // Initialize cart when DOM is ready
 // ================================================
-document.addEventListener('DOMContentLoaded', () => {
+function initializeMVCart() {
+    if (window.mvCart) return;
     mvCart = new MVCart();
     window.mvCart = mvCart;
     
@@ -651,4 +652,10 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     `;
     document.head.appendChild(style);
-});
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initializeMVCart, { once: true });
+} else {
+    initializeMVCart();
+}
