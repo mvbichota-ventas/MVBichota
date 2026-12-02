@@ -1,4 +1,4 @@
--- MV Bichota: permitir que visitantes anónimos lean SOLO la configuración de Ofertas del Día.
+-- MV Bichota: permitir lectura pública SOLO de Ofertas del Día y Hero visual.
 -- Ejecutar una sola vez en Supabase > SQL Editor.
 -- No expone otros ajustes de la tienda y conserva el acceso administrativo.
 
@@ -12,7 +12,7 @@ create policy "Public can read daily offers"
 on public.store_settings
 for select
 to anon
-using (setting_key = 'daily_offers');
+using (setting_key in ('daily_offers', 'hero_visual'));
 
 -- Mantener el acceso administrativo completo para cuentas autorizadas.
 drop policy if exists "Admins can manage store settings" on public.store_settings;
