@@ -9,7 +9,8 @@
    const client=window.MV_getSupabaseClient();
    const {data,error}=await client.from('store_settings').select('setting_value').eq('setting_key','hero_visual').maybeSingle();
    if(error)throw error;
-   let config=data?.setting_value||{};
+   if(!data){console.warn('[MV Bichota] No se encontró la configuración hero_visual para visitantes. Comprueba la política RLS Public can read hero visual en Supabase.');return;}
+   let config=data.setting_value||{};
    if(typeof config==='string'){try{config=JSON.parse(config)}catch(_){config={}}}
    if(!config||typeof config!=='object'||typeof config.image_url!=='string'||!config.image_url.trim())return;
    image.src=config.image_url;
