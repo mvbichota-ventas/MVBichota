@@ -228,8 +228,8 @@
       ]);
       const timeout = new Promise((_, reject) => {
         timeoutId = setTimeout(
-          () => reject(new Error('Supabase tardó más de 6 segundos en responder')),
-          6000
+          () => reject(new Error('Supabase tardó más de 10 segundos en responder')),
+          10000
         );
       });
 
@@ -281,7 +281,7 @@
         source: 'supabase'
       };
     } catch (error) {
-      console.error('[MV Bichota] Falló la carga desde Supabase:', error.message);
+      console.warn('[MV Bichota] Supabase no respondió a tiempo o no estuvo disponible; se usará el catálogo local como respaldo:', error.message);
       let local = { products: [], categories: [], business: {} };
       try {
         local = await fallback();

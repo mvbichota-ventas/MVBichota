@@ -486,7 +486,7 @@ ul {
     left: 0;
     right: 0;
     bottom: 0;
-    background: url('../assets/images/hero-bg.png') center/cover no-repeat;
+    background: none;
     z-index: -2;
 }
 
@@ -1287,7 +1287,7 @@ ul {
     left: 0;
     right: 0;
     bottom: 0;
-    background: url('../assets/images/hero.png') center/cover;
+    background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.42), transparent 72%);
     opacity: 0.1;
     pointer-events: none;
 }
@@ -1686,7 +1686,7 @@ ul {
     left: 0;
     right: 0;
     bottom: 0;
-    background: url('../assets/images/hero.png') center/cover;
+    background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.42), transparent 72%);
     opacity: 0.1;
     pointer-events: none;
 }
