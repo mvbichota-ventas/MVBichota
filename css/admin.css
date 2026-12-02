@@ -366,3 +366,38 @@ html[data-theme="dark"] .admin .text-muted,html[data-theme="dark"] .admin .muted
 html[data-theme="dark"] .admin input::placeholder,html[data-theme="dark"] .admin textarea::placeholder { color:#c8b8b8; opacity:1; }
 html[data-theme="dark"] .admin :focus-visible { outline:3px solid #f2ce70; outline-offset:2px; }
 
+
+
+/* Configuración legible de promociones: el JSON de daily_offers se presenta como resumen de solo lectura */
+.settings-offers-card,.settings-advanced-card{background:var(--surface,#fff);border:1px solid var(--line);border-radius:16px;padding:22px;margin:0 0 18px;box-shadow:var(--shadow)}
+.settings-offers-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px}
+.settings-offers-head h3,.settings-advanced-card h3{font:700 20px 'Playfair Display',serif;margin:0 0 7px;color:var(--ink)}
+.settings-offers-head p{margin:5px 0 0;max-width:760px;line-height:1.5}
+.settings-offers-head .eyebrow{font-size:10px;letter-spacing:1.3px;font-weight:800;color:var(--plum);margin:0 0 8px}
+.settings-offers-head>.pill{white-space:nowrap;margin-top:3px}
+.settings-offers-meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0}
+.settings-offers-meta>div{min-width:0;padding:13px 14px;border:1px solid var(--line);border-radius:11px;background:#fbfafc;display:grid;gap:7px}
+.settings-offers-meta small{font-size:11px;color:var(--muted)}
+.settings-offers-meta strong{font-size:13px;line-height:1.45;overflow-wrap:anywhere;color:var(--ink)}
+.settings-offers-products h4{font-size:14px;margin:4px 0 10px;color:var(--ink)}
+.settings-offers-products ul{list-style:none;padding:0;margin:0;display:grid;gap:7px}
+.settings-offers-products li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:#fff}
+.settings-offers-products li span{min-width:0;overflow-wrap:anywhere;color:var(--ink);font-size:13px}
+.settings-offers-products li strong{white-space:nowrap;color:var(--red);font-size:12px}
+.settings-offers-footer{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:17px;padding-top:15px;border-top:1px solid var(--line)}
+.settings-offers-footer .hint{margin:0;line-height:1.5}
+.settings-status-active{background:#e6f4ec;color:#17643b}
+.settings-status-expired{background:#fae9eb;color:#a32634}
+.settings-status-muted{background:#f0edf2;color:#655b6b}
+.settings-status-warning{background:#fff2d9;color:#885719}
+.settings-advanced-card>p{margin:7px 0 16px}
+.settings-advanced-card .settings-list{margin:14px 0}
+@media(max-width:850px){.settings-offers-meta{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.settings-offers-card,.settings-advanced-card{padding:16px}.settings-offers-head{display:grid;gap:10px}.settings-offers-head>.pill{justify-self:start}.settings-offers-meta{grid-template-columns:1fr 1fr;gap:8px}.settings-offers-meta>div{padding:10px}.settings-offers-footer{align-items:stretch;flex-direction:column}.settings-offers-footer .btn{width:100%}.settings-offers-products li{align-items:flex-start;flex-direction:column;gap:5px}.setting-row{grid-template-columns:1fr;gap:8px}.setting-row input{width:100%}}
+html[data-theme="dark"] .settings-offers-card,html[data-theme="dark"] .settings-advanced-card{background:#211a1a;border-color:#493737;color:#f5eaea}
+html[data-theme="dark"] .settings-offers-head h3,html[data-theme="dark"] .settings-advanced-card h3,html[data-theme="dark"] .settings-offers-meta strong,html[data-theme="dark"] .settings-offers-products h4,html[data-theme="dark"] .settings-offers-products li span{color:#f5eaea}
+html[data-theme="dark"] .settings-offers-meta>div,html[data-theme="dark"] .settings-offers-products li{background:#171313;border-color:#493737}
+html[data-theme="dark"] .settings-status-active{background:#173b2b;color:#9ce4ba}
+html[data-theme="dark"] .settings-status-expired{background:#4a2025;color:#ffb6bd}
+html[data-theme="dark"] .settings-status-muted{background:#3a3030;color:#e0d4d8}
+html[data-theme="dark"] .settings-status-warning{background:#49351c;color:#ffdb9b}
