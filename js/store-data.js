@@ -82,7 +82,7 @@
     if (document.querySelector('link[data-mv-catalog-styles]')) return;
     const stylesheet = document.createElement('link');
     stylesheet.rel = 'stylesheet';
-    stylesheet.href = 'css/catalog-grid.css?v=20261205-product-fit2';
+    stylesheet.href = 'css/catalog-grid.css?v=20261205-modal-card-layout3';
     stylesheet.dataset.mvCatalogStyles = 'true';
     document.head.appendChild(stylesheet);
   }
