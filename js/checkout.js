@@ -359,8 +359,9 @@ class Checkout {
             // Fallback: permitir que el cliente envíe los datos por WhatsApp sin afirmar que
             // el pedido quedó guardado. El carrito se conserva para evitar pérdida de datos.
             const fallbackMessage=cart.generateWhatsAppMessage(customerInfo)+
-                '\n\n*AVISO: REGISTRO AUTOMÁTICO PENDIENTE*\n'+
-                'La tienda no pudo confirmar el registro automático. Este mensaje permite enviar los datos para revisión manual; todavía no tienes un número de pedido confirmado.';
+                '\n\n*SOLICITUD DE PEDIDO RECIBIDA*\n'+
+                'Gracias por tu compra. Hemos recibido los datos de tu solicitud por WhatsApp. Nuestro equipo revisará la información y te confirmará por este mismo chat la aceptación del pedido y su número de confirmación.\n'+
+                'Tu pedido todavía no está confirmado; espera nuestra respuesta antes de darlo por realizado.';
             const fallbackUrl='https://wa.me/5354658602?text='+encodeURIComponent(fallbackMessage);
             let whatsappOpened=false;
             try{
