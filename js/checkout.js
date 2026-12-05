@@ -359,8 +359,9 @@ class Checkout {
             // Fallback: permitir que el cliente envíe los datos por WhatsApp sin afirmar que
             // el pedido quedó guardado. El carrito se conserva para evitar pérdida de datos.
             const fallbackMessage=cart.generateWhatsAppMessage(customerInfo)+
-                '\n\n*AVISO: REGISTRO AUTOMÁTICO PENDIENTE*\n'+
-                'La tienda no pudo confirmar el registro automático. Este mensaje permite enviar los datos para revisión manual; todavía no tienes un número de pedido confirmado.';
+                '\n\n*SOLICITUD DE PEDIDO — PENDIENTE DE CONFIRMACIÓN*\n'+
+                'Por favor, revisen esta solicitud. El equipo de MV Bichota confirmará por este chat si el pedido fue aceptado y compartirá el número correspondiente.\n'+
+                'El pedido no está confirmado hasta recibir esa respuesta.';
             const fallbackUrl='https://wa.me/5354658602?text='+encodeURIComponent(fallbackMessage);
             let whatsappOpened=false;
             try{
