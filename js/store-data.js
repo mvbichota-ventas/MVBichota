@@ -82,7 +82,7 @@
     if (document.querySelector('link[data-mv-catalog-styles]')) return;
     const stylesheet = document.createElement('link');
     stylesheet.rel = 'stylesheet';
-    stylesheet.href = 'css/catalog-grid.css?v=20261205-red-cart4';
+    stylesheet.href = 'css/catalog-grid.css?v=20261205-dark-contrast5';
     stylesheet.dataset.mvCatalogStyles = 'true';
     document.head.appendChild(stylesheet);
   }
