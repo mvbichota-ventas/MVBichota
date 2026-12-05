@@ -216,6 +216,7 @@
                 <div class="product-card__header">
                     <span class="product-card__category">${categoryName}</span>
                     <h3 class="product-card__title">${product.name}</h3>
+                    <button type="button" class="product-card__details-btn" data-product-detail="${product.id}">Ver ficha <span aria-hidden="true">→</span></button>
                     <p class="product-card__description">${product.description || ''}</p>
                 </div>
                 <div class="product-card__image">
@@ -236,6 +237,127 @@
         `;
     }
 
+
+    // Ficha individual reutilizable para cualquier producto del catálogo.
+    function escapeProductText(value) {
+        return String(value == null ? '' : value).replace(/[&<>"']/g, char => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[char]));
+    }
+
+    function ensureProductDetailModal() {
+        let modal = document.getElementById('mvProductDetailModal');
+        if (modal) return modal;
+        modal = document.createElement('div');
+        modal.id = 'mvProductDetailModal';
+        modal.className = 'mv-product-detail';
+        modal.setAttribute('aria-hidden', 'true');
+        modal.innerHTML = `
+            <div class="mv-product-detail__backdrop" data-detail-close></div>
+            <section class="mv-product-detail__dialog" role="dialog" aria-modal="true" aria-labelledby="mvDetailTitle">
+                <button class="mv-product-detail__close" type="button" aria-label="Cerrar ficha" data-detail-close><i data-lucide="x"></i></button>
+                <div class="mv-product-detail__layout">
+                    <div class="mv-product-detail__gallery">
+                        <div class="mv-product-detail__main-image"><img id="mvDetailImage" src="" alt=""></div>
+                        <div class="mv-product-detail__thumbs" id="mvDetailThumbs"></div>
+                    </div>
+                    <div class="mv-product-detail__info">
+                        <span class="mv-product-detail__category" id="mvDetailCategory"></span>
+                        <h2 id="mvDetailTitle"></h2>
+                        <div class="mv-product-detail__status" id="mvDetailStatus"></div>
+                        <p class="mv-product-detail__description" id="mvDetailDescription"></p>
+                        <div class="mv-product-detail__prices" id="mvDetailPrices"></div>
+                        <p class="mv-product-detail__unit" id="mvDetailUnit"></p>
+                        <div class="mv-product-detail__purchase">
+                            <div class="mv-product-detail__quantity" aria-label="Cantidad">
+                                <button type="button" id="mvDetailMinus" aria-label="Disminuir cantidad">−</button>
+                                <output id="mvDetailQuantity">1</output>
+                                <button type="button" id="mvDetailPlus" aria-label="Aumentar cantidad">+</button>
+                            </div>
+                            <button type="button" class="mv-product-detail__add" id="mvDetailAdd"><i data-lucide="shopping-cart"></i> Agregar al carrito</button>
+                        </div>
+                    </div>
+                </div>
+            </section>`;
+        document.body.appendChild(modal);
+
+        const close = () => {
+            modal.classList.remove('is-open');
+            modal.setAttribute('aria-hidden', 'true');
+            document.body.classList.remove('mv-detail-open');
+        };
+        modal.querySelectorAll('[data-detail-close]').forEach(el => el.addEventListener('click', close));
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && modal.classList.contains('is-open')) close();
+        });
+        modal._close = close;
+        modal._quantity = 1;
+        modal._product = null;
+
+        document.getElementById('mvDetailMinus').addEventListener('click', () => {
+            modal._quantity = Math.max(1, modal._quantity - 1);
+            document.getElementById('mvDetailQuantity').textContent = modal._quantity;
+        });
+        document.getElementById('mvDetailPlus').addEventListener('click', () => {
+            const product = modal._product;
+            const max = Number(product && product.stock) > 0 ? Number(product.stock) : 99;
+            modal._quantity = Math.min(max, modal._quantity + 1);
+            document.getElementById('mvDetailQuantity').textContent = modal._quantity;
+        });
+        document.getElementById('mvDetailAdd').addEventListener('click', () => {
+            const product = modal._product;
+            if (!product || product.available === false || (Number(product.stock) === 0 && product.stock != null)) return;
+            if (window.mvCart) window.mvCart.addItem({
+                id: product.id, name: product.name, price: product.price,
+                priceCup: product.priceCup, image: product.image,
+                category: getCategoryName(product.category), unit: product.unit || 'unidad'
+            }, modal._quantity);
+            modal._close();
+        });
+        return modal;
+    }
+
+    function openProductDetail(productId) {
+        const product = allProducts.find(item => String(item.id) === String(productId));
+        if (!product) return;
+        const modal = ensureProductDetailModal();
+        modal._product = product;
+        modal._quantity = 1;
+
+        const images = [...new Set([product.image, ...(Array.isArray(product.images) ? product.images : [])].filter(Boolean))];
+        const mainImage = document.getElementById('mvDetailImage');
+        mainImage.src = images[0] || '';
+        mainImage.alt = product.name || 'Producto';
+        document.getElementById('mvDetailCategory').textContent = getCategoryName(product.category);
+        document.getElementById('mvDetailTitle').textContent = product.name || '';
+        document.getElementById('mvDetailDescription').textContent = product.description || 'Consulta con nuestro equipo si necesitas más información sobre este producto.';
+        document.getElementById('mvDetailUnit').textContent = product.unit ? 'Unidad de venta: ' + product.unit : '';
+        document.getElementById('mvDetailQuantity').textContent = '1';
+
+        const available = product.available !== false && !(product.stock != null && Number(product.stock) <= 0);
+        const status = document.getElementById('mvDetailStatus');
+        status.textContent = available ? 'Disponible' : (Number(product.stock) <= 0 ? 'Agotado' : 'No disponible');
+        status.className = 'mv-product-detail__status ' + (available ? 'is-available' : 'is-unavailable');
+        const prices = document.getElementById('mvDetailPrices');
+        prices.innerHTML = `<strong>USD ${Number(product.price || 0).toFixed(2)}</strong>` +
+            (product.originalPrice && Number(product.originalPrice) > Number(product.price) ? `<del>USD ${Number(product.originalPrice).toFixed(2)}</del>` : '') +
+            (product.priceCup != null ? `<span>CUP ${Number(product.priceCup).toFixed(2)}</span>` : '');
+        const add = document.getElementById('mvDetailAdd');
+        add.disabled = !available;
+        add.innerHTML = available ? '<i data-lucide="shopping-cart"></i> Agregar al carrito' : 'No disponible';
+        const thumbs = document.getElementById('mvDetailThumbs');
+        thumbs.innerHTML = images.map((src, index) => `<button type="button" class="mv-product-detail__thumb ${index === 0 ? 'active' : ''}" data-image-index="${index}" aria-label="Ver imagen ${index + 1}"><img src="${escapeProductText(src)}" alt=""></button>`).join('');
+        thumbs.querySelectorAll('button').forEach(button => button.addEventListener('click', () => {
+            mainImage.src = images[Number(button.dataset.imageIndex)];
+            thumbs.querySelectorAll('button').forEach(item => item.classList.toggle('active', item === button));
+        }));
+
+        modal.classList.add('is-open');
+        modal.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('mv-detail-open');
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
     function attachProductCardListeners() {
         // Cart buttons
         document.querySelectorAll('.product-card__cart-btn').forEach(btn => {
@@ -244,11 +366,23 @@
             btn.addEventListener('click', handleAddToCart);
         });
 
+        // Abrir ficha completa del producto seleccionado.
+        document.querySelectorAll(".product-card__details-btn").forEach(btn => {
+            btn.removeEventListener("click", handleOpenProductDetail);
+            btn.addEventListener("click", handleOpenProductDetail);
+        });
+
         // Wishlist buttons
         document.querySelectorAll('.product-card__wishlist').forEach(btn => {
             btn.removeEventListener('click', handleWishlistToggle);
             btn.addEventListener('click', handleWishlistToggle);
         });
+    }
+
+    function handleOpenProductDetail(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        openProductDetail(this.dataset.productDetail);
     }
 
     function handleAddToCart(e) {
