@@ -902,3 +902,24 @@ html[data-theme="dark"] .login-card a,
 html[data-theme="dark"] .admin-page a:not(.nav-item):not(.brand) {
   color: #F0C75E;
 }
+
+
+/* Configuración clara y amigable: controles habituales primero, JSON técnico plegado. */
+.settings-friendly-grid{display:grid;gap:14px;margin-bottom:16px}
+.settings-friendly-card{display:grid;grid-template-columns:54px minmax(0,1fr) auto;align-items:center;gap:16px;padding:22px}
+.settings-friendly-icon{display:grid;place-items:center;width:52px;height:52px;border-radius:15px;background:#fff3df;color:#8b111b;font-size:27px}
+.settings-friendly-copy h3{margin:2px 0 6px;font-size:19px}
+.settings-friendly-copy p{margin:0;line-height:1.55}
+.settings-friendly-meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--muted)}
+.settings-technical{margin-top:16px}
+.settings-technical>summary{display:flex;align-items:center;justify-content:space-between;gap:15px;cursor:pointer;list-style:none}
+.settings-technical>summary::-webkit-details-marker{display:none}
+.settings-technical>summary span:first-child{display:grid;gap:5px}
+.settings-technical>summary strong{font-size:16px;color:var(--ink)}
+.settings-technical>summary small{font-size:12px;color:var(--muted);font-weight:400}
+.settings-technical[open]>summary span:last-child{transform:rotate(45deg)}
+.settings-technical-content{padding-top:18px}
+.settings-technical-content>.muted{font-size:13px;line-height:1.55}
+html[data-theme="dark"] .settings-friendly-icon{background:#3b2024;color:#f5d778}
+html[data-theme="dark"] .settings-friendly-copy h3{color:#f7eeee}
+@media(max-width:700px){.settings-friendly-card{grid-template-columns:44px minmax(0,1fr);padding:16px;gap:12px}.settings-friendly-icon{width:44px;height:44px}.settings-friendly-card>.btn{grid-column:1/-1;width:100%}.settings-technical>summary{align-items:flex-start}}
