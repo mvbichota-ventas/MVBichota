@@ -316,19 +316,39 @@
     }
 
     function openProductDetail(productOrId) {
-        const source = productOrId && typeof productOrId === 'object'
-            ? productOrId
-            : allProducts.find(item => String(item.id) === String(productOrId) ||
-                String(item.legacyId || item.legacy_id || item.slug) === String(productOrId));
+        const input = productOrId && typeof productOrId === 'object' ? productOrId : null;
+        const lookupId = input
+            ? (input.dbId || input.id || input.legacy_id || input.slug)
+            : productOrId;
+        // Si la ficha se abre desde ofertas/destacados, recuperar también el
+        // registro completo del catálogo (incluida su descripción).
+        const catalogProduct = allProducts.find(item =>
+            [item.id, item.dbId, item.legacyId, item.legacy_id, item.slug]
+                .filter(value => value != null)
+                .some(value => String(value) === String(lookupId))
+        );
+        const source = input
+            ? { ...(catalogProduct || {}), ...input }
+            : catalogProduct;
         if (!source) return;
+
+        const description = [
+            input && input.description,
+            catalogProduct && catalogProduct.description,
+            source.description,
+            source.product_description,
+            source.short_description,
+            source.details,
+            source.descripcion
+        ].find(value => typeof value === 'string' && value.trim()) || '';
 
         // Unifica productos normalizados del catálogo y registros crudos de Supabase.
         const product = {
             ...source,
-            id: source.id,
+            id: source.id || (catalogProduct && catalogProduct.id),
             name: source.name || source.product_name || 'Producto',
             category: source.category || source.category_id || '',
-            description: source.description || '',
+            description,
             image: source.image || source.image_url || (Array.isArray(source.images) ? source.images[0] : ''),
             images: Array.isArray(source.images) ? source.images : [],
             price: source.price != null ? source.price : (source.sale_price || 0),
