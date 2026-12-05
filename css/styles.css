@@ -4470,3 +4470,21 @@ body.mv-detail-open { overflow: hidden; }
   .mv-product-detail__quantity button { width: 30px; }
   .mv-product-detail__add { font-size: .8rem; }
 }
+
+
+/* Ajuste visual de la etiqueta Popular: ocupa su propio espacio sobre la categoría. */
+#catalogo .product-card__badge {
+  position: static !important;
+  inset: auto !important;
+  display: inline-flex;
+  align-self: flex-start;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 0 7px;
+  padding: 5px 10px;
+  line-height: 1.2;
+  box-sizing: border-box;
+}
+#catalogo .product-card__header {
+  align-items: flex-start;
+}
