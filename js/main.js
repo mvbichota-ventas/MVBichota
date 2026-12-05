@@ -209,14 +209,13 @@
 
         return `
             <div class="product-card" data-id="${product.id}" data-category="${product.category}">
-                ${badgeHtml}
                 <button class="product-card__wishlist" aria-label="Agregar ${product.name} a favoritos" tabindex="0">
                     <i data-lucide="heart"></i>
                 </button>
                 <div class="product-card__header">
+                    ${badgeHtml}
                     <span class="product-card__category">${categoryName}</span>
                     <h3 class="product-card__title">${product.name}</h3>
-                    <button type="button" class="product-card__details-btn" data-product-detail="${product.id}">Ver ficha <span aria-hidden="true">→</span></button>
                     <p class="product-card__description">${product.description || ''}</p>
                 </div>
                 <div class="product-card__image" data-product-detail="${product.id}" role="button" tabindex="0" aria-label="Abrir ficha de ${product.name}">
