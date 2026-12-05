@@ -219,7 +219,7 @@
                     <button type="button" class="product-card__details-btn" data-product-detail="${product.id}">Ver ficha <span aria-hidden="true">→</span></button>
                     <p class="product-card__description">${product.description || ''}</p>
                 </div>
-                <div class="product-card__image">
+                <div class="product-card__image" data-product-detail="${product.id}" role="button" tabindex="0" aria-label="Abrir ficha de ${product.name}">
                     <img src="${product.image}" alt="${product.name}" loading="lazy" width="300" height="300">
                 </div>
                 <div class="product-card__footer">
@@ -372,11 +372,26 @@
             btn.addEventListener("click", handleOpenProductDetail);
         });
 
+        // Imagen de cada producto abre su ficha, también con teclado.
+        document.querySelectorAll(".product-card__image[data-product-detail]").forEach(image => {
+            image.removeEventListener("click", handleOpenProductDetail);
+            image.addEventListener("click", handleOpenProductDetail);
+            image.removeEventListener("keydown", handleProductImageKeydown);
+            image.addEventListener("keydown", handleProductImageKeydown);
+        });
+
         // Wishlist buttons
         document.querySelectorAll('.product-card__wishlist').forEach(btn => {
             btn.removeEventListener('click', handleWishlistToggle);
             btn.addEventListener('click', handleWishlistToggle);
         });
+    }
+
+    function handleProductImageKeydown(e) {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        e.preventDefault();
+        e.stopPropagation();
+        openProductDetail(this.dataset.productDetail);
     }
 
     function handleOpenProductDetail(e) {
