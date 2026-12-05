@@ -5361,3 +5361,133 @@ body.mv-detail-open { overflow: hidden; }
   box-shadow: none;
   transform: none;
 }
+
+
+/* ==========================================================
+   MV BICHOTA — Dark mode: contraste global de tienda
+   WCAG: texto principal claro sobre superficies oscuras.
+   ========================================================== */
+html[data-theme="dark"] {
+  --color-cart-action: #A91E2B;
+  --color-cart-action-hover: #C52B38;
+  --color-bg: #151313;
+  --color-bg-alt: #211b1b;
+  --color-bg-cream: #241d1c;
+  --color-text: #FFF7F5;
+  --color-text-light: #E0D2D0;
+  --color-text-muted: #C2B1AF;
+  --color-border: #514040;
+  --color-border-light: #403333;
+}
+
+/* Botones de compra: nunca heredan texto oscuro en modo nocturno. */
+html[data-theme="dark"] .product-card__cart-btn,
+html[data-theme="dark"] #productsGrid .product-card__cart-btn,
+html[data-theme="dark"] .carousel-card__cart-btn,
+html[data-theme="dark"] .daily-offer-card__add,
+html[data-theme="dark"] .mv-product-detail__add {
+  background: var(--color-cart-action) !important;
+  border-color: var(--color-cart-action) !important;
+  color: #fff !important;
+}
+html[data-theme="dark"] .product-card__cart-btn *,
+html[data-theme="dark"] #productsGrid .product-card__cart-btn *,
+html[data-theme="dark"] .carousel-card__cart-btn *,
+html[data-theme="dark"] .daily-offer-card__add *,
+html[data-theme="dark"] .mv-product-detail__add * {
+  color: #fff !important;
+  fill: currentColor;
+  stroke: currentColor;
+}
+html[data-theme="dark"] .product-card__cart-btn:hover:not(:disabled),
+html[data-theme="dark"] #productsGrid .product-card__cart-btn:hover:not(:disabled),
+html[data-theme="dark"] .carousel-card__cart-btn:hover:not(:disabled),
+html[data-theme="dark"] .daily-offer-card__add:hover:not(:disabled),
+html[data-theme="dark"] .mv-product-detail__add:hover:not(:disabled) {
+  background: var(--color-cart-action-hover) !important;
+  border-color: var(--color-cart-action-hover) !important;
+  color: #fff !important;
+}
+
+/* Favoritos: corazón y contorno claros; estado activo claramente visible. */
+html[data-theme="dark"] .product-card__wishlist,
+html[data-theme="dark"] #productsGrid .product-card__wishlist {
+  background: #3A2C2D !important;
+  border: 1px solid #80666A !important;
+  color: #FFF1F1 !important;
+}
+html[data-theme="dark"] .product-card__wishlist svg,
+html[data-theme="dark"] .product-card__wishlist i,
+html[data-theme="dark"] #productsGrid .product-card__wishlist svg,
+html[data-theme="dark"] #productsGrid .product-card__wishlist i {
+  color: #FFF1F1 !important;
+  stroke: #FFF1F1 !important;
+}
+html[data-theme="dark"] .product-card__wishlist.is-active,
+html[data-theme="dark"] .product-card__wishlist.active,
+html[data-theme="dark"] .product-card__wishlist[aria-pressed="true"] {
+  background: #5B2029 !important;
+  border-color: #F08A94 !important;
+  color: #FF9AA3 !important;
+}
+html[data-theme="dark"] .product-card__wishlist.is-active svg,
+html[data-theme="dark"] .product-card__wishlist.active svg,
+html[data-theme="dark"] .product-card__wishlist[aria-pressed="true"] svg {
+  fill: #FF9AA3 !important;
+  stroke: #FF9AA3 !important;
+}
+
+/* Superficies de imagen: evitar rectángulos blancos y flashes al cargar. */
+html[data-theme="dark"] .product-card__image,
+html[data-theme="dark"] .carousel-card__image,
+html[data-theme="dark"] .daily-offer-card__image,
+html[data-theme="dark"] .mv-product-detail__main-image,
+html[data-theme="dark"] .mv-product-detail__gallery,
+html[data-theme="dark"] .cart-item__image,
+html[data-theme="dark"] .search-result-item__img {
+  background-color: #302626 !important;
+  border-color: #493737 !important;
+}
+html[data-theme="dark"] .product-card__image img,
+html[data-theme="dark"] .carousel-card__image img,
+html[data-theme="dark"] .daily-offer-card__image img,
+html[data-theme="dark"] .mv-product-detail__main-image img {
+  background: transparent !important;
+}
+
+/* Inputs, filtros, búsqueda y selectores del storefront. */
+html[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] select,
+html[data-theme="dark"] .catalog__sort-select,
+html[data-theme="dark"] .search-overlay__input {
+  background-color: #241d1d !important;
+  color: #FFF7F5 !important;
+  border-color: #665151 !important;
+  caret-color: #FFE39A;
+}
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder,
+html[data-theme="dark"] .search-overlay__input::placeholder {
+  color: #C2B1AF !important;
+  opacity: 1;
+}
+html[data-theme="dark"] input:focus,
+html[data-theme="dark"] textarea:focus,
+html[data-theme="dark"] select:focus {
+  border-color: #D7B65C !important;
+  outline: 2px solid rgba(215,182,92,.28);
+  outline-offset: 1px;
+}
+html[data-theme="dark"] .product-card__category,
+html[data-theme="dark"] .product-card__description,
+html[data-theme="dark"] .product-card__price-old,
+html[data-theme="dark"] .catalog__count,
+html[data-theme="dark"] .modal label,
+html[data-theme="dark"] .mv-product-detail__description {
+  color: #E0D2D0 !important;
+}
+html[data-theme="dark"] .notification { color: #fff !important; }
+html[data-theme="dark"] .notification.success { background: #176B45 !important; color: #fff !important; }
+html[data-theme="dark"] .notification.error { background: #8F2632 !important; color: #fff !important; }
+html[data-theme="dark"] .notification.warning { background: #765014 !important; color: #fff !important; }
