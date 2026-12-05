@@ -317,24 +317,44 @@
         return modal;
     }
 
-    function openProductDetail(productId) {
-        const product = allProducts.find(item => String(item.id) === String(productId));
-        if (!product) return;
+    function openProductDetail(productOrId) {
+        const source = productOrId && typeof productOrId === 'object'
+            ? productOrId
+            : allProducts.find(item => String(item.id) === String(productOrId) ||
+                String(item.legacyId || item.legacy_id || item.slug) === String(productOrId));
+        if (!source) return;
+
+        // Unifica productos normalizados del catálogo y registros crudos de Supabase.
+        const product = {
+            ...source,
+            id: source.id,
+            name: source.name || source.product_name || 'Producto',
+            category: source.category || source.category_id || '',
+            description: source.description || '',
+            image: source.image || source.image_url || (Array.isArray(source.images) ? source.images[0] : ''),
+            images: Array.isArray(source.images) ? source.images : [],
+            price: source.price != null ? source.price : (source.sale_price || 0),
+            priceCup: source.priceCup != null ? source.priceCup : source.price_cup,
+            originalPrice: source.originalPrice != null ? source.originalPrice : source.original_price,
+            available: source.available !== false && source.is_available !== false,
+            stock: source.stock,
+            unit: source.unit || 'unidad'
+        };
         const modal = ensureProductDetailModal();
         modal._product = product;
         modal._quantity = 1;
 
-        const images = [...new Set([product.image, ...(Array.isArray(product.images) ? product.images : [])].filter(Boolean))];
+        const images = [...new Set([product.image, ...product.images].filter(Boolean))];
         const mainImage = document.getElementById('mvDetailImage');
         mainImage.src = images[0] || '';
-        mainImage.alt = product.name || 'Producto';
+        mainImage.alt = product.name;
         document.getElementById('mvDetailCategory').textContent = getCategoryName(product.category);
-        document.getElementById('mvDetailTitle').textContent = product.name || '';
+        document.getElementById('mvDetailTitle').textContent = product.name;
         document.getElementById('mvDetailDescription').textContent = product.description || 'Consulta con nuestro equipo si necesitas más información sobre este producto.';
         document.getElementById('mvDetailUnit').textContent = product.unit ? 'Unidad de venta: ' + product.unit : '';
         document.getElementById('mvDetailQuantity').textContent = '1';
 
-        const available = product.available !== false && !(product.stock != null && Number(product.stock) <= 0);
+        const available = product.available && !(product.stock != null && Number(product.stock) <= 0);
         const status = document.getElementById('mvDetailStatus');
         status.textContent = available ? 'Disponible' : (Number(product.stock) <= 0 ? 'Agotado' : 'No disponible');
         status.className = 'mv-product-detail__status ' + (available ? 'is-available' : 'is-unavailable');
@@ -357,6 +377,9 @@
         document.body.classList.add('mv-detail-open');
         if (typeof lucide !== 'undefined') lucide.createIcons();
     }
+
+    // API compartida por las tarjetas del catálogo, ofertas y destacados.
+    window.MV_openProductDetail = openProductDetail;
 
     function attachProductCardListeners() {
         // Cart buttons
