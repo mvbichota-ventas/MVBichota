@@ -622,3 +622,128 @@ html[data-theme="dark"] #catalogo .product-card__cart-btn:not(:disabled) {
   #catalogo .product-card__footer { grid-template-columns: 1fr; }
   #catalogo .product-card__cart-btn { width: 100% !important; }
 }
+
+
+/* MV Bichota — compacta la tarjeta para evitar el encabezado demasiado alto. */
+#catalogo .products__grid > .product-card,
+.products__grid > .product-card {
+  min-height: 0 !important;
+  height: auto !important;
+}
+#catalogo .product-card__header,
+.products__grid .product-card__header {
+  display: flex !important;
+  flex: 0 0 104px !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  gap: 3px !important;
+  width: 100% !important;
+  height: 104px !important;
+  min-height: 104px !important;
+  max-height: 104px !important;
+  padding: 8px 13px !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+#catalogo .product-card__badge,
+.products__grid .product-card__badge {
+  position: static !important;
+  inset: auto !important;
+  display: inline-flex !important;
+  flex: 0 0 auto !important;
+  width: fit-content !important;
+  max-width: calc(100% - 4px) !important;
+  margin: 0 0 1px !important;
+  padding: 3px 7px !important;
+  font-size: .57rem !important;
+  line-height: 1.15 !important;
+}
+#catalogo .product-card__category,
+.products__grid .product-card__category {
+  flex: 0 0 auto !important;
+  min-height: 14px !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 1px 6px !important;
+  font-size: .58rem !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+#catalogo .product-card__title,
+.products__grid .product-card__title {
+  display: -webkit-box !important;
+  flex: 0 0 auto !important;
+  min-height: 2.45em !important;
+  max-height: 2.45em !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  font-size: .94rem !important;
+  line-height: 1.22 !important;
+  -webkit-box-orient: vertical !important;
+  -webkit-line-clamp: 2 !important;
+}
+#catalogo .product-card__image,
+.products__grid .product-card__image {
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  aspect-ratio: 1 / 1 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+}
+#catalogo .product-card__image img,
+.products__grid .product-card__image img {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  object-position: center !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+#catalogo .product-card__footer,
+.products__grid .product-card__footer {
+  flex: 0 0 auto !important;
+  min-height: 66px !important;
+  margin-top: auto !important;
+  padding: 9px 11px !important;
+}
+@media (max-width: 760px) {
+  #catalogo .product-card__header,
+  .products__grid .product-card__header {
+    flex-basis: 96px !important;
+    height: 96px !important;
+    min-height: 96px !important;
+    max-height: 96px !important;
+    padding: 7px 9px !important;
+    gap: 2px !important;
+  }
+  #catalogo .product-card__title,
+  .products__grid .product-card__title {
+    font-size: .82rem !important;
+    min-height: 2.4em !important;
+    max-height: 2.4em !important;
+  }
+  #catalogo .product-card__image img,
+  .products__grid .product-card__image img {
+    padding: 8px !important;
+  }
+  #catalogo .product-card__footer,
+  .products__grid .product-card__footer {
+    min-height: 62px !important;
+    padding: 8px 8px !important;
+  }
+}
+@media (max-width: 380px) {
+  #catalogo .product-card__header,
+  .products__grid .product-card__header {
+    flex-basis: 90px !important;
+    height: 90px !important;
+    min-height: 90px !important;
+    max-height: 90px !important;
+  }
+}
