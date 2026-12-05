@@ -17,8 +17,38 @@ form.onsubmit=async e=>{e.preventDefault();const b=form.querySelector('button[ty
 $('#forgotPassword').onclick=async()=>{const email=$('#email').value.trim();if(!email){$('#loginMessage').textContent='Escribe tu correo electrónico primero.';return}try{const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:new URL('admin-login.html',location.href).href});if(error)throw error;$('#loginMessage').textContent='Si el correo está registrado, recibirás instrucciones para restablecer la contraseña.'}catch(e){$('#loginMessage').textContent=e.message}}
 }
 async function loadAll(){const tasks=await Promise.all([sb.from('products').select('id,name,slug,unit,price,sale_price,stock,active,featured,category_id,image_url').order('sort_order'),sb.from('categories').select('*').order('sort_order'),sb.from('banners').select('*').order('sort_order'),sb.from('orders').select('*').order('created_at',{ascending:false}).limit(100),sb.from('store_settings').select('*').order('setting_key')]);for(const t of tasks)if(t.error)throw t.error;[products,categories,banners,orders,settings]=tasks.map(t=>t.data||[])}
-function stat(label,value,note){return '<article class="stat-card"><small>'+label+'</small><strong>'+value+'</strong><span>'+note+'</span></article>'}
-function dashboard(){const active=products.filter(x=>x.active).length;$('#view').innerHTML='<div class="stats-grid">'+stat('Productos',products.length,'En el catálogo')+stat('Productos activos',active,'Visibles para clientes')+stat('Agotados',products.filter(x=>Number(x.stock)<=0).length,'Sin existencias')+stat('Ocultos',products.length-active,'Desactivados')+stat('Categorías',categories.length,'Registradas')+stat('Destacados',products.filter(x=>x.featured).length,'En el carrusel actual')+stat('Pedidos',orders.length,'Últimos 100 registros')+stat('Banners activos',banners.filter(x=>x.active).length,'Diapositivas publicadas')+'</div><div class="section-head"><h2>Pedidos recientes</h2><button class="btn ghost" data-go="orders">Ver pedidos</button></div><div class="table-wrap">'+orderTable(orders.slice(0,5))+'</div>'}
+function stat(label,value,note,view=''){const tag=view?'button':'article',attrs=view?' type="button" data-go="'+view+'" aria-label="Abrir '+label+'"':'';return '<'+tag+' class="stat-card '+(view?'stat-card-link':'')+'"'+attrs+'><span class="stat-icon" aria-hidden="true">'+({Productos:'▦','Productos activos':'✓', 'Poco inventario':'⚠','Agotados':'▣'}[label]||'✦')+'</span><small>'+label+'</small><strong>'+value+'</strong><span>'+note+'</span>'+(view?'<span class="stat-link-hint">Ver catálogo →</span>':'')+'</'+tag+'>'}
+function dashboard(){
+ const active=products.filter(x=>x.active).length;
+ const out=products.filter(x=>Number(x.stock||0)<=0).length;
+ const low=products.filter(x=>Number(x.stock||0)>0&&Number(x.stock||0)<=5).length;
+ const categoryRows=categories.map(c=>({name:c.name,count:products.filter(p=>p.category_id===c.id).length})).sort((a,b)=>b.count-a.count);
+ const maxCategory=Math.max(1,...categoryRows.map(x=>x.count));
+ const stockTotal=products.reduce((sum,p)=>sum+Math.max(0,Number(p.stock)||0),0);
+ const stockAvailable=products.filter(p=>Number(p.stock||0)>0).length;
+ const stockPercent=products.length?Math.round(stockAvailable/products.length*100):0;
+ $('#view').innerHTML=
+ '<div class="dashboard-welcome"><div><p class="eyebrow">RESUMEN GENERAL</p><h2>¡Bienvenido al panel de MV Bichota!</h2><p>Este es el estado actual de tu tienda.</p></div><span class="dashboard-date">Panel de administración</span></div>'+
+ '<div class="stats-grid">'+
+ stat('Productos',products.length,'En todo el catálogo','products')+
+ stat('Productos activos',active,'Visibles para los clientes')+
+ stat('Poco inventario',low,'Entre 1 y 5 unidades')+
+ stat('Agotados',out,'Sin existencias')+
+ '</div>'+
+ '<div class="dashboard-panels">'+
+ '<section class="panel dashboard-panel"><div class="panel-heading"><div><h2>Inventario por categoría</h2><p class="muted">Cantidad de productos registrados</p></div><span class="panel-symbol">▤</span></div>'+
+ (categoryRows.length?'<div class="category-bars">'+categoryRows.map(c=>'<div class="category-bar-row"><div><b>'+esc(c.name)+'</b><span>'+c.count+' producto'+(c.count===1?'':'s')+'</span></div><div class="category-track"><i style="width:'+Math.round(c.count/maxCategory*100)+'%"></i></div></div>').join('')+'</div>':'<p class="empty">Todavía no hay categorías registradas.</p>')+
+ '</section>'+
+ '<section class="panel dashboard-panel"><div class="panel-heading"><div><h2>Estado del inventario</h2><p class="muted">Resumen de existencias</p></div><span class="panel-symbol">◉</span></div>'+
+ '<div class="inventory-total"><strong>'+stockTotal.toLocaleString('es')+'</strong><span>unidades en stock</span></div>'+
+ '<div class="inventory-meter"><i style="width:'+stockPercent+'%"></i></div>'+
+ '<div class="inventory-legend"><span><i class="legend-dot available"></i>Con existencias <b>'+stockAvailable+'</b></span><span><i class="legend-dot empty"></i>Agotados <b>'+out+'</b></span><span><i class="legend-dot hidden"></i>Ocultos <b>'+(products.length-active)+'</b></span></div>'+
+ '<button class="btn ghost dashboard-action" data-go="products">Gestionar inventario →</button></section>'+
+ '</div>'+
+ '<div class="section-head dashboard-section-head"><div><h2>Pedidos recientes</h2><p class="muted">Últimos pedidos recibidos</p></div><button class="btn ghost" data-go="orders">Ver todos los pedidos →</button></div>'+
+ '<div class="table-wrap">'+(orders.length?orderTable(orders.slice(0,5)):'<p class="empty">Todavía no hay pedidos registrados.</p>')+'</div>'+
+ '<div class="dashboard-footnote"><span>✦</span> '+categories.length+' categorías · '+products.filter(x=>x.featured).length+' productos destacados · '+banners.filter(x=>x.active).length+' banners activos</div>';
+}
 function toolbar(placeholder,filter=''){return '<div class="toolbar"><input id="searchRows" type="search" placeholder="'+placeholder+'">'+filter+'<button class="btn primary" id="addNew">＋ Añadir</button></div>'}
 function productTable(rows){return '<table class="data-table"><thead><tr><th>PRODUCTO</th><th>PRECIO</th><th>STOCK</th><th>ESTADO</th><th>DESTACADO</th><th>ACCIONES</th></tr></thead><tbody>'+rows.map(p=>'<tr class="product-row" data-row-edit="product" data-id="'+p.id+'" data-search="'+esc((p.name+' '+p.slug).toLowerCase())+'"><td><div class="product-cell"><img src="'+esc(p.image_url||'')+'" onerror="this.style.visibility=\'hidden\'" alt=""><span><b>'+esc(p.name)+'</b><br><small class="muted">'+esc(p.unit||'unidad')+'</small></span></div></td><td>'+money(p.sale_price??p.price)+'</td><td>'+Number(p.stock||0)+'</td><td><span class="pill '+(p.active?'good':'bad')+'">'+(p.active?'Activo':'Oculto')+'</span></td><td>'+(p.featured?'Sí':'No')+'</td><td><div class="actions"><button class="small-btn" data-edit="product" data-id="'+p.id+'">Editar</button><button class="small-btn" data-toggle="product" data-id="'+p.id+'">'+(p.active?'Ocultar':'Activar')+'</button><button class="small-btn danger" data-delete="product" data-id="'+p.id+'">Eliminar</button></div></td></tr>').join('')+'</tbody></table>'}
 function categoryTable(rows){return '<table class="data-table"><thead><tr><th>CATEGORÍA</th><th>SLUG</th><th>PRODUCTOS</th><th>ESTADO</th><th>ACCIONES</th></tr></thead><tbody>'+rows.map(c=>'<tr data-search="'+esc((c.name+' '+c.slug).toLowerCase())+'"><td><b>'+esc(c.icon||'')+' '+esc(c.name)+'</b></td><td>'+esc(c.slug)+'</td><td>'+products.filter(p=>p.category_id===c.id).length+'</td><td><span class="pill '+(c.active?'good':'bad')+'">'+(c.active?'Activa':'Oculta')+'</span></td><td><div class="actions"><button class="small-btn" data-edit="category" data-id="'+c.id+'">Editar</button><button class="small-btn danger" data-delete="category" data-id="'+c.id+'">Eliminar</button></div></td></tr>').join('')+'</tbody></table>'}
