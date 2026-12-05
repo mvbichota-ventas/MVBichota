@@ -121,7 +121,7 @@
       grid.innerHTML = offers.map(({ product, discount, originalPrice, price, image }) => {
         return '<article class="daily-offer-card">' +
           '<span class="daily-offer-card__badge">-' + discount + '%</span>' +
-          '<div class="daily-offer-card__image"><img src="' + escapeHTML(image) + '" alt="' + escapeHTML(product.name) + '" loading="lazy"></div>' +
+          '<div class="daily-offer-card__image" data-offer-detail="' + escapeHTML(product.id) + '" role="button" tabindex="0" aria-label="Ver ficha de ' + escapeHTML(product.name) + '"><img src="' + escapeHTML(image) + '" alt="' + escapeHTML(product.name) + '" loading="lazy"></div>' +
           '<h3 class="daily-offer-card__name">' + escapeHTML(product.name) + '</h3>' +
           '<div class="daily-offer-card__prices"><strong>' + money(price) + '</strong><del>' + money(originalPrice) + '</del></div>' +
           '<span class="daily-offer-card__brand">MV Bichota</span>' +
@@ -131,6 +131,21 @@
       }).join('');
 
       grid.addEventListener('click', event => {
+        const image = event.target.closest('[data-offer-detail]');
+        if (image) {
+          const offer = offers.find(item => String(item.product.id) === String(image.dataset.offerDetail));
+          if (offer && typeof window.MV_openProductDetail === 'function') {
+            window.MV_openProductDetail({
+              ...offer.product,
+              image: offer.image,
+              price: offer.price,
+              originalPrice: offer.originalPrice,
+              priceCup: offer.product.price_cup,
+              available: offer.product.is_available !== false
+            });
+          }
+          return;
+        }
         const button = event.target.closest('[data-offer-product]');
         if (!button) return;
         const offer = offers.find(item => String(item.product.id) === String(button.dataset.offerProduct));

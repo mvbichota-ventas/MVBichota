@@ -219,7 +219,7 @@
                     <button type="button" class="product-card__details-btn" data-product-detail="${product.id}">Ver ficha <span aria-hidden="true">→</span></button>
                     <p class="product-card__description">${product.description || ''}</p>
                 </div>
-                <div class="product-card__image">
+                <div class="product-card__image" data-product-detail="${product.id}" role="button" tabindex="0" aria-label="Abrir ficha de ${product.name}">
                     <img src="${product.image}" alt="${product.name}" loading="lazy" width="300" height="300">
                 </div>
                 <div class="product-card__footer">
@@ -317,24 +317,44 @@
         return modal;
     }
 
-    function openProductDetail(productId) {
-        const product = allProducts.find(item => String(item.id) === String(productId));
-        if (!product) return;
+    function openProductDetail(productOrId) {
+        const source = productOrId && typeof productOrId === 'object'
+            ? productOrId
+            : allProducts.find(item => String(item.id) === String(productOrId) ||
+                String(item.legacyId || item.legacy_id || item.slug) === String(productOrId));
+        if (!source) return;
+
+        // Unifica productos normalizados del catálogo y registros crudos de Supabase.
+        const product = {
+            ...source,
+            id: source.id,
+            name: source.name || source.product_name || 'Producto',
+            category: source.category || source.category_id || '',
+            description: source.description || '',
+            image: source.image || source.image_url || (Array.isArray(source.images) ? source.images[0] : ''),
+            images: Array.isArray(source.images) ? source.images : [],
+            price: source.price != null ? source.price : (source.sale_price || 0),
+            priceCup: source.priceCup != null ? source.priceCup : source.price_cup,
+            originalPrice: source.originalPrice != null ? source.originalPrice : source.original_price,
+            available: source.available !== false && source.is_available !== false,
+            stock: source.stock,
+            unit: source.unit || 'unidad'
+        };
         const modal = ensureProductDetailModal();
         modal._product = product;
         modal._quantity = 1;
 
-        const images = [...new Set([product.image, ...(Array.isArray(product.images) ? product.images : [])].filter(Boolean))];
+        const images = [...new Set([product.image, ...product.images].filter(Boolean))];
         const mainImage = document.getElementById('mvDetailImage');
         mainImage.src = images[0] || '';
-        mainImage.alt = product.name || 'Producto';
+        mainImage.alt = product.name;
         document.getElementById('mvDetailCategory').textContent = getCategoryName(product.category);
-        document.getElementById('mvDetailTitle').textContent = product.name || '';
+        document.getElementById('mvDetailTitle').textContent = product.name;
         document.getElementById('mvDetailDescription').textContent = product.description || 'Consulta con nuestro equipo si necesitas más información sobre este producto.';
         document.getElementById('mvDetailUnit').textContent = product.unit ? 'Unidad de venta: ' + product.unit : '';
         document.getElementById('mvDetailQuantity').textContent = '1';
 
-        const available = product.available !== false && !(product.stock != null && Number(product.stock) <= 0);
+        const available = product.available && !(product.stock != null && Number(product.stock) <= 0);
         const status = document.getElementById('mvDetailStatus');
         status.textContent = available ? 'Disponible' : (Number(product.stock) <= 0 ? 'Agotado' : 'No disponible');
         status.className = 'mv-product-detail__status ' + (available ? 'is-available' : 'is-unavailable');
@@ -358,6 +378,9 @@
         if (typeof lucide !== 'undefined') lucide.createIcons();
     }
 
+    // API compartida por las tarjetas del catálogo, ofertas y destacados.
+    window.MV_openProductDetail = openProductDetail;
+
     function attachProductCardListeners() {
         // Cart buttons
         document.querySelectorAll('.product-card__cart-btn').forEach(btn => {
@@ -372,11 +395,26 @@
             btn.addEventListener("click", handleOpenProductDetail);
         });
 
+        // Imagen de cada producto abre su ficha, también con teclado.
+        document.querySelectorAll(".product-card__image[data-product-detail]").forEach(image => {
+            image.removeEventListener("click", handleOpenProductDetail);
+            image.addEventListener("click", handleOpenProductDetail);
+            image.removeEventListener("keydown", handleProductImageKeydown);
+            image.addEventListener("keydown", handleProductImageKeydown);
+        });
+
         // Wishlist buttons
         document.querySelectorAll('.product-card__wishlist').forEach(btn => {
             btn.removeEventListener('click', handleWishlistToggle);
             btn.addEventListener('click', handleWishlistToggle);
         });
+    }
+
+    function handleProductImageKeydown(e) {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        e.preventDefault();
+        e.stopPropagation();
+        openProductDetail(this.dataset.productDetail);
     }
 
     function handleOpenProductDetail(e) {
