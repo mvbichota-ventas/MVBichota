@@ -4378,3 +4378,11 @@ body.mv-detail-open { overflow: hidden; }
   .mv-product-detail__purchase { position: sticky; bottom: 0; padding-top: 10px; background: #fff; }
   #catalogo .product-card__header { min-height: 130px; }
 }
+
+
+/* La imagen del producto es un acceso directo a su ficha individual. */
+#catalogo .product-card__image[data-product-detail] { cursor: pointer; }
+#catalogo .product-card__image[data-product-detail]:focus-visible {
+  outline: 3px solid #a98232;
+  outline-offset: -3px;
+}
