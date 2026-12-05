@@ -14,6 +14,8 @@
     --color-primary: #8B0000;
     --color-primary-light: #A52A2A;
     --color-primary-dark: #5C0000;
+    --color-cart-action: var(--color-primary);
+    --color-cart-action-hover: var(--color-primary-dark);
     --color-secondary: #1A1A1A;
     --color-secondary-light: #2D2D2D;
     --color-accent: #C9A227;
@@ -5308,4 +5310,54 @@ body.mv-detail-open { overflow: hidden; }
   #mvProductDetailModal .mv-product-detail__quantity button {
     width: 31px;
   }
+}
+
+
+/* MV Bichota — color de marca unificado para acciones de compra. */
+.product-card__cart-btn,
+.carousel-card__cart-btn,
+.daily-offer-card__add,
+.mv-product-detail__add {
+  background: var(--color-cart-action, #8B0000) !important;
+  color: #fff !important;
+  border-color: var(--color-cart-action, #8B0000) !important;
+  transition: background-color .2s ease, border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+.product-card__cart-btn:hover:not(:disabled),
+.carousel-card__cart-btn:hover:not(:disabled):not(.carousel-card__cart-btn--disabled),
+.daily-offer-card__add:hover:not(:disabled),
+.mv-product-detail__add:hover:not(:disabled) {
+  background: var(--color-cart-action-hover, #5C0000) !important;
+  border-color: var(--color-cart-action-hover, #5C0000) !important;
+  color: #fff !important;
+  box-shadow: 0 4px 12px rgba(92, 0, 0, .22);
+  transform: translateY(-1px);
+}
+.product-card__cart-btn svg,
+.product-card__cart-btn i,
+.carousel-card__cart-btn svg,
+.carousel-card__cart-btn i,
+.daily-offer-card__add svg,
+.daily-offer-card__add i,
+.mv-product-detail__add svg,
+.mv-product-detail__add i {
+  color: #fff !important;
+  stroke: currentColor;
+}
+.product-card__cart-btn:focus-visible,
+.carousel-card__cart-btn:focus-visible,
+.daily-offer-card__add:focus-visible,
+.mv-product-detail__add:focus-visible {
+  outline: 3px solid rgba(139, 0, 0, .3);
+  outline-offset: 2px;
+}
+.product-card__cart-btn:disabled,
+.carousel-card__cart-btn:disabled,
+.daily-offer-card__add:disabled,
+.mv-product-detail__add:disabled {
+  background: #777 !important;
+  border-color: #777 !important;
+  color: #fff !important;
+  box-shadow: none;
+  transform: none;
 }
