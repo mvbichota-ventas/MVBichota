@@ -677,3 +677,228 @@ body{background:#f7f6f4}.admin-shell{grid-template-columns:250px minmax(0,1fr);b
     padding: 11px 0 0;
   }
 }
+
+
+/* ==========================================================
+   MV BICHOTA ADMIN — contraste integral en modo oscuro
+   ========================================================== */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #FFF7F5;
+  --muted: #D0C0BE;
+  --paper: #151313;
+  --line: #554343;
+  --plum: #E2A0A8;
+  --plum-dark: #F0B8BE;
+  --rose: #3B292B;
+  --white: #241D1D;
+}
+
+/* Fondos y superficies de todas las vistas del administrador. */
+html[data-theme="dark"] body,
+html[data-theme="dark"] .admin-page,
+html[data-theme="dark"] .admin-shell,
+html[data-theme="dark"] .main-content,
+html[data-theme="dark"] .view,
+html[data-theme="dark"] .login-page {
+  background: #151313 !important;
+  color: #FFF7F5 !important;
+}
+html[data-theme="dark"] .sidebar,
+html[data-theme="dark"] .topbar,
+html[data-theme="dark"] .login-card,
+html[data-theme="dark"] .stat-card,
+html[data-theme="dark"] .panel,
+html[data-theme="dark"] .data-card,
+html[data-theme="dark"] .table-wrap,
+html[data-theme="dark"] .product-form-section,
+html[data-theme="dark"] .editor,
+html[data-theme="dark"] .editor form,
+html[data-theme="dark"] .settings-card,
+html[data-theme="dark"] .settings-offers-card,
+html[data-theme="dark"] .settings-advanced-card,
+html[data-theme="dark"] .dashboard-panel {
+  background-color: #241D1D !important;
+  color: #FFF7F5 !important;
+  border-color: #554343 !important;
+}
+html[data-theme="dark"] .editor-head,
+html[data-theme="dark"] .editor-actions {
+  background: #241D1D !important;
+  border-color: #554343 !important;
+}
+html[data-theme="dark"] .editor::backdrop {
+  background: rgba(0,0,0,.82) !important;
+}
+
+/* Tipografía: etiquetas, títulos, descripciones, tablas y textos auxiliares. */
+html[data-theme="dark"] .admin-page h1,
+html[data-theme="dark"] .admin-page h2,
+html[data-theme="dark"] .admin-page h3,
+html[data-theme="dark"] .admin-page h4,
+html[data-theme="dark"] .admin-page label,
+html[data-theme="dark"] .admin-page .field > span,
+html[data-theme="dark"] .admin-page .field label,
+html[data-theme="dark"] .admin-page .product-form-section h3,
+html[data-theme="dark"] .admin-page .section-head h2,
+html[data-theme="dark"] .admin-page .panel-heading h2,
+html[data-theme="dark"] .admin-page .data-table td,
+html[data-theme="dark"] .admin-page .data-table th,
+html[data-theme="dark"] .admin-page .stat-card strong,
+html[data-theme="dark"] .admin-page .brand,
+html[data-theme="dark"] .editor h2 {
+  color: #FFF7F5 !important;
+}
+html[data-theme="dark"] .admin-page p,
+html[data-theme="dark"] .admin-page small,
+html[data-theme="dark"] .admin-page .hint,
+html[data-theme="dark"] .admin-page .muted,
+html[data-theme="dark"] .admin-page .field small,
+html[data-theme="dark"] .admin-page .stat-card small,
+html[data-theme="dark"] .admin-page .side-caption,
+html[data-theme="dark"] .admin-page .dashboard-footnote,
+html[data-theme="dark"] .admin-page .inventory-legend span,
+html[data-theme="dark"] .admin-page .category-bar-row span {
+  color: #D0C0BE !important;
+}
+html[data-theme="dark"] .admin-page .eyebrow,
+html[data-theme="dark"] .admin-page .field .required,
+html[data-theme="dark"] .admin-page .field label .required {
+  color: #F0C75E !important;
+}
+
+/* Todos los campos editables del admin, incluidos formularios dinámicos. */
+html[data-theme="dark"] .admin-page input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+html[data-theme="dark"] .admin-page textarea,
+html[data-theme="dark"] .admin-page select,
+html[data-theme="dark"] .editor input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+html[data-theme="dark"] .editor textarea,
+html[data-theme="dark"] .editor select,
+html[data-theme="dark"] .toolbar input,
+html[data-theme="dark"] .toolbar select,
+html[data-theme="dark"] .setting-row input {
+  background: #171313 !important;
+  color: #FFF7F5 !important;
+  border: 1px solid #665151 !important;
+  caret-color: #FFE39A;
+}
+html[data-theme="dark"] .admin-page input::placeholder,
+html[data-theme="dark"] .admin-page textarea::placeholder,
+html[data-theme="dark"] .editor input::placeholder,
+html[data-theme="dark"] .editor textarea::placeholder {
+  color: #BFAEAC !important;
+  opacity: 1;
+}
+html[data-theme="dark"] .admin-page input:focus,
+html[data-theme="dark"] .admin-page textarea:focus,
+html[data-theme="dark"] .admin-page select:focus,
+html[data-theme="dark"] .editor input:focus,
+html[data-theme="dark"] .editor textarea:focus,
+html[data-theme="dark"] .editor select:focus {
+  border-color: #D7B65C !important;
+  outline: 2px solid rgba(215,182,92,.3);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 3px rgba(215,182,92,.12) !important;
+}
+html[data-theme="dark"] .password-wrap,
+html[data-theme="dark"] .product-switch,
+html[data-theme="dark"] .product-image-drop,
+html[data-theme="dark"] .image-tile,
+html[data-theme="dark"] .image-tile-actions,
+html[data-theme="dark"] .hero-admin-spec,
+html[data-theme="dark"] .hero-admin-preview-frame,
+html[data-theme="dark"] .hero-admin-color,
+html[data-theme="dark"] .hero-admin-quality {
+  background: #1B1616 !important;
+  color: #FFF7F5 !important;
+  border-color: #554343 !important;
+}
+html[data-theme="dark"] .image-thumb-select,
+html[data-theme="dark"] .image-tile-actions button,
+html[data-theme="dark"] .small-btn {
+  background: #332525 !important;
+  color: #FFF1F1 !important;
+  border-color: #665151 !important;
+}
+html[data-theme="dark"] .image-tile-actions button:hover,
+html[data-theme="dark"] .small-btn:hover {
+  background: #4A3032 !important;
+  color: #FFFFFF !important;
+}
+
+/* Botones y estados de acción. */
+html[data-theme="dark"] .btn.primary,
+html[data-theme="dark"] .editor-actions .btn.primary {
+  background: #A91E2B !important;
+  border-color: #A91E2B !important;
+  color: #FFFFFF !important;
+}
+html[data-theme="dark"] .btn.primary:hover,
+html[data-theme="dark"] .editor-actions .btn.primary:hover {
+  background: #C52B38 !important;
+  border-color: #C52B38 !important;
+  color: #FFFFFF !important;
+}
+html[data-theme="dark"] .btn.ghost,
+html[data-theme="dark"] .editor-actions .btn.ghost,
+html[data-theme="dark"] .user-pill,
+html[data-theme="dark"] .pill,
+html[data-theme="dark"] .icon-close {
+  background: #3A2C2D !important;
+  border-color: #70565A !important;
+  color: #FFF1F1 !important;
+}
+html[data-theme="dark"] .btn.ghost:hover,
+html[data-theme="dark"] .editor-actions .btn.ghost:hover {
+  background: #4A3437 !important;
+  color: #FFFFFF !important;
+}
+
+/* Tablas, separadores y filas interactivas. */
+html[data-theme="dark"] .data-table th {
+  background: #332727 !important;
+  color: #F5E7E5 !important;
+}
+html[data-theme="dark"] .data-table td,
+html[data-theme="dark"] .data-table th,
+html[data-theme="dark"] .data-table tr,
+html[data-theme="dark"] .table-wrap {
+  border-color: #554343 !important;
+}
+html[data-theme="dark"] .product-row:hover,
+html[data-theme="dark"] .data-table tbody tr:hover {
+  background: #342729 !important;
+}
+
+/* Toasts de éxito, error y advertencia con texto blanco legible. */
+html[data-theme="dark"] .toast {
+  background: #28543E !important;
+  color: #FFFFFF !important;
+  border: 1px solid #4D8B69;
+}
+html[data-theme="dark"] .toast.error {
+  background: #842A35 !important;
+  color: #FFFFFF !important;
+  border-color: #B85A65;
+}
+html[data-theme="dark"] .toast.warning {
+  background: #725018 !important;
+  color: #FFFFFF !important;
+  border-color: #B88D3C;
+}
+html[data-theme="dark"] .toast *,
+html[data-theme="dark"] .toast.error *,
+html[data-theme="dark"] .toast.warning * {
+  color: #FFFFFF !important;
+}
+
+/* Etiquetas de estado y ayudas de disponibilidad. */
+html[data-theme="dark"] .status,
+html[data-theme="dark"] .badge,
+html[data-theme="dark"] .pill {
+  color: #FFF1F1;
+}
+html[data-theme="dark"] .login-card a,
+html[data-theme="dark"] .admin-page a:not(.nav-item):not(.brand) {
+  color: #F0C75E;
+}

@@ -923,3 +923,47 @@ html[data-theme="dark"] #catalogo .product-card__cart-btn:not(:disabled) {
     padding: 7px 8px !important;
   }
 }
+
+
+/* Dark mode: alta prioridad frente a reglas antiguas del catálogo. */
+html[data-theme="dark"] .products__grid .product-card__cart-btn,
+html[data-theme="dark"] #catalogo .product-card__cart-btn {
+  background: var(--color-cart-action, #A91E2B) !important;
+  border-color: var(--color-cart-action, #A91E2B) !important;
+  color: #fff !important;
+}
+html[data-theme="dark"] .products__grid .product-card__cart-btn *,
+html[data-theme="dark"] #catalogo .product-card__cart-btn * {
+  color: #fff !important;
+  fill: currentColor;
+  stroke: currentColor;
+}
+html[data-theme="dark"] .products__grid .product-card__cart-btn:hover:not(:disabled),
+html[data-theme="dark"] #catalogo .product-card__cart-btn:hover:not(:disabled) {
+  background: var(--color-cart-action-hover, #C52B38) !important;
+  border-color: var(--color-cart-action-hover, #C52B38) !important;
+}
+html[data-theme="dark"] .products__grid .product-card__wishlist,
+html[data-theme="dark"] #catalogo .product-card__wishlist {
+  background: #3A2C2D !important;
+  color: #FFF1F1 !important;
+  border-color: #80666A !important;
+}
+html[data-theme="dark"] .products__grid .product-card__wishlist svg,
+html[data-theme="dark"] #catalogo .product-card__wishlist svg,
+html[data-theme="dark"] .products__grid .product-card__wishlist i,
+html[data-theme="dark"] #catalogo .product-card__wishlist i {
+  color: #FFF1F1 !important;
+  stroke: #FFF1F1 !important;
+}
+html[data-theme="dark"] .products__grid .product-card__wishlist.is-active svg,
+html[data-theme="dark"] #catalogo .product-card__wishlist.is-active svg,
+html[data-theme="dark"] .products__grid .product-card__wishlist[aria-pressed="true"] svg,
+html[data-theme="dark"] #catalogo .product-card__wishlist[aria-pressed="true"] svg {
+  fill: #FF9AA3 !important;
+  stroke: #FF9AA3 !important;
+}
+html[data-theme="dark"] .products__grid .product-card__image,
+html[data-theme="dark"] #catalogo .product-card__image {
+  background: #302626 !important;
+}
