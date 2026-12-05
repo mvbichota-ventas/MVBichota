@@ -509,7 +509,8 @@ html[data-theme="dark"] .catalog-search__info small { color:#d2c3c3; }
   padding: 10px 13px !important;
   border: 0 !important;
   border-radius: 999px !important;
-  background: #111 !important;
+  background: var(--color-cart-action, #8B0000) !important;
+  border-color: var(--color-cart-action, #8B0000) !important;
   color: #fff !important;
   font-size: .78rem !important;
   font-weight: 750 !important;
@@ -518,7 +519,8 @@ html[data-theme="dark"] .catalog-search__info small { color:#d2c3c3; }
   box-shadow: 0 3px 9px rgba(0,0,0,.12);
 }
 #catalogo .product-card__cart-btn:hover:not(:disabled) {
-  background: #7d101d !important;
+  background: var(--color-cart-action-hover, #5C0000) !important;
+  border-color: var(--color-cart-action-hover, #5C0000) !important;
   color: #fff !important;
 }
 #catalogo .product-card__cart-btn svg,
