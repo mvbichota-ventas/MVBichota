@@ -4865,3 +4865,7 @@ body.mv-detail-open { overflow: hidden; }
     transition: none;
   }
 }
+
+
+/* Ocultar campos vacíos de la ficha sin dejar huecos en el encabezado. */
+#mvProductDetailModal [hidden] { display: none !important; }

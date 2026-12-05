@@ -216,7 +216,6 @@
                     ${badgeHtml}
                     <span class="product-card__category">${categoryName}</span>
                     <h3 class="product-card__title">${product.name}</h3>
-                    <p class="product-card__description">${product.description || ''}</p>
                 </div>
                 <div class="product-card__image" data-product-detail="${product.id}" role="button" tabindex="0" aria-label="Abrir ficha de ${product.name}">
                     <img src="${product.image}" alt="${product.name}" loading="lazy" width="300" height="300">
@@ -347,9 +346,14 @@
         const mainImage = document.getElementById('mvDetailImage');
         mainImage.src = images[0] || '';
         mainImage.alt = product.name;
-        document.getElementById('mvDetailCategory').textContent = getCategoryName(product.category);
+        const categoryLabel = product.category_name || product.categoryName || getCategoryName(product.category);
+        const categoryElement = document.getElementById('mvDetailCategory');
+        categoryElement.textContent = categoryLabel || '';
+        categoryElement.hidden = !categoryLabel;
         document.getElementById('mvDetailTitle').textContent = product.name;
-        document.getElementById('mvDetailDescription').textContent = product.description || 'Consulta con nuestro equipo si necesitas más información sobre este producto.';
+        const descriptionElement = document.getElementById('mvDetailDescription');
+        descriptionElement.textContent = product.description || '';
+        descriptionElement.hidden = !product.description;
         document.getElementById('mvDetailUnit').textContent = product.unit ? 'Unidad de venta: ' + product.unit : '';
         document.getElementById('mvDetailQuantity').textContent = '1';
 
@@ -577,16 +581,15 @@
     }
 
     function getCategoryName(catId) {
-        const cat = storeCategories.find(c => c.id === catId);
-        if (cat) return cat.name;
-        // Fallback for HTML category names
-        const names = {
-            alimentos: 'Alimentos', aseo: 'Aseo Personal', confituras: 'Confituras',
-            bebidas: 'Bebidas', bufet: 'Bufet Cumpleaños', electrodomesticos: 'Electrodomésticos'
-        };
-        return names[catId] || catId;
+        if (catId == null || catId === '') return '';
+        const raw = typeof catId === 'object' ? (catId.name || catId.slug || catId.id || '') : String(catId);
+        if (!raw) return '';
+        const cat = (storeCategories || []).find(c => String(c.id) === String(raw) || String(c.slug || '').toLowerCase() === String(raw).toLowerCase() || String(c.name || '').toLowerCase() === String(raw).toLowerCase());
+        if (cat && cat.name) return cat.name;
+        const names = { alimentos: 'Alimentos', aseo: 'Aseo Personal', confituras: 'Confituras', bebidas: 'Bebidas', bufet: 'Bufet Cumpleaños', electrodomesticos: 'Electrodomésticos' };
+        const isUuid = new RegExp('^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$', 'i').test(raw);
+        return names[String(raw).toLowerCase()] || (isUuid ? '' : raw);
     }
-
     function getCategoryImage(catId) {
         // Fotografías temáticas propias de cada categoría; se prioriza una imagen
         // configurada en Supabase y se usa esta selección como respaldo.
