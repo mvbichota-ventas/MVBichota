@@ -500,3 +500,180 @@ body{background:#f7f6f4}.admin-shell{grid-template-columns:250px minmax(0,1fr);b
 .btn.primary{background:#650006}.btn.primary:hover{background:#480006}
 @media(max-width:1000px){.dashboard-panels{grid-template-columns:1fr}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.sidebar{background:linear-gradient(180deg,#570006 0%,#310006 100%)}.view{padding:17px 13px}.dashboard-welcome{padding:18px;align-items:flex-start;flex-direction:column}.dashboard-date{white-space:normal}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat-card{min-height:142px;padding:13px}.stat-card strong{font-size:28px}.stat-link-hint{right:12px;bottom:13px;font-size:10px!important}.dashboard-panel{padding:16px}.dashboard-section-head{gap:9px}.dashboard-section-head .btn{width:100%}}
+
+
+/* MV Bichota — galería del editor: acciones completas y siempre clickeables. */
+#editor[data-type="product"] .product-form-section {
+  margin-bottom: 20px;
+}
+#editor[data-type="product"] .image-preview-stage {
+  border-radius: 12px;
+}
+#editor[data-type="product"] .product-image-gallery {
+  grid-template-columns: repeat(auto-fill, minmax(142px, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+#editor[data-type="product"] .image-tile {
+  min-width: 0;
+  overflow: visible;
+  border-radius: 12px;
+  isolation: isolate;
+}
+#editor[data-type="product"] .image-thumb-select {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 11px 11px 0 0;
+  background: #fff;
+  cursor: pointer;
+}
+#editor[data-type="product"] .image-thumb-select img {
+  display: block;
+  width: 100%;
+  height: 130px;
+  object-fit: contain;
+}
+#editor[data-type="product"] .image-tile-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#editor[data-type="product"] .image-tile-actions {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  padding: 6px;
+  box-sizing: border-box;
+  overflow: visible;
+}
+#editor[data-type="product"] .image-tile-actions button {
+  position: relative;
+  z-index: 3;
+  display: inline-flex;
+  flex: 1 1 24px;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  min-height: 30px;
+  height: 30px;
+  margin: 0;
+  padding: 0 3px;
+  box-sizing: border-box;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#editor[data-type="product"] .image-tile-actions button:hover {
+  background: var(--rose);
+  color: var(--plum-dark);
+}
+#editor[data-type="product"] .image-tile-actions button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
+#editor[data-type="product"] .image-tile-actions [data-remove] {
+  color: var(--red);
+  font-weight: 800;
+}
+#editor[data-type="product"] .image-tile-actions [data-remove]:hover {
+  background: #fae9eb;
+  color: #a20f20;
+}
+
+/* El formulario conserva el pie de acciones visible mientras se desplazan los campos. */
+#editor[data-type="product"] form {
+  display: flex;
+  flex-direction: column;
+  max-height: 90vh;
+  min-height: 0;
+  overflow: hidden;
+}
+#editor[data-type="product"] .product-editor-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: calc(90vh - 150px) !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  padding: 2px 8px 14px !important;
+}
+#editor[data-type="product"] .editor-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  flex: 0 0 auto;
+  justify-content: flex-end;
+  gap: 10px;
+  margin: 0;
+  padding: 14px 2px 2px;
+  border-top: 1px solid var(--line);
+  background: #fff;
+}
+#editor[data-type="product"] .editor-actions .btn {
+  min-height: 42px;
+  padding: 11px 18px;
+}
+#editor[data-type="product"] .editor-actions .btn.primary {
+  box-shadow: 0 5px 14px rgba(72, 0, 6, .16);
+  transition: background .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+#editor[data-type="product"] .editor-actions .btn.primary:hover {
+  background: #480006;
+  box-shadow: 0 7px 18px rgba(72, 0, 6, .22);
+  transform: translateY(-1px);
+}
+#editor[data-type="product"] .editor-actions .btn.ghost:hover {
+  background: #f1e9e9;
+}
+#editor[data-type="product"] .field input:not([type="checkbox"]),
+#editor[data-type="product"] .field textarea,
+#editor[data-type="product"] .field select {
+  min-height: 44px;
+  padding: 12px;
+  border: 1px solid #ded5d2;
+  border-radius: 10px;
+  background: #fff;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+#editor[data-type="product"] .field input:focus,
+#editor[data-type="product"] .field textarea:focus,
+#editor[data-type="product"] .field select:focus {
+  border-color: var(--plum);
+  box-shadow: 0 0 0 3px rgba(101, 0, 6, .11);
+  outline: 0;
+}
+@media (max-width: 700px) {
+  #editor[data-type="product"] form {
+    max-height: 96vh;
+  }
+  #editor[data-type="product"] .product-editor-grid {
+    max-height: calc(96vh - 145px) !important;
+    padding-inline: 4px !important;
+  }
+  #editor[data-type="product"] .product-image-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  #editor[data-type="product"] .image-tile-actions {
+    gap: 3px;
+    padding: 5px;
+  }
+  #editor[data-type="product"] .image-tile-actions button {
+    min-width: 25px;
+    min-height: 32px;
+    height: 32px;
+  }
+  #editor[data-type="product"] .editor-actions {
+    padding: 11px 0 0;
+  }
+}
