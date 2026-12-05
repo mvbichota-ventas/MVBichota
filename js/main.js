@@ -213,13 +213,15 @@
                 <button class="product-card__wishlist" aria-label="Agregar ${product.name} a favoritos" tabindex="0">
                     <i data-lucide="heart"></i>
                 </button>
-                <div class="product-card__image">
-                    <img src="${product.image}" alt="${product.name}" loading="lazy" width="300" height="300">
-                </div>
-                <div class="product-card__content">
+                <div class="product-card__header">
                     <span class="product-card__category">${categoryName}</span>
                     <h3 class="product-card__title">${product.name}</h3>
                     <p class="product-card__description">${product.description || ''}</p>
+                </div>
+                <div class="product-card__image">
+                    <img src="${product.image}" alt="${product.name}" loading="lazy" width="300" height="300">
+                </div>
+                <div class="product-card__footer">
                     <div class="product-card__price">
                         ${hasDiscount ? `<span class="price-original">USD ${product.originalPrice.toFixed(2)}</span>` : ''}
                         <span class="price-current">USD ${Number(product.price || 0).toFixed(2)}</span>
@@ -227,7 +229,7 @@
                     </div>
                     <button class="product-card__cart-btn" data-product-id="${product.id}" aria-label="Agregar ${product.name} al carrito">
                         <i data-lucide="shopping-cart"></i>
-                        + Agregar
+                        Agregar
                     </button>
                 </div>
             </div>
