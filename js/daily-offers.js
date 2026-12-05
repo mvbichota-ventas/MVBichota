@@ -86,7 +86,7 @@
       }
 
       const productResult = await client.from('products')
-        .select('id,legacy_id,slug,name,price,sale_price,unit,image_url,images,stock,is_available,active,category_id')
+        .select('id,legacy_id,slug,name,description,price,sale_price,unit,image_url,images,stock,is_available,active,category_id')
         .in('id', productIds)
         .eq('active', true);
 
