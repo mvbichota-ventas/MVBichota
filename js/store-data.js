@@ -64,7 +64,7 @@
     if (document.querySelector('link[data-mv-catalog-styles]')) return;
     const stylesheet = document.createElement('link');
     stylesheet.rel = 'stylesheet';
-    stylesheet.href = 'css/catalog-grid.css';
+    stylesheet.href = 'css/catalog-grid.css?v=20261205-product-card-layout1';
     stylesheet.dataset.mvCatalogStyles = 'true';
     document.head.appendChild(stylesheet);
   }
