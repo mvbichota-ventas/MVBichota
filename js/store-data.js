@@ -28,7 +28,25 @@
     };
   }
 
-  function mapProduct(product, categoryById) {
+  function getProductDescription(product) {
+    const candidates = [
+      product && product.description,
+      product && product.product_description,
+      product && product.short_description,
+      product && product.details,
+      product && product.descripcion
+    ];
+    return candidates.find(value => typeof value === 'string' && value.trim())?.trim() || '';
+  }
+
+  function productLookupKeys(product) {
+    return [product && product.id, product && product.dbId, product && product.legacy_id,
+      product && product.legacyId, product && product.slug, product && product.name]
+      .filter(value => value != null && String(value).trim())
+      .map(value => String(value).trim().toLocaleLowerCase());
+  }
+
+  function mapProduct(product, categoryById, localDescription) {
     const category = product.categories || product.category || categoryById.get(product.category_id) || {};
     const regularPrice = Number(product.price || 0);
     const salePrice = product.sale_price == null ? null : Number(product.sale_price);
@@ -39,7 +57,7 @@
       dbId: product.id,
       slug: product.slug || '',
       name: product.name,
-      description: product.description || '',
+      description: getProductDescription(product) || (localDescription || ''),
       price: salePrice !== null ? salePrice : regularPrice,
       originalPrice: discounted ? regularPrice : null,
       oldPrice: discounted ? regularPrice : null,
@@ -64,7 +82,7 @@
     if (document.querySelector('link[data-mv-catalog-styles]')) return;
     const stylesheet = document.createElement('link');
     stylesheet.rel = 'stylesheet';
-    stylesheet.href = 'css/catalog-grid.css?v=20261205-product-card-layout1';
+    stylesheet.href = 'css/catalog-grid.css?v=20261205-product-fit2';
     stylesheet.dataset.mvCatalogStyles = 'true';
     document.head.appendChild(stylesheet);
   }
@@ -250,10 +268,29 @@
         ? categoryResult.data
         : [];
 
+      // Recuperar descripciones existentes del catálogo JSON solo cuando
+      // Supabase no tenga descripción para ese producto. No se inventa contenido.
+      let localDescriptions = new Map();
+      if (productRows.some(product => !getProductDescription(product))) {
+        try {
+          const localCatalog = await fallback();
+          (localCatalog.products || []).forEach(product => {
+            const description = getProductDescription(product);
+            if (!description) return;
+            productLookupKeys(product).forEach(key => localDescriptions.set(key, description));
+          });
+        } catch (error) {
+          console.warn('[MV Bichota] No se pudieron recuperar descripciones del catálogo local:', error.message);
+        }
+      }
+
       const categories = categoryRows.map(mapCategory);
       const categoryById = new Map(categoryRows.map(category => [category.id, category]));
       const products = productRows.map(product => {
-        const mapped = mapProduct(product, categoryById);
+        const localDescription = productLookupKeys(product)
+          .map(key => localDescriptions.get(key))
+          .find(description => typeof description === 'string' && description.trim()) || '';
+        const mapped = mapProduct(product, categoryById, localDescription);
         const stock = Number(product.stock || 0);
         mapped.available = product.is_available !== false && stock > 0;
         mapped.stock = stock;
