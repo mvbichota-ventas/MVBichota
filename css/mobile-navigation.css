@@ -535,3 +535,12 @@ html[data-theme="dark"] .mobile-nav__category-label svg { color:#f2b9c2; }
 html[data-theme="dark"] .mobile-nav__category-toggle { background:#38272b; color:#f2b9c2; }
 html[data-theme="dark"] .mobile-nav__category-toggle.is-open { background:#b52b43; color:#fff; }
 @media(prefers-reduced-motion:reduce) { .mobile-nav__category-toggle { transition:none; } }
+
+.mobile-nav__category-children { overflow:hidden; animation:mvCategoryExpand .24s ease both; }
+@keyframes mvCategoryExpand {
+  from { max-height:0; opacity:0; transform:translateY(-4px); }
+  to { max-height:900px; opacity:1; transform:translateY(0); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .mobile-nav__category-children { animation:none; }
+}
