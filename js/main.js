@@ -69,7 +69,15 @@
 
         // Filter by category
         if (currentCategory !== 'all') {
-            products = products.filter(p => p.category === currentCategory);
+            const selected = new Set([currentCategory]);
+            const queue = [currentCategory];
+            while (queue.length) {
+                const parentId = queue.shift();
+                storeCategories.filter(category => category.parentId === parentId).forEach(child => {
+                    if (!selected.has(child.id)) { selected.add(child.id); queue.push(child.id); }
+                });
+            }
+            products = products.filter(p => selected.has(p.category));
         }
 
         // Sort
