@@ -2134,3 +2134,180 @@ html[data-theme="dark"] .combo-selector :focus-visible { outline:3px solid #f2ce
         background: #aaa !important;
     }
 }
+
+
+/* CORRECCION ESTRUCTURAL: contador sobre la miniatura y CTA fijo en el pie del selector */
+#comboSelectorSelected.combo-selector__selected {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    flex-direction: column !important;
+    height: auto !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    gap: 7px !important;
+}
+#comboSelectorSelected .combo-selector__selected-list {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    align-items: flex-start !important;
+    gap: 8px !important;
+    min-height: 0 !important;
+    padding: 6px 3px 5px !important;
+    overflow-x: auto !important;
+    overflow-y: visible !important;
+}
+#comboSelectorSelected .combo-selector__selected-item {
+    display: flex !important;
+    position: relative !important;
+    flex: 0 0 56px !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 3px !important;
+    width: 56px !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    overflow: visible !important;
+}
+#comboSelectorSelected .combo-selector__selected-media {
+    display: block !important;
+    position: relative !important;
+    flex: 0 0 46px !important;
+    width: 46px !important;
+    height: 46px !important;
+    overflow: visible !important;
+    border: 1px solid #eadede !important;
+    border-radius: 9px !important;
+    background: #fff !important;
+}
+#comboSelectorSelected .combo-selector__selected-image {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain !important;
+    border-radius: 8px !important;
+}
+#comboSelectorSelected .combo-selector__selected-qty {
+    display: grid !important;
+    position: absolute !important;
+    top: auto !important;
+    right: -4px !important;
+    bottom: -4px !important;
+    left: auto !important;
+    z-index: 7 !important;
+    place-items: center !important;
+    min-width: 20px !important;
+    height: 20px !important;
+    padding: 0 4px !important;
+    border: 2px solid #fff !important;
+    border-radius: 50px !important;
+    background: #970000 !important;
+    color: #fff !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    line-height: 1 !important;
+}
+#comboSelectorSelected .combo-selector__selected-remove {
+    display: grid !important;
+    position: absolute !important;
+    top: -7px !important;
+    right: -7px !important;
+    left: auto !important;
+    z-index: 8 !important;
+    place-items: center !important;
+    width: 20px !important;
+    height: 20px !important;
+    padding: 0 !important;
+    border: 2px solid #fff !important;
+    border-radius: 50% !important;
+    background: #970000 !important;
+    color: #fff !important;
+}
+#comboSelectorSelected .combo-selector__selected-name {
+    display: block !important;
+    width: 100% !important;
+    max-width: 56px !important;
+    margin: 0 !important;
+    color: #333 !important;
+    font-size: 9px !important;
+    line-height: 1.1 !important;
+    text-align: center !important;
+    overflow-wrap: anywhere !important;
+}
+
+/* El botón está en el footer persistente, fuera del área que recorta las miniaturas */
+.combo-selector__footer .combo-selector__add-cart-btn {
+    display: inline-flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    min-height: 44px !important;
+    padding: 10px 16px !important;
+    border: 0 !important;
+    border-radius: 10px !important;
+    background: #970000 !important;
+    color: #fff !important;
+    font-size: .84rem !important;
+    font-weight: 800 !important;
+    cursor: pointer !important;
+}
+.combo-selector__footer .combo-selector__add-cart-btn:disabled {
+    background: #aaa !important;
+    cursor: not-allowed !important;
+}
+@media (max-width: 700px) {
+    #comboSelectorSelected.combo-selector__selected {
+        max-height: none !important;
+        overflow: visible !important;
+        padding: 6px 10px 5px !important;
+        gap: 4px !important;
+    }
+    #comboSelectorSelected .combo-selector__selected-list {
+        min-height: 56px !important;
+        padding: 7px 3px 7px !important;
+        overflow-y: visible !important;
+    }
+    #comboSelectorSelected .combo-selector__selected-item {
+        flex-basis: 54px !important;
+        width: 54px !important;
+    }
+    #comboSelectorSelected .combo-selector__selected-media {
+        flex-basis: 44px !important;
+        width: 44px !important;
+        height: 44px !important;
+    }
+    #comboSelectorSelected .combo-selector__selected-name {
+        max-width: 54px !important;
+    }
+    .combo-selector__footer {
+        display: flex !important;
+        flex: 0 0 auto !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        justify-content: flex-start !important;
+        gap: 8px !important;
+        padding: 8px 10px calc(9px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+    .combo-selector__footer .combo-selector__summary {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        width: 100% !important;
+    }
+    .combo-selector__footer .combo-selector__add-cart-btn {
+        display: flex !important;
+        width: 100% !important;
+        min-height: 44px !important;
+        flex: 0 0 auto !important;
+        font-size: .86rem !important;
+    }
+    .combo-selector__footer .combo-selector__footer-actions {
+        display: none !important;
+    }
+}
