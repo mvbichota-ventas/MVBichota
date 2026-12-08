@@ -1869,3 +1869,14 @@ html[data-theme="dark"] .combo-selector :focus-visible { outline:3px solid #f2ce
         font-size: .76rem;
     }
 }
+
+
+/* Ajuste de insignias: cantidad a la izquierda y X a la derecha */
+.combo-selector__selected-qty {
+    left: 0;
+    right: auto;
+}
+.combo-selector__selected-remove {
+    left: auto;
+    right: 0;
+}
