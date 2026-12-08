@@ -544,3 +544,34 @@ html[data-theme="dark"] .mobile-nav__category-toggle.is-open { background:#b52b4
 @media(prefers-reduced-motion:reduce) {
   .mobile-nav__category-children { animation:none; }
 }
+
+
+/* Abrir el menú lateral desde el lado derecho en móvil y escritorio. */
+@media (max-width: 768px) {
+  .mobile-nav {
+    display: block;
+  }
+  .mobile-nav__panel {
+    margin-left: auto;
+    margin-right: 0;
+    box-shadow: -12px 0 32px rgba(0,0,0,.2);
+    transform: translateX(102%);
+    transition: transform .25s ease;
+  }
+  .mobile-nav.active .mobile-nav__panel {
+    transform: translateX(0);
+  }
+}
+
+@media (min-width: 769px) {
+  .mobile-nav__panel {
+    margin-left: auto;
+    margin-right: 0;
+    box-shadow: -12px 0 32px rgba(0,0,0,.2);
+    transform: translateX(102%);
+    transition: transform .25s ease;
+  }
+  .mobile-nav.active .mobile-nav__panel {
+    transform: translateX(0);
+  }
+}
