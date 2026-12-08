@@ -14,6 +14,7 @@
     let storeBusiness = {};
     let currentCategory = 'all';
     let currentSort = 'default';
+    const expandedCategoryIds = new Set();
 
     // ================================================
     // Embedded products fallback (for file:// protocol)
@@ -530,6 +531,7 @@
                 button.setAttribute('aria-selected', active ? 'true' : 'false');
             });
         }
+        renderMobileCategoryTree();
     }
 
     function setCatalogCategory(catId) {
@@ -568,6 +570,83 @@
         const category = (storeCategories || []).find(item => String(item.id) === String(catId));
         const configuredImage = category && (category.image_url || category.image);
         return configuredImage || images[catId] || images.alimentos;
+    }
+
+    // ================================================
+    // Mobile category accordion
+    // ================================================
+    function renderMobileCategoryTree() {
+        const tree = document.getElementById('mobileCategoryTree');
+        if (!tree) return;
+        const categories = (storeCategories || []).filter(category => category && category.active !== false);
+        const childrenByParent = new Map();
+        categories.forEach(category => {
+            const parentKey = category.parentId == null ? '' : String(category.parentId);
+            if (!childrenByParent.has(parentKey)) childrenByParent.set(parentKey, []);
+            childrenByParent.get(parentKey).push(category);
+        });
+        childrenByParent.forEach(items => items.sort((a, b) =>
+            (Number(a.sortOrder || 0) - Number(b.sortOrder || 0)) ||
+            String(a.name || '').localeCompare(String(b.name || ''), 'es')
+        ));
+        tree.replaceChildren();
+        if (!categories.length) {
+            const empty = document.createElement('p');
+            empty.className = 'mobile-nav__category-empty';
+            empty.textContent = 'No hay categorías disponibles.';
+            tree.appendChild(empty);
+            return;
+        }
+        const buildLevel = (items, depth) => {
+            const list = document.createElement('div');
+            list.className = 'mobile-nav__category-level';
+            items.forEach(category => {
+                const id = String(category.id);
+                const children = childrenByParent.get(id) || [];
+                const hasChildren = children.length > 0;
+                const isExpanded = expandedCategoryIds.has(id);
+                const item = document.createElement('div');
+                item.className = 'mobile-nav__category-item';
+                item.style.setProperty('--category-depth', String(Math.min(depth, 6)));
+                const row = document.createElement('div');
+                row.className = 'mobile-nav__category-row';
+                const label = document.createElement('button');
+                label.type = 'button';
+                label.className = 'mobile-nav__category-label';
+                label.dataset.categoryAction = hasChildren ? 'toggle' : 'select';
+                label.dataset.categoryId = id;
+                const icon = document.createElement('i');
+                icon.setAttribute('data-lucide', category.icon || (hasChildren ? 'folder' : 'shopping-bag'));
+                icon.setAttribute('aria-hidden', 'true');
+                const name = document.createElement('span');
+                name.textContent = category.name || 'Categoría';
+                label.append(icon, name);
+                row.appendChild(label);
+                if (hasChildren) {
+                    const toggle = document.createElement('button');
+                    toggle.type = 'button';
+                    toggle.className = 'mobile-nav__category-toggle' + (isExpanded ? ' is-open' : '');
+                    toggle.dataset.categoryAction = 'toggle';
+                    toggle.dataset.categoryId = id;
+                    toggle.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
+                    toggle.setAttribute('aria-label', (isExpanded ? 'Contraer ' : 'Expandir ') + (category.name || 'categoría'));
+                    toggle.textContent = isExpanded ? '−' : '+';
+                    row.appendChild(toggle);
+                } else {
+                    const arrow = document.createElement('span');
+                    arrow.className = 'mobile-nav__category-leaf-mark';
+                    arrow.setAttribute('aria-hidden', 'true');
+                    arrow.textContent = '›';
+                    row.appendChild(arrow);
+                }
+                item.appendChild(row);
+                if (hasChildren && isExpanded) item.appendChild(buildLevel(children, depth + 1));
+                list.appendChild(item);
+            });
+            return list;
+        };
+        tree.appendChild(buildLevel(childrenByParent.get('') || [], 0));
+        if (typeof lucide !== 'undefined') lucide.createIcons({ nodes: [tree] });
     }
 
     // ================================================
@@ -751,10 +830,43 @@
             });
             const closeButton = document.getElementById('mobileNavClose');
             if (closeButton) closeButton.addEventListener('click', closeMobileNav);
+            const categoryTrigger = document.getElementById('mobileCategoriesTrigger');
+            const categoryView = document.getElementById('mobileCategoryView');
+            const categoryBack = document.getElementById('mobileCategoryBack');
+            const categoryClose = document.getElementById('mobileCategoryClose');
+            const categoryTree = document.getElementById('mobileCategoryTree');
+            const openCategoryView = () => {
+                if (!categoryView) return;
+                categoryView.hidden = false;
+                categoryTrigger?.setAttribute('aria-expanded', 'true');
+                renderMobileCategoryTree();
+            };
+            const closeCategoryView = () => {
+                if (!categoryView) return;
+                categoryView.hidden = true;
+                categoryTrigger?.setAttribute('aria-expanded', 'false');
+            };
+            categoryTrigger?.addEventListener('click', openCategoryView);
+            categoryBack?.addEventListener('click', closeCategoryView);
+            categoryClose?.addEventListener('click', closeMobileNav);
+            categoryTree?.addEventListener('click', event => {
+                const actionButton = event.target.closest('[data-category-action]');
+                if (!actionButton || !categoryTree.contains(actionButton)) return;
+                const categoryId = actionButton.dataset.categoryId;
+                if (!categoryId) return;
+                if (actionButton.dataset.categoryAction === 'toggle') {
+                    expandedCategoryIds.has(categoryId) ? expandedCategoryIds.delete(categoryId) : expandedCategoryIds.add(categoryId);
+                    renderMobileCategoryTree();
+                    return;
+                }
+                setCatalogCategory(categoryId);
+                closeMobileNav();
+                document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth' });
+            });
             mobileNav.addEventListener('click', function(event) {
                 if (event.target === mobileNav) closeMobileNav();
             });
-            mobileNav.querySelectorAll('.mobile-nav__link').forEach(link => {
+            mobileNav.querySelectorAll('.mobile-nav__link:not(.mobile-nav__categories-trigger)').forEach(link => {
                 link.addEventListener('click', closeMobileNav);
             });
             document.addEventListener('keydown', event => {
