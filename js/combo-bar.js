@@ -292,7 +292,7 @@ class ComboBuilder {
                 ${this.comboItems.map(item => `
                     <div class="combo-selector__selected-item" data-id="${item.id}">
                         <img class="combo-selector__selected-image" src="${item.image || ''}" alt="" onerror="this.style.visibility='hidden'">
-                        <button type="button" class="combo-selector__selected-remove" data-id="${item.id}" title="Eliminar ${item.name} del combo" aria-label="Eliminar ${item.name} del combo"><i data-lucide="trash-2"></i></button>
+                        <button type="button" class="combo-selector__selected-remove" data-id="${item.id}" title="Eliminar ${item.name} del combo" aria-label="Eliminar ${item.name} del combo"><i data-lucide="x"></i></button>
                         <span class="combo-selector__selected-qty" aria-label="Cantidad: ${item.quantity}">${item.quantity}</span>
                         <span class="combo-selector__selected-name">${item.name}</span>
                     </div>
