@@ -156,20 +156,6 @@ class ComboBuilder {
                     <!-- Products will be loaded here -->
                 </div>
                 <section class="combo-selector__selected" id="comboSelectorSelected" aria-label="Productos agregados al combo"></section>
-                <div class="combo-selector__footer">
-                    <div class="combo-selector__summary">
-                        <span id="selectorCount">0 productos</span>
-                        <div class="combo-selector__total-actions">
-                            <span id="selectorTotal">0.00 USD</span>
-                            <button class="combo-selector__add-cart-btn combo-selector__add-cart-icon" id="selectorAddToCartBtn" type="button" disabled aria-label="Añadir combo al carrito" title="Añadir combo al carrito">
-                                <i data-lucide="shopping-cart"></i>
-                            </button>
-                        </div>
-                    </div>
-                    <div class="combo-selector__footer-actions">
-                        <button class="combo-selector__view-btn" id="selectorViewBtn" type="button">VER MI COMBO</button>
-                    </div>
-                </div>
             </div>
         `;
         document.body.appendChild(selector);
@@ -280,12 +266,6 @@ class ComboBuilder {
         const container = document.getElementById('comboSelectorSelected');
         if (!container) return;
 
-        const addToCartButton = document.getElementById('selectorAddToCartBtn');
-        if (addToCartButton) {
-            addToCartButton.disabled = this.comboItems.length === 0;
-            addToCartButton.setAttribute('aria-disabled', String(this.comboItems.length === 0));
-        }
-
         container.innerHTML = `
             <div class="combo-selector__selected-heading">
                 <strong>Tu combo</strong>
@@ -305,6 +285,15 @@ class ComboBuilder {
                     `).join('')}
                 </div>` : `
                 <div class="combo-selector__selected-empty">Tus productos agregados aparecerán aquí</div>`}
+            <div class="combo-selector__selected-summary">
+                <span id="selectorCount">${this.getComboItemCount()} productos</span>
+                <div class="combo-selector__selected-total-actions">
+                    <strong id="selectorTotal">${this.getComboTotal().toFixed(2)} USD</strong>
+                    <button class="combo-selector__add-cart-btn combo-selector__add-cart-icon" id="selectorAddToCartBtn" type="button" ${this.comboItems.length ? '' : 'disabled'} aria-label="Añadir combo al carrito" title="Añadir combo al carrito">
+                        <i data-lucide="shopping-cart"></i>
+                    </button>
+                </div>
+            </div>
         `;
 
         if (typeof lucide !== 'undefined') lucide.createIcons();
@@ -672,6 +661,11 @@ class ComboBuilder {
         if (clearSearch) clearSearch.addEventListener('click', () => { this.selectorSearch = ''; if (searchInput) { searchInput.value = ''; searchInput.focus(); } this.renderSelectorProducts(this.activeCategory); });
         const selectedStrip = document.getElementById('comboSelectorSelected');
         if (selectedStrip) selectedStrip.addEventListener('click', event => {
+            const addCartButton = event.target.closest('#selectorAddToCartBtn');
+            if (addCartButton) {
+                if (!addCartButton.disabled) this.addToCart();
+                return;
+            }
             const removeButton = event.target.closest('.combo-selector__selected-remove');
             if (!removeButton) return;
             this.removeFromCombo(removeButton.dataset.id);
@@ -682,9 +676,7 @@ class ComboBuilder {
             selectorClose.addEventListener('click', () => this.closeSelector());
         }
         
-        // Selector view button
-        const selectorAddToCartBtn = document.getElementById('selectorAddToCartBtn');
-        if (selectorAddToCartBtn) selectorAddToCartBtn.addEventListener('click', () => this.addToCart());
+        // The add-to-cart control is delegated from #comboSelectorSelected because it is re-rendered.
 
         const selectorViewBtn = document.getElementById('selectorViewBtn');
         if (selectorViewBtn) selectorViewBtn.addEventListener('click', () => this.openPanel());
