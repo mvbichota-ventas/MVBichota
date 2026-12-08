@@ -45,9 +45,9 @@ RLS is enabled on all four tables. Authenticated administrators can read them th
 - `receive_stock(payload)`: add physical stock and write a purchase-receipt movement atomically.
 - `adjust_stock(payload)`: apply an authorized, reasoned adjustment without allowing negative available stock.
 
-## Deliberate scope boundary
+## Transactional RPC implementation
 
-This PR adds only the additive schema foundation, administrator read policies, and read-only smoke tests. It does not change checkout, admin status buttons, inventory UI, product stock, existing RPCs, or live Supabase. The transactional RPC implementation and application integration must be reviewed in a subsequent change before inventory writes are enabled.
+The companion migration `20261208_inventory_transactional_rpcs.sql` now prepares administrator-only RPCs for confirmation, delivery, cancellation, physical sales, stock receipts, and stock adjustments. See `docs/inventory-transactional-rpcs.md` for contracts and compatibility notes. These functions are not connected to the browser UI yet and must not be treated as active production behavior.
 
 ## Deployment caution
 
