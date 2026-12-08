@@ -5671,3 +5671,38 @@ html[data-theme="dark"] body .product-card .product-card__footer > button.produc
   fill: currentColor !important;
   stroke: currentColor !important;
 }
+
+
+/* Filtros principales del catálogo: siempre accesibles al desplazarse */
+.catalog__filters {
+    position: sticky;
+    top: var(--header-height-scrolled, 64px);
+    z-index: calc(var(--z-sticky, 200) - 1);
+    align-self: flex-start;
+    width: fit-content;
+    max-width: 100%;
+    padding: 10px 12px;
+    margin-inline: -12px;
+    border-radius: 0 0 14px 14px;
+    background: var(--color-bg);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
+    scrollbar-width: thin;
+}
+
+@media (max-width: 768px) {
+    .catalog__filters {
+        align-self: stretch;
+        width: calc(100% + 24px);
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+        overscroll-behavior-x: contain;
+        -webkit-overflow-scrolling: touch;
+        padding: 10px 12px 12px;
+        gap: 8px;
+    }
+
+    .catalog__filters .catalog__filter {
+        flex: 0 0 auto;
+    }
+}
