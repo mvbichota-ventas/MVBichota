@@ -2390,3 +2390,62 @@ html[data-theme="dark"] .combo-selector :focus-visible { outline:3px solid #f2ce
         min-height: 42px !important;
     }
 }
+
+
+/* Miniaturas ampliadas en el resumen del combo: imagen legible y controles superpuestos */
+#comboSelectorSelected .combo-selector__selected-item {
+    flex: 0 0 72px !important;
+    width: 72px !important;
+    gap: 4px !important;
+}
+#comboSelectorSelected .combo-selector__selected-media {
+    flex: 0 0 62px !important;
+    width: 62px !important;
+    height: 62px !important;
+    border-radius: 10px !important;
+}
+#comboSelectorSelected .combo-selector__selected-image {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain !important;
+    border-radius: 9px !important;
+}
+#comboSelectorSelected .combo-selector__selected-qty {
+    top: auto !important;
+    right: -4px !important;
+    bottom: -4px !important;
+    left: auto !important;
+    min-width: 21px !important;
+    height: 21px !important;
+    font-size: 11px !important;
+}
+#comboSelectorSelected .combo-selector__selected-remove {
+    top: -7px !important;
+    right: -7px !important;
+    bottom: auto !important;
+    left: auto !important;
+}
+#comboSelectorSelected .combo-selector__selected-name {
+    max-width: 72px !important;
+    font-size: 10px !important;
+    line-height: 1.15 !important;
+}
+@media (max-width: 700px) {
+    #comboSelectorSelected .combo-selector__selected-list {
+        gap: 9px !important;
+        padding: 8px 4px 9px !important;
+    }
+    #comboSelectorSelected .combo-selector__selected-item {
+        flex-basis: 70px !important;
+        width: 70px !important;
+    }
+    #comboSelectorSelected .combo-selector__selected-media {
+        flex-basis: 60px !important;
+        width: 60px !important;
+        height: 60px !important;
+    }
+    #comboSelectorSelected .combo-selector__selected-name {
+        max-width: 70px !important;
+        font-size: 10px !important;
+    }
+}
