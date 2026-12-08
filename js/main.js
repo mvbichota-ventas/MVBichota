@@ -362,7 +362,10 @@
         modal._product = product;
         modal._quantity = 1;
 
-        const images = [...new Set([product.image, ...product.images].filter(Boolean))];
+        // La ficha muestra únicamente la imagen principal del producto.
+        // Algunas filas contienen una imagen genérica en images[1]; no mostrar
+        // miniaturas ni imágenes secundarias evita que aparezcan como foto del producto.
+        const images = product.image ? [product.image] : [];
         const mainImage = document.getElementById('mvDetailImage');
         mainImage.src = images[0] || '';
         mainImage.alt = product.name;
@@ -389,11 +392,8 @@
         add.disabled = !available;
         add.innerHTML = available ? '<i data-lucide="shopping-cart"></i> Agregar al carrito' : 'No disponible';
         const thumbs = document.getElementById('mvDetailThumbs');
-        thumbs.innerHTML = images.map((src, index) => `<button type="button" class="mv-product-detail__thumb ${index === 0 ? 'active' : ''}" data-image-index="${index}" aria-label="Ver imagen ${index + 1}"><img src="${escapeProductText(src)}" alt=""></button>`).join('');
-        thumbs.querySelectorAll('button').forEach(button => button.addEventListener('click', () => {
-            mainImage.src = images[Number(button.dataset.imageIndex)];
-            thumbs.querySelectorAll('button').forEach(item => item.classList.toggle('active', item === button));
-        }));
+        thumbs.innerHTML = '';
+        thumbs.hidden = true;
 
         modal.classList.add('is-open');
         modal.setAttribute('aria-hidden', 'false');
