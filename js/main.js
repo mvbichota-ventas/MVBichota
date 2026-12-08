@@ -154,7 +154,7 @@
                     <h3 class="product-card__title">${product.name}</h3>
                 </div>
                 <div class="product-card__image" data-product-detail="${product.id}" role="button" tabindex="0" aria-label="Abrir ficha de ${product.name}">
-                    <img src="${product.image}" alt="${product.name}" loading="lazy" width="300" height="300">
+                    <img src="${product.image}" alt="${product.name}" loading="lazy" decoding="async" width="300" height="300">
                 </div>
                 <div class="product-card__footer">
                     <div class="product-card__price">
@@ -459,7 +459,7 @@
             grid.innerHTML = storeCategories.map(cat => `
                 <a href="#catalogo" class="category-card" data-category="${cat.id}" aria-label="Ver productos de ${cat.name}">
                     <div class="category-card__image">
-                        <img src="${getCategoryImage(cat.id)}" alt="${cat.name}" loading="lazy" width="400" height="500">
+                        <img src="${getCategoryImage(cat.id)}" alt="${cat.name}" loading="lazy" decoding="async" width="400" height="500">
                         <div class="category-card__overlay">
                             <h3 class="category-card__name">${cat.name}</h3>
                             <span class="category-card__count">${cat.count} producto${cat.count !== 1 ? 's' : ''}</span>
