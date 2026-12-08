@@ -5,6 +5,13 @@
 
 BEGIN;
 
+ALTER TABLE public.inventory_sales
+    ADD COLUMN IF NOT EXISTS idempotency_key TEXT;
+
+CREATE UNIQUE INDEX IF NOT EXISTS inventory_sales_idempotency_key_idx
+    ON public.inventory_sales (idempotency_key)
+    WHERE idempotency_key IS NOT NULL;
+
 CREATE OR REPLACE FUNCTION public.confirm_web_order(p_order_id UUID)
 RETURNS JSONB
 LANGUAGE plpgsql
@@ -438,6 +445,7 @@ $function$;
 CREATE OR REPLACE FUNCTION public.create_physical_sale(
     p_items JSONB,
     p_payment_method TEXT,
+    p_idempotency_key TEXT,
     p_notes TEXT DEFAULT NULL
 )
 RETURNS JSONB
@@ -457,6 +465,9 @@ DECLARE
     v_price NUMERIC(12,2);
     v_shortages JSONB := '[]'::jsonb;
     v_sale_id UUID;
+    v_sale_number BIGINT;
+    v_existing_sale_id UUID;
+    v_existing_sale_number BIGINT;
     v_subtotal NUMERIC(12,2) := 0;
     v_line_total NUMERIC(12,2);
 BEGIN
@@ -470,8 +481,23 @@ BEGIN
         RAISE EXCEPTION 'La lista de productos de la venta no es válida.';
     END IF;
 
-    IF NULLIF(trim(p_payment_method), '') IS NULL THEN
-        RAISE EXCEPTION 'Debe especificarse el método de pago.';
+    IF NULLIF(trim(p_payment_method), '') IS NULL
+       OR NULLIF(trim(p_idempotency_key), '') IS NULL THEN
+        RAISE EXCEPTION 'Debe especificarse el método de pago y la clave de idempotencia.';
+    END IF;
+
+    SELECT id, sale_number
+    INTO v_existing_sale_id, v_existing_sale_number
+    FROM public.inventory_sales
+    WHERE idempotency_key = p_idempotency_key;
+
+    IF FOUND THEN
+        RETURN jsonb_build_object(
+            'success', true,
+            'already_applied', true,
+            'sale_id', v_existing_sale_id,
+            'sale_number', v_existing_sale_number
+        );
     END IF;
 
     FOR v_item IN SELECT value FROM jsonb_array_elements(p_items)
@@ -533,10 +559,10 @@ BEGIN
     END IF;
 
     INSERT INTO public.inventory_sales (
-        subtotal, discount, total, payment_method, notes, created_by
+        subtotal, discount, total, payment_method, notes, created_by, idempotency_key
     )
-    VALUES (0, 0, 0, trim(p_payment_method), p_notes, auth.uid())
-    RETURNING id INTO v_sale_id;
+    VALUES (0, 0, 0, trim(p_payment_method), p_notes, auth.uid(), p_idempotency_key)
+    RETURNING id, sale_number INTO v_sale_id, v_sale_number;
 
     FOR v_product_id, v_quantity IN
         SELECT (item->>'product_id')::UUID, SUM((item->>'quantity')::INTEGER)::INTEGER
@@ -586,6 +612,7 @@ BEGIN
     RETURN jsonb_build_object(
         'success', true,
         'sale_id', v_sale_id,
+        'sale_number', v_sale_number,
         'subtotal', v_subtotal,
         'total', v_subtotal
     );
@@ -746,7 +773,7 @@ REVOKE ALL ON FUNCTION public.confirm_web_order(UUID) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.advance_web_order_status(UUID, TEXT) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.deliver_web_order(UUID) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.cancel_web_order(UUID) FROM PUBLIC, anon;
-REVOKE ALL ON FUNCTION public.create_physical_sale(JSONB, TEXT, TEXT) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.create_physical_sale(JSONB, TEXT, TEXT, TEXT) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.receive_stock(UUID, INTEGER, TEXT, TEXT) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.adjust_stock(UUID, INTEGER, TEXT, TEXT) FROM PUBLIC, anon;
 
@@ -754,7 +781,7 @@ GRANT EXECUTE ON FUNCTION public.confirm_web_order(UUID) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.advance_web_order_status(UUID, TEXT) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.deliver_web_order(UUID) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.cancel_web_order(UUID) TO authenticated;
-GRANT EXECUTE ON FUNCTION public.create_physical_sale(JSONB, TEXT, TEXT) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.create_physical_sale(JSONB, TEXT, TEXT, TEXT) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.receive_stock(UUID, INTEGER, TEXT, TEXT) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.adjust_stock(UUID, INTEGER, TEXT, TEXT) TO authenticated;
 
