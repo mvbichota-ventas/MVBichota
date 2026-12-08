@@ -5628,3 +5628,46 @@ html[data-theme="dark"] body .product-card__cart-btn:disabled {
   border-color: #704044 !important;
   color: #f4e8e8 !important;
 }
+
+/* Corrección definitiva: estado NORMAL de los botones Agregar en tema oscuro.
+   Selector específico de la estructura real de las tarjetas del catálogo. */
+html[data-theme="dark"] body #catalogo .product-card .product-card__footer > button.product-card__cart-btn,
+html[data-theme="dark"] body #productsGrid .product-card .product-card__footer > button.product-card__cart-btn,
+html[data-theme="dark"] body .product-card .product-card__footer > button.product-card__cart-btn {
+  background: #a80018 !important;
+  background-color: #a80018 !important;
+  background-image: none !important;
+  border: 1.5px solid #c21d32 !important;
+  color: #ffffff !important;
+  box-shadow: 0 3px 10px rgba(168, 0, 24, .24) !important;
+  opacity: 1 !important;
+}
+
+html[data-theme="dark"] body #catalogo .product-card .product-card__footer > button.product-card__cart-btn:hover,
+html[data-theme="dark"] body #productsGrid .product-card .product-card__footer > button.product-card__cart-btn:hover,
+html[data-theme="dark"] body .product-card .product-card__footer > button.product-card__cart-btn:hover {
+  background: #c0182d !important;
+  background-color: #c0182d !important;
+  border-color: #df3448 !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="dark"] body #catalogo .product-card .product-card__footer > button.product-card__cart-btn:disabled,
+html[data-theme="dark"] body #productsGrid .product-card .product-card__footer > button.product-card__cart-btn:disabled,
+html[data-theme="dark"] body .product-card .product-card__footer > button.product-card__cart-btn:disabled,
+html[data-theme="dark"] body .product-card .product-card__footer > button.product-card__cart-btn.is-unavailable {
+  background: #493237 !important;
+  background-color: #493237 !important;
+  border-color: #63434a !important;
+  color: #f4e8e8 !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+}
+
+html[data-theme="dark"] body #catalogo .product-card .product-card__footer > button.product-card__cart-btn *,
+html[data-theme="dark"] body #productsGrid .product-card .product-card__footer > button.product-card__cart-btn *,
+html[data-theme="dark"] body .product-card .product-card__footer > button.product-card__cart-btn * {
+  color: #ffffff !important;
+  fill: currentColor !important;
+  stroke: currentColor !important;
+}
