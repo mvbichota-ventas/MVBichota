@@ -923,3 +923,20 @@ html[data-theme="dark"] .admin-page a:not(.nav-item):not(.brand) {
 html[data-theme="dark"] .settings-friendly-icon{background:#3b2024;color:#f5d778}
 html[data-theme="dark"] .settings-friendly-copy h3{color:#f7eeee}
 @media(max-width:700px){.settings-friendly-card{grid-template-columns:44px minmax(0,1fr);padding:16px;gap:12px}.settings-friendly-icon{width:44px;height:44px}.settings-friendly-card>.btn{grid-column:1/-1;width:100%}.settings-technical>summary{align-items:flex-start}}
+
+
+/* Gestión simplificada de categorías: formulario directo y claro. */
+.category-create-panel{padding:20px 22px;margin-bottom:22px}
+.category-create-heading{display:flex;align-items:center;gap:13px;margin-bottom:16px}
+.category-create-heading h3{margin:0 0 4px;font-size:17px}
+.category-create-heading p{margin:0;font-size:13px}
+.category-create-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#fff1e2;color:#7b101b;font-size:25px;font-weight:700}
+.category-quick-form{display:grid;grid-template-columns:minmax(180px,1fr) minmax(220px,1.4fr) auto;align-items:end;gap:13px}
+.category-quick-form .field{display:grid;gap:7px;margin:0;font-size:13px;font-weight:600}
+.category-quick-form input{width:100%;min-height:43px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font:inherit}
+.category-quick-form .btn{min-height:43px;white-space:nowrap}
+.category-create-panel>.hint{margin:13px 0 0;font-size:12px}
+.category-list-heading{margin-top:10px}
+html[data-theme="dark"] .category-create-icon{background:#3b2024;color:#f5d778}
+html[data-theme="dark"] .category-quick-form input{background:#171313;color:#fff7f5;border-color:#665151}
+@media(max-width:760px){.category-create-panel{padding:17px}.category-quick-form{grid-template-columns:1fr}.category-quick-form .btn{width:100%}}
