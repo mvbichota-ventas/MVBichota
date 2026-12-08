@@ -537,6 +537,7 @@
         }
 
         if (filtersContainer) {
+            const rootCategories = storeCategories.filter(cat => !cat.parentId);
             const allButton = filtersContainer.querySelector('[data-category="all"]') || (() => {
                 const button = document.createElement('button');
                 button.className = 'catalog__filter active';
@@ -547,8 +548,10 @@
                 return button;
             })();
 
+            // La barra del catálogo muestra solo categorías principales.
+            // Las subcategorías se siguen seleccionando desde el menú lateral.
             filtersContainer.replaceChildren(allButton);
-            storeCategories.forEach(cat => {
+            rootCategories.forEach(cat => {
                 const btn = document.createElement('button');
                 btn.className = 'catalog__filter';
                 btn.dataset.category = cat.id;
@@ -563,35 +566,52 @@
                 filtersContainer.addEventListener('click', function(event) {
                     const button = event.target.closest('.catalog__filter');
                     if (!button || !filtersContainer.contains(button)) return;
-                    filtersContainer.querySelectorAll('.catalog__filter').forEach(b => {
-                        b.classList.toggle('active', b === button);
-                        b.setAttribute('aria-selected', b === button ? 'true' : 'false');
-                    });
                     currentCategory = button.dataset.category || 'all';
+                    syncCatalogFilterState();
                     renderProducts();
                 });
             }
 
-            const selected = filtersContainer.querySelector(`[data-category="${currentCategory}"]`);
-            if (!selected) currentCategory = 'all';
-            filtersContainer.querySelectorAll('.catalog__filter').forEach(button => {
-                const active = button.dataset.category === currentCategory;
-                button.classList.toggle('active', active);
-                button.setAttribute('aria-selected', active ? 'true' : 'false');
-            });
+            // Mantener el filtro de subcategoría aunque no tenga botón propio.
+            const selectedCategoryExists = currentCategory === 'all' || storeCategories.some(cat =>
+                [cat.id, cat.dbId, cat.slug].some(value => value != null && String(value) === String(currentCategory))
+            );
+            if (!selectedCategoryExists) currentCategory = 'all';
+            syncCatalogFilterState();
         }
         renderMobileCategoryTree();
     }
 
+    function getRootCategoryId(categoryId) {
+        let category = storeCategories.find(cat =>
+            [cat.id, cat.dbId, cat.slug].some(value => value != null && String(value) === String(categoryId))
+        );
+        const visited = new Set();
+        while (category && category.parentId != null && !visited.has(String(category.id))) {
+            visited.add(String(category.id));
+            const parent = storeCategories.find(cat =>
+                [cat.id, cat.dbId, cat.slug].some(value => value != null && String(value) === String(category.parentId))
+            );
+            if (!parent) break;
+            category = parent;
+        }
+        return category ? String(category.id) : String(categoryId);
+    }
+
+    function syncCatalogFilterState() {
+        const filtersContainer = document.getElementById('catalogFilters');
+        if (!filtersContainer) return;
+        const activeCategory = currentCategory === 'all' ? 'all' : getRootCategoryId(currentCategory);
+        filtersContainer.querySelectorAll('.catalog__filter').forEach(button => {
+            const active = button.dataset.category === activeCategory;
+            button.classList.toggle('active', active);
+            button.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+    }
+
     function setCatalogCategory(catId) {
         currentCategory = catId;
-        const filtersContainer = document.getElementById('catalogFilters');
-        if (filtersContainer) {
-            filtersContainer.querySelectorAll('.catalog__filter').forEach(b => {
-                b.classList.toggle('active', b.dataset.category === catId);
-                b.setAttribute('aria-selected', b.dataset.category === catId ? 'true' : 'false');
-            });
-        }
+        syncCatalogFilterState();
         renderProducts();
     }
 
