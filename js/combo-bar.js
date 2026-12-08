@@ -161,9 +161,12 @@ class ComboBuilder {
                         <span id="selectorCount">0 productos</span>
                         <span id="selectorTotal">$0.00</span>
                     </div>
-                    <button class="combo-selector__view-btn" id="selectorViewBtn">
-                        VER MI COMBO
-                    </button>
+                    <div class="combo-selector__footer-actions">
+                        <button class="combo-selector__view-btn" id="selectorViewBtn" type="button">VER MI COMBO</button>
+                        <button class="combo-selector__add-cart-btn" id="selectorAddToCartBtn" type="button" ${this.comboItems.length ? '' : 'disabled'}>
+                            <i data-lucide="shopping-cart"></i><span>AÑADIR AL CARRITO</span>
+                        </button>
+                    </div>
                 </div>
             </div>
         `;
@@ -286,14 +289,14 @@ class ComboBuilder {
             <div class="combo-selector__selected-list">
                 ${this.comboItems.map(item => `
                     <div class="combo-selector__selected-item" data-id="${item.id}">
-                        <button type="button" class="combo-selector__selected-thumb" title="Quitar una unidad de ${item.name}" aria-label="Quitar una unidad de ${item.name}">
-                            <img src="${item.image || ''}" alt="" onerror="this.src='https://via.placeholder.com/64?text=+'">
-                            <span class="combo-selector__selected-qty">${item.quantity}</span>
-                        </button>
+                        <img class="combo-selector__selected-image" src="${item.image || ''}" alt="" onerror="this.style.visibility='hidden'">
+                        <button type="button" class="combo-selector__selected-remove" data-id="${item.id}" title="Eliminar ${item.name} del combo" aria-label="Eliminar ${item.name} del combo"><i data-lucide="trash-2"></i></button>
+                        <span class="combo-selector__selected-qty" aria-label="Cantidad: ${item.quantity}">${item.quantity}</span>
                         <span class="combo-selector__selected-name">${item.name}</span>
                     </div>
                 `).join('')}
             </div>`;
+        if (typeof lucide !== 'undefined') lucide.createIcons();
     }
 
     updateSelectorSummary() {
@@ -632,6 +635,7 @@ class ComboBuilder {
         }
 
         this.closePanel();
+        if (this.isSelectorOpen) this.closeSelector();
         cart.addCombo(combo);
         this.comboItems = [];
         this.saveToStorage();
@@ -656,7 +660,11 @@ class ComboBuilder {
         const clearSearch = document.getElementById('comboSelectorSearchClear');
         if (clearSearch) clearSearch.addEventListener('click', () => { this.selectorSearch = ''; if (searchInput) { searchInput.value = ''; searchInput.focus(); } this.renderSelectorProducts(this.activeCategory); });
         const selectedStrip = document.getElementById('comboSelectorSelected');
-        if (selectedStrip) selectedStrip.addEventListener('click', event => { const thumb = event.target.closest('.combo-selector__selected-thumb'); if (thumb) { const item = thumb.closest('.combo-selector__selected-item'); const product = item && this.comboItems.find(entry => entry.id === item.dataset.id); if (product) this.updateQuantity(product.id, -1); } });
+        if (selectedStrip) selectedStrip.addEventListener('click', event => {
+            const removeButton = event.target.closest('.combo-selector__selected-remove');
+            if (!removeButton) return;
+            this.removeFromCombo(removeButton.dataset.id);
+        });
 
         const selectorClose = document.getElementById('comboSelectorClose');
         if (selectorClose) {
@@ -665,9 +673,9 @@ class ComboBuilder {
         
         // Selector view button
         const selectorViewBtn = document.getElementById('selectorViewBtn');
-        if (selectorViewBtn) {
-            selectorViewBtn.addEventListener('click', () => this.openPanel());
-        }
+        if (selectorViewBtn) selectorViewBtn.addEventListener('click', () => this.openPanel());
+        const selectorAddToCartBtn = document.getElementById('selectorAddToCartBtn');
+        if (selectorAddToCartBtn) selectorAddToCartBtn.addEventListener('click', () => this.addToCart());
         
         // Combo bar view button
         if (this.comboBarViewBtn) {
