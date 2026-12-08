@@ -985,3 +985,9 @@ html[data-theme="dark"] .order-product-row.is-combo-child{background:#1d1717}
 
 .order-included-note{display:block;font-size:10px;color:var(--muted);line-height:1.35;margin-top:2px}
 html[data-theme="dark"] .order-included-note{color:#cbb9b9}
+
+/* Estados seleccionados en pedidos: rojo vino de marca. */
+.order-quick-btn.is-active,.order-quick-btn:disabled.is-active{background:#781b2b!important;border-color:#781b2b!important;color:#fff!important;opacity:1!important;font-weight:800;box-shadow:0 0 0 2px rgba(120,27,43,.16)}
+.order-quick-btn:not(.is-active){background:#fff;color:var(--ink)}
+.order-delete-btn{border-color:#781b2b!important;color:#781b2b!important;background:#fff!important;font-weight:700}
+.order-delete-btn:hover{background:#781b2b!important;color:#fff!important}
