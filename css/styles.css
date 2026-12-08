@@ -5552,3 +5552,45 @@ html[data-theme="dark"] .notification.warning { background: #765014 !important; 
     padding-inline: 10px;
   }
 }
+
+/* MV Bichota: mantener los controles del carrito en rojo vino también en modo oscuro.
+   Esta regla va al final para prevalecer sobre los estilos generales del tema oscuro. */
+html[data-theme="dark"] body #cartSidebar button:not(:disabled),
+html[data-theme="dark"] body #cartSidebar a.btn,
+html[data-theme="dark"] body #cartSidebar .btn:not(:disabled),
+html[data-theme="dark"] body #cartSidebar [role="button"]:not([aria-disabled="true"]) {
+  background: #8f0000 !important;
+  background-color: #8f0000 !important;
+  background-image: none !important;
+  border-color: #8f0000 !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="dark"] body #cartSidebar button:not(:disabled) *,
+html[data-theme="dark"] body #cartSidebar a.btn *,
+html[data-theme="dark"] body #cartSidebar .btn:not(:disabled) *,
+html[data-theme="dark"] body #cartSidebar [role="button"]:not([aria-disabled="true"]) * {
+  color: #ffffff !important;
+  fill: currentColor;
+  stroke: currentColor;
+}
+
+html[data-theme="dark"] body #cartSidebar button:hover:not(:disabled),
+html[data-theme="dark"] body #cartSidebar a.btn:hover,
+html[data-theme="dark"] body #cartSidebar .btn:hover:not(:disabled),
+html[data-theme="dark"] body #cartSidebar [role="button"]:hover:not([aria-disabled="true"]) {
+  background: #6f0000 !important;
+  background-color: #6f0000 !important;
+  border-color: #6f0000 !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="dark"] body #cartSidebar button:disabled,
+html[data-theme="dark"] body #cartSidebar button[aria-disabled="true"],
+html[data-theme="dark"] body #cartSidebar .btn[aria-disabled="true"] {
+  background: #704044 !important;
+  background-color: #704044 !important;
+  border-color: #704044 !important;
+  color: #f4e8e8 !important;
+  opacity: 1;
+}
