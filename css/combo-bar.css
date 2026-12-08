@@ -2311,3 +2311,82 @@ html[data-theme="dark"] .combo-selector :focus-visible { outline:3px solid #f2ce
         display: none !important;
     }
 }
+
+
+/* Precio total seguido del botón de carrito, en una sola línea */
+.combo-selector__footer .combo-selector__summary {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    width: 100% !important;
+}
+.combo-selector__footer .combo-selector__total-actions {
+    display: inline-flex !important;
+    flex: 0 0 auto !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 10px !important;
+    margin-left: auto !important;
+}
+.combo-selector__footer #selectorTotal {
+    display: inline-block !important;
+    color: #970000 !important;
+    font-size: 1.2rem !important;
+    font-weight: 850 !important;
+    white-space: nowrap !important;
+}
+.combo-selector__footer .combo-selector__add-cart-icon {
+    display: inline-flex !important;
+    flex: 0 0 44px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 44px !important;
+    min-width: 44px !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 10px !important;
+    background: #970000 !important;
+    color: #fff !important;
+}
+.combo-selector__footer .combo-selector__add-cart-icon svg {
+    display: block !important;
+    width: 21px !important;
+    height: 21px !important;
+    stroke: currentColor !important;
+}
+.combo-selector__footer .combo-selector__add-cart-icon:disabled {
+    background: #aaa !important;
+}
+@media (max-width: 700px) {
+    .combo-selector__footer {
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: stretch !important;
+        gap: 10px !important;
+    }
+    .combo-selector__footer .combo-selector__summary {
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+    }
+    .combo-selector__footer #selectorCount {
+        white-space: nowrap !important;
+        font-size: .8rem !important;
+    }
+    .combo-selector__footer .combo-selector__total-actions {
+        gap: 8px !important;
+    }
+    .combo-selector__footer #selectorTotal {
+        font-size: 1.05rem !important;
+    }
+    .combo-selector__footer .combo-selector__add-cart-icon {
+        flex-basis: 42px !important;
+        width: 42px !important;
+        min-width: 42px !important;
+        height: 42px !important;
+        min-height: 42px !important;
+    }
+}
