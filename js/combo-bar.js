@@ -163,7 +163,7 @@ class ComboBuilder {
                     </div>
                     <div class="combo-selector__footer-actions">
                         <button class="combo-selector__view-btn" id="selectorViewBtn" type="button">VER MI COMBO</button>
-                        <button class="combo-selector__add-cart-btn" id="selectorAddToCartBtn" type="button" ${this.comboItems.length ? '' : 'disabled'}>
+                        <button class="combo-selector__add-cart-btn" id="selectorAddToCartBtn" type="button">
                             <i data-lucide="shopping-cart"></i><span>AÑADIR AL CARRITO</span>
                         </button>
                     </div>
@@ -277,6 +277,8 @@ class ComboBuilder {
     renderSelectorSelected() {
         const container = document.getElementById('comboSelectorSelected');
         if (!container) return;
+        const addToCartButton = document.getElementById('selectorAddToCartBtn');
+        if (addToCartButton) addToCartButton.disabled = this.comboItems.length === 0;
         if (!this.comboItems.length) {
             container.innerHTML = '<div class="combo-selector__selected-empty">Tus productos agregados aparecerán aquí</div>';
             return;
