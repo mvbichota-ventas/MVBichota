@@ -116,8 +116,37 @@
     </div>
 
     <!-- Mobile Navigation -->
-    <nav class="mobile-nav" id="mobileNav" aria-label="Menú móvil">
-        <a href="#inicio" class="mobile-nav__link active">Inicio</a><a href="#catalogo" class="mobile-nav__link">Tienda</a><a href="#categorias" class="mobile-nav__link">Categorías</a><a href="#nosotros" class="mobile-nav__link">Nosotros</a><a href="#contacto" class="mobile-nav__link">Contacto</a>
+    <nav class="mobile-nav" id="mobileNav" aria-label="Menú principal" aria-hidden="true">
+        <div class="mobile-nav__panel" role="dialog" aria-modal="true" aria-label="Navegación de MV Bichota">
+            <div class="mobile-nav__top">
+                <a href="#inicio" class="mobile-nav__brand" aria-label="MV Bichota - Inicio"><img src="assets/images/mv-bichota-icon.webp" alt="" width="42" height="42"><span>MV BICHOTA</span></a>
+                <button type="button" class="mobile-nav__close" id="mobileNavClose" aria-label="Cerrar menú"><i data-lucide="x"></i></button>
+            </div>
+            <a href="#" class="mobile-nav__account" aria-disabled="true"><i data-lucide="user-round"></i><span><strong>Entrar | Registrar</strong><small>Próximamente</small></span><i data-lucide="chevron-right"></i></a>
+            <a href="#catalogo" class="mobile-nav__link mobile-nav__favorites"><i data-lucide="heart"></i><span>Mis favoritos</span><i data-lucide="chevron-right"></i></a>
+            <div class="mobile-nav__divider"></div>
+            <div class="mobile-nav__links">
+                <a href="#inicio" class="mobile-nav__link active"><i data-lucide="house"></i><span>Inicio</span><i data-lucide="chevron-right"></i></a>
+                <a href="#catalogo" class="mobile-nav__link"><i data-lucide="shopping-bag"></i><span>Todos los productos</span><i data-lucide="chevron-right"></i></a>
+                <a href="#categorias" class="mobile-nav__link"><i data-lucide="layout-grid"></i><span>Categorías</span><i data-lucide="chevron-right"></i></a>
+                <a href="#ofertas" class="mobile-nav__link"><i data-lucide="tag"></i><span>Productos en oferta</span><i data-lucide="chevron-right"></i></a>
+                <a href="#ofertas" class="mobile-nav__link"><i data-lucide="badge-percent"></i><span>Productos rebajados</span><i data-lucide="chevron-right"></i></a>
+            </div>
+            <div class="mobile-nav__divider"></div>
+            <div class="mobile-nav__links mobile-nav__info">
+                <a href="#contacto" class="mobile-nav__link"><i data-lucide="circle-help"></i><span>Ayuda</span><i data-lucide="chevron-right"></i></a>
+                <a href="#nosotros" class="mobile-nav__link"><i data-lucide="info"></i><span>Sobre nosotros</span><i data-lucide="chevron-right"></i></a>
+                <a href="#contacto" class="mobile-nav__link"><i data-lucide="phone"></i><span>Contáctanos</span><i data-lucide="chevron-right"></i></a>
+            </div>
+            <div class="mobile-nav__social">
+                <strong>Síguenos</strong>
+                <div class="mobile-nav__social-links">
+                    <a href="https://www.facebook.com/profile.php?id=61597085757395" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i data-lucide="facebook"></i></a>
+                    <a href="https://wa.me/5354658602" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><i data-lucide="message-circle"></i></a>
+                    <span class="mobile-nav__social-soon" aria-label="Instagram próximamente"><i data-lucide="instagram"></i><small>Próximamente</small></span>
+                </div>
+            </div>
+        </div>
     </nav>
 
     <main>
