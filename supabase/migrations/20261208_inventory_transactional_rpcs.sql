@@ -37,6 +37,31 @@ BEGIN
     END IF;
 
     IF v_status IN ('confirmed', 'processing', 'shipped') THEN
+        IF EXISTS (
+            SELECT 1
+            FROM (
+                SELECT oi.product_id, SUM(oi.quantity)::INTEGER AS required_quantity
+                FROM public.order_items oi
+                WHERE oi.order_id = p_order_id
+                  AND COALESCE(oi.item_type, 'product') IN ('product', 'combo_item')
+                GROUP BY oi.product_id
+            ) required
+            LEFT JOIN public.stock_reservations sr
+              ON sr.order_id = p_order_id
+             AND sr.product_id = required.product_id
+             AND sr.status = 'active'
+            WHERE required.product_id IS NULL
+               OR sr.id IS NULL
+               OR sr.quantity <> required.required_quantity
+        ) THEN
+            RETURN jsonb_build_object(
+                'success', false,
+                'code', 'RESERVATION_RECONCILIATION_REQUIRED',
+                'order_id', p_order_id,
+                'message', 'El pedido ya está confirmado, pero sus reservas no coinciden. Requiere revisión administrativa.'
+            );
+        END IF;
+
         RETURN jsonb_build_object(
             'success', true,
             'already_confirmed', true,
@@ -144,6 +169,86 @@ BEGIN
         'order_id', p_order_id,
         'status', 'confirmed',
         'reserved_products', v_line_count
+    );
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.advance_web_order_status(
+    p_order_id UUID,
+    p_next_status TEXT
+)
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+    v_status TEXT;
+    v_active_reservations INTEGER;
+    v_required_products INTEGER;
+BEGIN
+    IF NOT public.is_admin() THEN
+        RAISE EXCEPTION 'No autorizado para actualizar pedidos.' USING ERRCODE = '42501';
+    END IF;
+
+    IF p_next_status NOT IN ('processing', 'shipped') THEN
+        RAISE EXCEPTION 'Este procedimiento solo permite pasar a en preparación o enviado.';
+    END IF;
+
+    SELECT status INTO v_status
+    FROM public.orders
+    WHERE id = p_order_id
+    FOR UPDATE;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'No se encontró el pedido.';
+    END IF;
+
+    IF v_status = p_next_status THEN
+        RETURN jsonb_build_object(
+            'success', true,
+            'already_at_status', true,
+            'order_id', p_order_id,
+            'status', v_status
+        );
+    END IF;
+
+    IF p_next_status = 'processing' AND v_status <> 'confirmed' THEN
+        RAISE EXCEPTION 'El pedido debe estar confirmado antes de pasar a preparación.';
+    END IF;
+
+    IF p_next_status = 'shipped' AND v_status <> 'processing' THEN
+        RAISE EXCEPTION 'El pedido debe estar en preparación antes de marcarlo como enviado.';
+    END IF;
+
+    SELECT COUNT(*)::INTEGER
+    INTO v_required_products
+    FROM (
+        SELECT oi.product_id
+        FROM public.order_items oi
+        WHERE oi.order_id = p_order_id
+          AND COALESCE(oi.item_type, 'product') IN ('product', 'combo_item')
+        GROUP BY oi.product_id
+    ) required;
+
+    SELECT COUNT(*)::INTEGER
+    INTO v_active_reservations
+    FROM public.stock_reservations sr
+    WHERE sr.order_id = p_order_id
+      AND sr.status = 'active';
+
+    IF v_required_products = 0 OR v_active_reservations <> v_required_products THEN
+        RAISE EXCEPTION 'No se puede avanzar el pedido: sus reservas están incompletas y requieren revisión.';
+    END IF;
+
+    UPDATE public.orders
+    SET status = p_next_status
+    WHERE id = p_order_id;
+
+    RETURN jsonb_build_object(
+        'success', true,
+        'order_id', p_order_id,
+        'status', p_next_status
     );
 END;
 $function$;
@@ -638,6 +743,7 @@ END;
 $function$;
 
 REVOKE ALL ON FUNCTION public.confirm_web_order(UUID) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.advance_web_order_status(UUID, TEXT) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.deliver_web_order(UUID) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.cancel_web_order(UUID) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.create_physical_sale(JSONB, TEXT, TEXT) FROM PUBLIC, anon;
@@ -645,6 +751,7 @@ REVOKE ALL ON FUNCTION public.receive_stock(UUID, INTEGER, TEXT, TEXT) FROM PUBL
 REVOKE ALL ON FUNCTION public.adjust_stock(UUID, INTEGER, TEXT, TEXT) FROM PUBLIC, anon;
 
 GRANT EXECUTE ON FUNCTION public.confirm_web_order(UUID) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.advance_web_order_status(UUID, TEXT) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.deliver_web_order(UUID) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.cancel_web_order(UUID) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.create_physical_sale(JSONB, TEXT, TEXT) TO authenticated;
