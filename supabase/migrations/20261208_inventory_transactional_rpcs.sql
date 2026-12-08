@@ -347,6 +347,8 @@ DECLARE
     v_product_name TEXT;
     v_stock INTEGER;
     v_reserved INTEGER;
+    v_active BOOLEAN;
+    v_available_flag BOOLEAN;
     v_price NUMERIC(12,2);
     v_shortages JSONB := '[]'::jsonb;
     v_sale_id UUID;
@@ -385,7 +387,7 @@ BEGIN
         SELECT p.name, COALESCE(p.stock, 0), p.active, p.is_available,
                CASE WHEN p.sale_price IS NOT NULL AND p.sale_price > 0
                     THEN p.sale_price ELSE p.price END
-        INTO v_product_name, v_stock, v_item, v_reserved, v_price
+        INTO v_product_name, v_stock, v_active, v_available_flag, v_price
         FROM public.products p
         WHERE p.id = v_product_id
         FOR UPDATE;
@@ -405,8 +407,8 @@ BEGIN
         FROM public.stock_reservations sr
         WHERE sr.product_id = v_product_id AND sr.status = 'active';
 
-        IF NOT COALESCE((SELECT active FROM public.products WHERE id = v_product_id), false)
-           OR NOT COALESCE((SELECT is_available FROM public.products WHERE id = v_product_id), false)
+        IF NOT COALESCE(v_active, false)
+           OR NOT COALESCE(v_available_flag, false)
            OR v_stock - v_reserved < v_quantity THEN
             v_shortages := v_shortages || jsonb_build_array(jsonb_build_object(
                 'product_id', v_product_id,
