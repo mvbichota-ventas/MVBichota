@@ -211,7 +211,7 @@
 
   async function loadCatalog() {
     try {
-      // Supabase es la fuente principal; el JSON se consulta únicamente si falla.
+      // Supabase es la única fuente del catálogo público.
       if (!window.supabase || !window.MV_SUPABASE_URL || !window.MV_SUPABASE_KEY) {
         throw new Error('Supabase no está configurado');
       }
