@@ -147,10 +147,35 @@ class Checkout {
 
                 const image = document.createElement('img');
                 image.className = 'order-item__combo-product-image';
-                image.src = component.image || component.image_url || '';
                 image.alt = component.name || 'Producto del combo';
                 image.loading = 'lazy';
-                image.onerror = () => { image.style.visibility = 'hidden'; };
+                image.decoding = 'async';
+
+                // Algunas conexiones HTTP/3/QUIC interrumpen la descarga aunque Supabase responda 200.
+                // Probar primero la URL alternativa y, si solo hay una, reintentar una vez sin caché.
+                const imageSources = [...new Set([component.image, component.image_url].filter(Boolean))];
+                let imageSourceIndex = 0;
+                let imageRetried = false;
+                image.onerror = () => {
+                    if (imageSourceIndex + 1 < imageSources.length) {
+                        image.src = imageSources[++imageSourceIndex];
+                        return;
+                    }
+                    if (!imageRetried && imageSources[imageSourceIndex]) {
+                        imageRetried = true;
+                        try {
+                            const retryUrl = new URL(imageSources[imageSourceIndex], document.baseURI);
+                            retryUrl.searchParams.set('mv_retry', Date.now().toString());
+                            image.src = retryUrl.href;
+                            return;
+                        } catch (error) {
+                            // Si la URL no es válida, ocultar solo esta miniatura y conservar el pedido.
+                        }
+                    }
+                    image.style.visibility = 'hidden';
+                };
+                if (imageSources.length) image.src = imageSources[0];
+                else image.style.visibility = 'hidden';
 
                 const name = document.createElement('span');
                 name.className = 'order-item__combo-product-name';
