@@ -5594,3 +5594,37 @@ html[data-theme="dark"] body #cartSidebar .btn[aria-disabled="true"] {
   color: #f4e8e8 !important;
   opacity: 1;
 }
+
+/* MV Bichota: botones "Agregar" de las tarjetas del catálogo en modo oscuro.
+   Son distintos de los controles del panel lateral #cartSidebar. */
+html[data-theme="dark"] body #catalogo .product-card__cart-btn,
+html[data-theme="dark"] body .product-card__cart-btn {
+  background: #8f0000 !important;
+  background-color: #8f0000 !important;
+  background-image: none !important;
+  border-color: #8f0000 !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="dark"] body #catalogo .product-card__cart-btn *,
+html[data-theme="dark"] body .product-card__cart-btn * {
+  color: #ffffff !important;
+  fill: currentColor;
+  stroke: currentColor;
+}
+
+html[data-theme="dark"] body #catalogo .product-card__cart-btn:hover,
+html[data-theme="dark"] body .product-card__cart-btn:hover {
+  background: #6f0000 !important;
+  background-color: #6f0000 !important;
+  border-color: #6f0000 !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="dark"] body #catalogo .product-card__cart-btn:disabled,
+html[data-theme="dark"] body .product-card__cart-btn:disabled {
+  background: #704044 !important;
+  background-color: #704044 !important;
+  border-color: #704044 !important;
+  color: #f4e8e8 !important;
+}
