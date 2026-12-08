@@ -70,15 +70,42 @@
 
         // Filter by category
         if (currentCategory !== 'all') {
-            const selected = new Set([currentCategory]);
-            const queue = [currentCategory];
+            // Aceptar tanto el slug usado por el catálogo como el UUID de Supabase.
+            const selected = new Set();
+            const queue = [String(currentCategory)];
+            const visited = new Set();
             while (queue.length) {
-                const parentId = queue.shift();
-                storeCategories.filter(category => category.parentId === parentId).forEach(child => {
-                    if (!selected.has(child.id)) { selected.add(child.id); queue.push(child.id); }
-                });
+                const parentKey = queue.shift();
+                if (visited.has(parentKey)) continue;
+                visited.add(parentKey);
+                const parent = storeCategories.find(category =>
+                    [category.id, category.dbId, category.slug]
+                        .filter(value => value != null && value !== '')
+                        .some(value => String(value) === parentKey)
+                );
+                if (parent) {
+                    [parent.id, parent.dbId, parent.slug].forEach(value => {
+                        if (value != null && value !== '') selected.add(String(value));
+                    });
+                    storeCategories.filter(category =>
+                        category.parentId != null &&
+                        [parent.id, parent.dbId, parent.slug].some(value =>
+                            value != null && String(value) === String(category.parentId)
+                        )
+                    ).forEach(child => {
+                        [child.id, child.dbId, child.slug].forEach(value => {
+                            if (value != null && value !== '') queue.push(String(value));
+                        });
+                    });
+                } else {
+                    selected.add(parentKey);
+                }
             }
-            products = products.filter(p => selected.has(p.category));
+            products = products.filter(product =>
+                [product.category, product.categoryId, product.category_id]
+                    .filter(value => value != null && value !== '')
+                    .some(value => selected.has(String(value)))
+            );
         }
 
         // Sort
