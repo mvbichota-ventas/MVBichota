@@ -13,6 +13,8 @@
   function mapCategory(category) {
     return {
       id: category.slug || category.id,
+      dbId: category.id,
+      slug: category.slug || '',
       name: category.name,
       icon: category.icon || 'shopping-bag',
       description: category.description || '',
