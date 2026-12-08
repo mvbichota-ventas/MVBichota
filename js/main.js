@@ -724,21 +724,33 @@
 
         // Hamburger
         if (hamburger && mobileNav) {
+            const closeMobileNav = () => {
+                hamburger.classList.remove('active');
+                mobileNav.classList.remove('active');
+                hamburger.setAttribute('aria-expanded', 'false');
+                mobileNav.setAttribute('aria-hidden', 'true');
+                document.body.style.overflow = '';
+            };
+            const openMobileNav = () => {
+                hamburger.classList.add('active');
+                mobileNav.classList.add('active');
+                hamburger.setAttribute('aria-expanded', 'true');
+                mobileNav.setAttribute('aria-hidden', 'false');
+                document.body.style.overflow = 'hidden';
+            };
             hamburger.addEventListener('click', function() {
-                const isActive = this.classList.toggle('active');
-                mobileNav.classList.toggle('active');
-                this.setAttribute('aria-expanded', isActive);
-                document.body.style.overflow = isActive ? 'hidden' : '';
+                mobileNav.classList.contains('active') ? closeMobileNav() : openMobileNav();
             });
-
-            // Close mobile nav on link click
+            const closeButton = document.getElementById('mobileNavClose');
+            if (closeButton) closeButton.addEventListener('click', closeMobileNav);
+            mobileNav.addEventListener('click', function(event) {
+                if (event.target === mobileNav) closeMobileNav();
+            });
             mobileNav.querySelectorAll('.mobile-nav__link').forEach(link => {
-                link.addEventListener('click', function() {
-                    hamburger.classList.remove('active');
-                    mobileNav.classList.remove('active');
-                    hamburger.setAttribute('aria-expanded', 'false');
-                    document.body.style.overflow = '';
-                });
+                link.addEventListener('click', closeMobileNav);
+            });
+            document.addEventListener('keydown', event => {
+                if (event.key === 'Escape' && mobileNav.classList.contains('active')) closeMobileNav();
             });
         }
 
