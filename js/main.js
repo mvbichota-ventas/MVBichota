@@ -465,17 +465,39 @@
         storeCategories = Array.from(unique.values());
 
         if (grid) {
-            grid.innerHTML = storeCategories.map(cat => `
+            // "Compra por categoría" muestra solo categorías raíz.
+            // Las subcategorías siguen disponibles en el menú lateral y en los filtros.
+            const rootCategories = storeCategories.filter(cat => !cat.parentId);
+            const getCategoryTreeIds = rootId => {
+                const ids = new Set([String(rootId)]);
+                const queue = [String(rootId)];
+                while (queue.length) {
+                    const parentId = queue.shift();
+                    storeCategories.forEach(category => {
+                        if (String(category.parentId || '') === parentId && !ids.has(String(category.id))) {
+                            ids.add(String(category.id));
+                            queue.push(String(category.id));
+                        }
+                    });
+                }
+                return ids;
+            };
+
+            grid.innerHTML = rootCategories.map(cat => {
+                const categoryIds = getCategoryTreeIds(cat.id);
+                const productCount = allProducts.filter(product => categoryIds.has(String(product.category))).length;
+                return `
                 <a href="#catalogo" class="category-card" data-category="${cat.id}" aria-label="Ver productos de ${cat.name}">
                     <div class="category-card__image">
                         <img src="${getCategoryImage(cat.id)}" alt="${cat.name}" loading="lazy" decoding="async" width="400" height="500">
                         <div class="category-card__overlay">
                             <h3 class="category-card__name">${cat.name}</h3>
-                            <span class="category-card__count">${cat.count} producto${cat.count !== 1 ? 's' : ''}</span>
+                            <span class="category-card__count">${productCount} producto${productCount !== 1 ? 's' : ''}</span>
                         </div>
                     </div>
                 </a>
-            `).join('');
+            `;
+            }).join('');
 
             grid.querySelectorAll('.category-card').forEach(card => {
                 card.addEventListener('click', function(e) {
