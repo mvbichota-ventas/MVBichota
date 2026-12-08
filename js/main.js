@@ -95,29 +95,30 @@
     // ================================================
     async function loadData(options = {}) {
         try {
-            const data = window.MVStoreData ? await window.MVStoreData.load(options) : await (async()=>{const response=await fetch('data/products.json');return response.json()})();
-            allProducts = data.products || EMBEDDED_PRODUCTS;
-            storeCategories = data.categories || EMBEDDED_CATEGORIES;
-            storeBusiness = data.business || EMBEDDED_BUSINESS;
-            window.MV_STORE_CATALOG_SOURCE = data.source || 'json';
+            if (!window.MVStoreData) throw new Error('No está disponible el servicio del catálogo Supabase.');
+            const data = await window.MVStoreData.load(options);
+            allProducts = Array.isArray(data.products) ? data.products : [];
+            storeCategories = Array.isArray(data.categories) ? data.categories : [];
+            storeBusiness = data.business || {};
+            window.MV_STORE_CATALOG_SOURCE = 'supabase';
         } catch (e) {
-            console.warn('Using embedded products:', e.message);
-            allProducts = EMBEDDED_PRODUCTS;
-            storeCategories = EMBEDDED_CATEGORIES;
-            storeBusiness = EMBEDDED_BUSINESS;
+            console.error('[MV Bichota] No se pudo cargar el catálogo desde Supabase:', e);
+            allProducts = [];
+            storeCategories = [];
+            storeBusiness = {};
+            window.MV_STORE_CATALOG_SOURCE = 'unavailable';
         }
-
-        // Filter active products only
         allProducts = allProducts.filter(p => p.active !== false);
-
-        // Calculate real category counts
         storeCategories.forEach(cat => {
             cat.count = allProducts.filter(p => p.category === cat.id).length;
         });
-
         initCatalog();
         initCategories();
         initSearch();
+        if (!allProducts.length) {
+            const grid = document.querySelector('#productsGrid, #products-grid, .products-grid');
+            if (grid) grid.innerHTML = '<div class="empty-state"><h3>Catálogo temporalmente no disponible</h3><p>No se pudieron cargar los productos desde Supabase. Intenta actualizar la página más tarde.</p></div>';
+        }
     }
 
     // ================================================

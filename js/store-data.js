@@ -1,4 +1,4 @@
-/* Shared catalog source: Supabase first, JSON fallback. Public key only; RLS controls visibility. */
+/* Shared catalog source: Supabase only. Public key only; RLS controls visibility. */
 (function () {
   'use strict';
 
@@ -9,11 +9,6 @@
   let refreshTimer = null;
   let refreshInFlight = false;
 
-  async function fallback() {
-    const response = await fetch('data/products.json');
-    if (!response.ok) throw new Error('No se pudo leer el catálogo local');
-    return response.json();
-  }
 
   function mapCategory(category) {
     return {
@@ -268,21 +263,7 @@
         ? categoryResult.data
         : [];
 
-      // Recuperar descripciones existentes del catálogo JSON solo cuando
-      // Supabase no tenga descripción para ese producto. No se inventa contenido.
-      let localDescriptions = new Map();
-      if (productRows.some(product => !getProductDescription(product))) {
-        try {
-          const localCatalog = await fallback();
-          (localCatalog.products || []).forEach(product => {
-            const description = getProductDescription(product);
-            if (!description) return;
-            productLookupKeys(product).forEach(key => localDescriptions.set(key, description));
-          });
-        } catch (error) {
-          console.warn('[MV Bichota] No se pudieron recuperar descripciones del catálogo local:', error.message);
-        }
-      }
+      const localDescriptions = new Map();
 
       const categories = categoryRows.map(mapCategory);
       const categoryById = new Map(categoryRows.map(category => [category.id, category]));
@@ -305,32 +286,12 @@
         category.count = products.filter(product => product.category === category.id).length;
       });
 
-      let local = { products: [], categories: [], business: {} };
-      if (categoryResult.error) {
-        console.warn('[MV Bichota] No se pudieron cargar categorías:', categoryResult.error.message);
-        try { local = await fallback(); } catch (_) {}
-      }
-
-      return {
-        ...local,
-        products,
-        categories: categories.length ? categories : (local.categories || []),
-        source: 'supabase'
-      };
+      if (categoryResult.error) throw categoryResult.error;
+      return { products, categories, business: {}, source: 'supabase' };
     } catch (error) {
-      console.warn('[MV Bichota] Supabase no respondió a tiempo o no estuvo disponible; se usará el catálogo local como respaldo:', error.message);
-      let local = { products: [], categories: [], business: {} };
-      try {
-        local = await fallback();
-      } catch (fallbackError) {
-        console.error('[MV Bichota] También falló el catálogo local:', fallbackError);
-      }
-      return {
-        ...local,
-        products: (local.products || []).filter(product => product.active !== false),
-        categories: (local.categories || []).filter(category => category.active !== false),
-        source: 'json'
-      };
+      console.error('[MV Bichota] No se pudo cargar el catálogo desde Supabase:', error);
+      throw error;
+
     }
   }
 
