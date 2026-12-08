@@ -347,9 +347,9 @@ class Checkout {
             cart.cart.combos.forEach(combo=>{
                 orderItems.push({product_id:String(combo.id||''),product_name:String(combo.name||'Combo personalizado'),product_image:null,
                     quantity:1,unit_price:Number(combo.total)||0,line_total:Number(combo.total)||0,item_type:'combo'});
-                (combo.items||[]).forEach(component=>orderItems.push({product_id:String(component.id||''),
+                (combo.items||[]).forEach(component=>{const componentPrice=Math.max(0,Number(component.price)||0);const componentQuantity=Math.max(1,Number(component.quantity)||1);orderItems.push({product_id:String(component.id||''),
                     product_name:'↳ '+String(component.name||'Artículo del combo'),product_image:component.image||component.image_url||null,
-                    quantity:Math.max(1,Number(component.quantity)||1),unit_price:0,line_total:0,item_type:'combo_item'}));
+                    quantity:componentQuantity,unit_price:componentPrice,line_total:componentPrice*componentQuantity,item_type:'combo_item'});});
             });
             const {data,error}=await sb.rpc('create_public_order',{p_order:{customer_name:customerInfo.name,phone:customerInfo.phone,
                 address:customerInfo.address,notes,subtotal,total},p_items:orderItems});
