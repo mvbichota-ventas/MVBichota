@@ -5491,3 +5491,64 @@ html[data-theme="dark"] .notification { color: #fff !important; }
 html[data-theme="dark"] .notification.success { background: #176B45 !important; color: #fff !important; }
 html[data-theme="dark"] .notification.error { background: #8F2632 !important; color: #fff !important; }
 html[data-theme="dark"] .notification.warning { background: #765014 !important; color: #fff !important; }
+
+
+/* MV Bichota: elevar controles de compra en la ficha móvil y respetar el área segura */
+@media (max-width: 700px) {
+  .mv-product-detail__dialog {
+    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .mv-product-detail__purchase {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    gap: 10px;
+    margin-top: 14px;
+    padding: 12px 0 calc(14px + env(safe-area-inset-bottom, 0px));
+    background: rgba(255, 255, 255, .98);
+    border-top: 1px solid #f0e8e3;
+    box-shadow: 0 -8px 18px rgba(40, 20, 16, .045);
+  }
+
+  .mv-product-detail__quantity {
+    min-width: 112px;
+    border-radius: 14px;
+  }
+
+  .mv-product-detail__quantity button {
+    width: 40px;
+    min-width: 40px;
+    height: 48px;
+    font-size: 1.25rem;
+    touch-action: manipulation;
+  }
+
+  .mv-product-detail__add {
+    min-height: 48px;
+    border-radius: 14px;
+    padding: 11px 14px;
+    touch-action: manipulation;
+  }
+}
+
+@media (max-width: 380px) {
+  .mv-product-detail__purchase {
+    gap: 8px;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .mv-product-detail__quantity {
+    min-width: 100px;
+  }
+
+  .mv-product-detail__quantity button {
+    width: 36px;
+    min-width: 36px;
+  }
+
+  .mv-product-detail__add {
+    font-size: .82rem;
+    padding-inline: 10px;
+  }
+}
