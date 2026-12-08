@@ -161,6 +161,9 @@ class ComboBuilder {
                         <span id="selectorCount">0 productos</span>
                         <span id="selectorTotal">$0.00</span>
                     </div>
+                    <button class="combo-selector__add-cart-btn" id="selectorAddToCartBtn" type="button" disabled>
+                        <i data-lucide="shopping-cart"></i><span>AÑADIR AL CARRITO</span>
+                    </button>
                     <div class="combo-selector__footer-actions">
                         <button class="combo-selector__view-btn" id="selectorViewBtn" type="button">VER MI COMBO</button>
                     </div>
@@ -275,42 +278,33 @@ class ComboBuilder {
         const container = document.getElementById('comboSelectorSelected');
         if (!container) return;
 
-        if (!this.comboItems.length) {
-            container.innerHTML = `
-                <div class="combo-selector__selected-heading">
-                    <strong>Tu combo</strong>
-                    <span>0 unidades seleccionadas</span>
-                </div>
-                <div class="combo-selector__selected-empty">Tus productos agregados aparecerán aquí</div>
-                <button class="combo-selector__add-cart-btn" id="selectorAddToCartBtn" type="button" disabled>
-                    <i data-lucide="shopping-cart"></i><span>AÑADIR AL CARRITO</span>
-                </button>`;
-        } else {
-            container.innerHTML = `
-                <div class="combo-selector__selected-heading">
-                    <strong>Tu combo</strong>
-                    <span>${this.getComboUnitCount()} unidades seleccionadas</span>
-                </div>
-                <div class="combo-selector__selected-list">
-                    ${this.comboItems.map(item => `
-                        <div class="combo-selector__selected-item" data-id="${item.id}">
-                            <img class="combo-selector__selected-image" src="${item.image || ''}" alt="" onerror="this.style.visibility='hidden'">
-                            <button type="button" class="combo-selector__selected-remove" data-id="${item.id}" title="Eliminar ${item.name} del combo" aria-label="Eliminar ${item.name} del combo"><i data-lucide="x"></i></button>
-                            <span class="combo-selector__selected-qty" aria-label="Cantidad: ${item.quantity}">${item.quantity}</span>
-                            <span class="combo-selector__selected-name">${item.name}</span>
-                        </div>
-                    `).join('')}
-                </div>
-                <button class="combo-selector__add-cart-btn" id="selectorAddToCartBtn" type="button">
-                    <i data-lucide="shopping-cart"></i><span>AÑADIR AL CARRITO</span>
-                </button>`;
-        }
-
         const addToCartButton = document.getElementById('selectorAddToCartBtn');
         if (addToCartButton) {
             addToCartButton.disabled = this.comboItems.length === 0;
-            addToCartButton.addEventListener('click', () => this.addToCart());
+            addToCartButton.setAttribute('aria-disabled', String(this.comboItems.length === 0));
         }
+
+        container.innerHTML = `
+            <div class="combo-selector__selected-heading">
+                <strong>Tu combo</strong>
+                <span>${this.getComboUnitCount()} unidades seleccionadas</span>
+            </div>
+            ${this.comboItems.length ? `
+                <div class="combo-selector__selected-list">
+                    ${this.comboItems.map(item => `
+                        <div class="combo-selector__selected-item" data-id="${item.id}">
+                            <div class="combo-selector__selected-media">
+                                <img class="combo-selector__selected-image" src="${item.image || ''}" alt="" onerror="this.style.visibility='hidden'">
+                                <span class="combo-selector__selected-qty" aria-label="Cantidad: ${item.quantity}">${item.quantity}</span>
+                                <button type="button" class="combo-selector__selected-remove" data-id="${item.id}" title="Eliminar ${item.name} del combo" aria-label="Eliminar ${item.name} del combo"><i data-lucide="x"></i></button>
+                            </div>
+                            <span class="combo-selector__selected-name">${item.name}</span>
+                        </div>
+                    `).join('')}
+                </div>` : `
+                <div class="combo-selector__selected-empty">Tus productos agregados aparecerán aquí</div>`}
+        `;
+
         if (typeof lucide !== 'undefined') lucide.createIcons();
     }
 
@@ -687,6 +681,9 @@ class ComboBuilder {
         }
         
         // Selector view button
+        const selectorAddToCartBtn = document.getElementById('selectorAddToCartBtn');
+        if (selectorAddToCartBtn) selectorAddToCartBtn.addEventListener('click', () => this.addToCart());
+
         const selectorViewBtn = document.getElementById('selectorViewBtn');
         if (selectorViewBtn) selectorViewBtn.addEventListener('click', () => this.openPanel());
         
