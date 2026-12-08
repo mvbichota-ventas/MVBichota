@@ -424,7 +424,11 @@ class ComboBuilder {
     // Calculations
     // ================================================
     getComboTotal() {
-        return this.comboItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+        return this.comboItems.reduce((sum, item) => {
+            const price = Number(item.price);
+            const quantity = Math.max(0, Number(item.quantity) || 0);
+            return sum + ((Number.isFinite(price) ? price : 0) * quantity);
+        }, 0);
     }
 
     getComboItemCount() {
