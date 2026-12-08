@@ -19,7 +19,8 @@
       image: category.image_url || '',
       active: category.active !== false,
       allowInCombo: category.allow_in_combo !== false,
-      sortOrder: Number(category.sort_order || 0)
+      sortOrder: Number(category.sort_order || 0),
+      parentId: category.parent_id || null
     };
   }
 
@@ -266,6 +267,10 @@
       const localDescriptions = new Map();
 
       const categories = categoryRows.map(mapCategory);
+      const categoryIdByDbId = new Map(categoryRows.map(category => [String(category.id), String(category.slug || category.id)]));
+      categories.forEach(category => {
+        category.parentId = category.parentId ? (categoryIdByDbId.get(String(category.parentId)) || null) : null;
+      });
       const categoryById = new Map(categoryRows.map(category => [category.id, category]));
       const products = productRows.map(product => {
         const localDescription = productLookupKeys(product)
