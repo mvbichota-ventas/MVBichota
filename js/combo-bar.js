@@ -159,11 +159,13 @@ class ComboBuilder {
                 <div class="combo-selector__footer">
                     <div class="combo-selector__summary">
                         <span id="selectorCount">0 productos</span>
-                        <span id="selectorTotal">$0.00</span>
+                        <div class="combo-selector__total-actions">
+                            <span id="selectorTotal">0.00 USD</span>
+                            <button class="combo-selector__add-cart-btn combo-selector__add-cart-icon" id="selectorAddToCartBtn" type="button" disabled aria-label="Añadir combo al carrito" title="Añadir combo al carrito">
+                                <i data-lucide="shopping-cart"></i>
+                            </button>
+                        </div>
                     </div>
-                    <button class="combo-selector__add-cart-btn" id="selectorAddToCartBtn" type="button" disabled>
-                        <i data-lucide="shopping-cart"></i><span>AÑADIR AL CARRITO</span>
-                    </button>
                     <div class="combo-selector__footer-actions">
                         <button class="combo-selector__view-btn" id="selectorViewBtn" type="button">VER MI COMBO</button>
                     </div>
@@ -318,7 +320,7 @@ class ComboBuilder {
         }
         
         if (totalEl) {
-            totalEl.textContent = `$${this.getComboTotal().toFixed(2)}`;
+            totalEl.textContent = `${this.getComboTotal().toFixed(2)} USD`;
         }
     }
 
