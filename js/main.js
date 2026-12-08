@@ -640,13 +640,18 @@
                     row.appendChild(arrow);
                 }
                 item.appendChild(row);
-                if (hasChildren && isExpanded) item.appendChild(buildLevel(children, depth + 1));
+                if (hasChildren && isExpanded) {
+                    const childWrap = document.createElement('div');
+                    childWrap.className = 'mobile-nav__category-children';
+                    childWrap.appendChild(buildLevel(children, depth + 1));
+                    item.appendChild(childWrap);
+                }
                 list.appendChild(item);
             });
             return list;
         };
         tree.appendChild(buildLevel(childrenByParent.get('') || [], 0));
-        if (typeof lucide !== 'undefined') lucide.createIcons({ nodes: [tree] });
+        if (typeof lucide !== 'undefined') lucide.createIcons();
     }
 
     // ================================================
