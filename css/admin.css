@@ -982,3 +982,6 @@ html[data-theme="dark"] .order-product-row.is-combo-child{background:#1d1717}
  .order-product-prices{grid-column:2;display:flex;align-items:center;justify-content:space-between;text-align:left}
  .order-product-row.is-combo-child{margin-left:12px}
 }
+
+.order-included-note{display:block;font-size:10px;color:var(--muted);line-height:1.35;margin-top:2px}
+html[data-theme="dark"] .order-included-note{color:#cbb9b9}
