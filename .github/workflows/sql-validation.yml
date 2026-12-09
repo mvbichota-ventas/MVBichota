@@ -1,0 +1,57 @@
+name: Validate Supabase SQL syntax
+
+on:
+  pull_request:
+    paths:
+      - "supabase/**/*.sql"
+      - ".github/workflows/sql-validation.yml"
+  push:
+    branches: ["main"]
+    paths:
+      - "supabase/**/*.sql"
+      - ".github/workflows/sql-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  parse-sql:
+    name: Parse SQL files (syntax only)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PostgreSQL SQL parser
+        run: python -m pip install --disable-pip-version-check pglast
+
+      - name: Parse migrations and SQL tests
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from pglast import parse_sql
+
+          files = sorted(Path("supabase").rglob("*.sql"))
+          if not files:
+              raise SystemExit("No SQL files found under supabase/")
+
+          failures = []
+          for path in files:
+              try:
+                  parse_sql(path.read_text(encoding="utf-8"))
+                  print(f"OK   {path}")
+              except Exception as exc:
+                  failures.append((path, exc))
+                  print(f"FAIL {path}: {exc}")
+
+          if failures:
+              raise SystemExit(f"{len(failures)} SQL file(s) failed syntax parsing.")
+          print(f"Parsed {len(files)} SQL file(s).")
+          PY
