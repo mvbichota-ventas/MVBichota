@@ -85,8 +85,8 @@ function orderDetailMarkup(order,items){
   const value=String(unit||'').trim();if(!value||quantity===1)return value;
   const match=value.match(/^([a-záéíóúñ]+)(.*)$/i);if(!match)return value;
   const word=match[1],tail=match[2];
-  if(/s$/i.test(word))return value;
-  const plural=/z$/i.test(word)?word.slice(0,-1)+'ces':word+'s';
+  if(/^(kg|g|gr|ml|l|lb|lbs|oz|cm|m)$/i.test(word)||/s$/i.test(word))return value;
+  const plural=/z$/i.test(word)?word.slice(0,-1)+'ces':/dad$/i.test(word)?word+'es':word+'s';
   return plural+tail;
  };
  const itemsHtml=(items||[]).map(item=>{
