@@ -81,7 +81,21 @@ function orderDetailMarkup(order,items){
  const pattern=new RegExp('('+labels.join('|')+')\\s*:\\s*([\\s\\S]*?)(?=\\s+(?:'+labels.join('|')+')\\s*:|$)','gi');
  let match;while((match=pattern.exec(notes))!==null){fields.push({label:match[1],value:match[2].trim()||'—'});}
  const info=fields.length?fields.map(f=>'<div class="order-info-item"><small>'+esc(f.label)+'</small><strong>'+esc(f.value)+'</strong></div>').join(''):'<p class="order-notes-plain">'+esc(notes||'Sin información adicional').replace(/\n/g,'<br>')+'</p>';
- const itemsHtml=(items||[]).map(item=>{const nested=item.item_type==='combo_item';return '<article class="order-product-row '+(nested?'is-combo-child':'')+'"><div class="order-product-image">'+(item.product_image?'<img src="'+esc(item.product_image)+'" alt="">':'<span>📦</span>')+'</div><div class="order-product-copy"><strong>'+(nested?'<span class="order-child-arrow">↳</span> ':'')+esc(item.product_name)+'</strong><small>'+(nested?'Incluido en combo · Cantidad: ':'Cantidad: ')+Number(item.quantity||0)+'</small>'+(nested?'<small class="order-included-note">Precio referencial, no se suma al total del combo</small>':'<small>'+esc(item.item_type||'producto')+'</small>')+'</div><div class="order-product-prices"><strong>'+money(item.line_total)+'</strong><small>'+money(item.unit_price)+' c/u</small></div></article>'}).join('');
+ const pluralUnit=(unit,quantity)=>{
+  const value=String(unit||'').trim();if(!value||quantity===1)return value;
+  const match=value.match(/^([a-záéíóúñ]+)(.*)$/i);if(!match)return value;
+  const word=match[1],tail=match[2];
+  if(/s$/i.test(word))return value;
+  const plural=/z$/i.test(word)?word.slice(0,-1)+'ces':word+'s';
+  return plural+tail;
+ };
+ const itemsHtml=(items||[]).map(item=>{
+  const nested=item.item_type==='combo_item',quantity=Math.max(0,Number(item.quantity)||0);
+  const product=products.find(p=>String(p.id)===String(item.product_id));
+  const unit=product?.unit||'';
+  const quantityText=unit?quantity+' '+pluralUnit(unit,quantity):String(quantity);
+  return '<article class="order-product-row '+(nested?'is-combo-child':'')+'"><div class="order-product-image">'+(item.product_image?'<img src="'+esc(item.product_image)+'" alt="">':'<span>📦</span>')+'</div><div class="order-product-copy"><strong>'+(nested?'<span class="order-child-arrow">↳</span> ':'')+esc(item.product_name)+'</strong><small>'+(nested?'Incluido en combo · ':'Cantidad: ')+quantityText+'</small>'+(nested?'<small class="order-included-note">Precio referencial, no se suma al total del combo</small>':'<small>'+esc(item.item_type||'producto')+'</small>')+'</div><div class="order-product-prices"><strong>'+money(item.line_total)+'</strong><small>'+money(item.unit_price)+' c/u</small></div></article>';
+ }).join('');
  return '<div class="order-detail-heading"><div><span class="order-detail-kicker">DETALLE DEL PEDIDO</span><h2>Pedido #'+esc(order.order_number)+'</h2><p>'+new Date(order.created_at).toLocaleString('es')+'</p></div><div class="order-detail-heading-actions"><span class="pill order-status order-status-'+esc(order.status||'pending')+'">'+esc(orderStatusLabel(order.status))+'</span><button class="small-btn" data-close-order-detail>Cerrar detalle</button></div></div>'+
  '<div class="order-detail-info-grid"><section class="order-info-card"><h3>Cliente</h3><div class="order-info-item"><small>Nombre</small><strong>'+esc(order.customer_name||'No indicado')+'</strong></div><div class="order-info-item"><small>WhatsApp</small><strong>'+esc(order.phone||'No indicado')+'</strong></div><div class="order-info-item"><small>Dirección de entrega</small><strong>'+esc(order.address||'No indicada')+'</strong></div></section><section class="order-info-card order-delivery-card"><h3>Entrega y pago</h3><div class="order-info-fields">'+info+'</div></section></div>'+
  '<section class="order-total-card"><div><small>Subtotal</small><strong>'+money(order.subtotal)+'</strong></div><div class="order-grand-total"><small>Total del pedido</small><strong>'+money(order.total)+'</strong></div></section>'+
