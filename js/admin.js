@@ -94,10 +94,13 @@ function orderDetailMarkup(order,items){
  };
  const itemsHtml=(items||[]).map(item=>{
   const nested=item.item_type==='combo_item',quantity=Math.max(0,Number(item.quantity)||0);
-  const product=products.find(p=>String(p.id)===String(item.product_id));
-  const unit=product?.unit||'';
+  // Recupera la unidad por ID y, como respaldo para pedidos antiguos, por nombre.
+  const normalizedName=String(item.product_name||'').replace(/^↳\s*/,'').trim().toLocaleLowerCase('es');
+  const product=products.find(p=>item.product_id&&String(p.id)===String(item.product_id))
+      ||products.find(p=>String(p.name||'').trim().toLocaleLowerCase('es')===normalizedName);
+  const unit=item.unit||product?.unit||'';
   const quantityText=unit?quantity+' '+pluralUnit(unit,quantity):String(quantity);
-  return '<article class="order-product-row '+(nested?'is-combo-child':'')+'"><div class="order-product-image">'+(item.product_image?'<img src="'+esc(item.product_image)+'" alt="">':'<span>📦</span>')+'</div><div class="order-product-copy"><strong>'+(nested?'<span class="order-child-arrow">↳</span> ':'')+esc(item.product_name)+'</strong><small>'+(nested?'Incluido en combo · ':'Cantidad: ')+quantityText+'</small>'+(nested?'<small class="order-included-note">Precio referencial, no se suma al total del combo</small>':'<small>'+esc(item.item_type||'producto')+'</small>')+'</div><div class="order-product-prices"><strong>'+money(item.line_total)+'</strong><small>'+money(item.unit_price)+' c/u</small></div></article>';
+  return '<article class="order-product-row '+(nested?'is-combo-child':'')+'"><div class="order-product-image">'+(item.product_image?'<img src="'+esc(item.product_image)+'" alt="">':'<span>📦</span>')+'</div><div class="order-product-copy"><strong>'+(nested?'<span class="order-child-arrow">↳</span> ':'')+esc(item.product_name)+'</strong><small>'+(nested?'Incluido en combo · ':'Cantidad: ')+quantityText+'</small>'+(nested?'<small class="order-included-note">Precio referencial, no se suma al total del combo</small>':'')+'</div><div class="order-product-prices"><strong>'+money(item.line_total)+'</strong><small>'+money(item.unit_price)+' c/u</small></div></article>';
  }).join('');
  return '<div class="order-detail-heading"><div><span class="order-detail-kicker">DETALLE DEL PEDIDO</span><h2>Pedido #'+esc(order.order_number)+'</h2><p>'+new Date(order.created_at).toLocaleString('es')+'</p></div><div class="order-detail-heading-actions"><span class="pill order-status order-status-'+esc(order.status||'pending')+'">'+esc(orderStatusLabel(order.status))+'</span><button type="button" class="small-btn" data-close-order-detail>Cerrar detalle</button></div></div>'+
  '<div class="order-detail-info-grid"><section class="order-info-card"><h3>Cliente</h3><div class="order-info-item"><small>Nombre</small><strong>'+esc(order.customer_name||'No indicado')+'</strong></div><div class="order-info-item"><small>WhatsApp</small><strong>'+esc(order.phone||'No indicado')+'</strong></div><div class="order-info-item"><small>Dirección de entrega</small><strong>'+esc(order.address||'No indicada')+'</strong></div></section><section class="order-info-card order-delivery-card"><h3>Entrega y pago</h3><div class="order-info-fields">'+info+'</div></section></div>'+
