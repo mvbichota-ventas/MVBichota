@@ -407,18 +407,19 @@
                 .mv-product-detail__back svg { width:18px; height:18px; }
                 .mv-detail-recommendations { grid-column:1/-1; width:100%; min-width:0; margin-top:8px; padding-top:18px; border-top:1px solid #eee; }
                 .mv-detail-recommendations h3 { margin:0 0 12px; font-size:1.05rem; color:#252525; }
-                .mv-detail-recommendations__grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
-                .mv-detail-recommendation { min-width:0; padding:9px; border:1px solid #eee; border-radius:10px; background:#fff; color:#222; text-align:left; cursor:pointer; display:flex; flex-direction:column; gap:6px; }
-                .mv-detail-recommendation img { width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:7px; background:#f5f5f5; }
-                .mv-detail-recommendation__name { font-size:.82rem; line-height:1.25; min-height:2.1em; }
-                .mv-detail-recommendation strong { color:#8f0000; font-size:.82rem; }
-                .mv-detail-recommendations__empty { color:#777; font-size:.9rem; }
+                .mv-detail-recommendations__grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; }
+                .mv-detail-recommendation { min-width:0; padding:6px; border:1px solid #eee; border-radius:8px; background:#fff; color:#222; text-align:left; cursor:pointer; display:flex; flex-direction:column; gap:4px; }
+                .mv-detail-recommendation img { width:100%; height:88px; aspect-ratio:auto; object-fit:contain; border-radius:6px; background:#fff; }
+                .mv-detail-recommendation__name { font-size:.74rem; line-height:1.2; min-height:1.8em; }
+                .mv-detail-recommendation strong { color:#8f0000; font-size:.74rem; }
+                .mv-detail-recommendations__empty { color:#777; font-size:.85rem; }
                 @media(max-width:600px) {
-                    .mv-detail-recommendations { margin-top:4px; padding-top:14px; }
-                    .mv-detail-recommendations h3 { font-size:1rem; line-height:1.3; }
-                    .mv-detail-recommendations__grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
-                    .mv-detail-recommendation { padding:7px; }
-                    .mv-detail-recommendation__name, .mv-detail-recommendation strong { font-size:.78rem; }
+                    .mv-detail-recommendations { margin-top:4px; padding-top:12px; }
+                    .mv-detail-recommendations h3 { font-size:.92rem; line-height:1.25; margin-bottom:9px; }
+                    .mv-detail-recommendations__grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+                    .mv-detail-recommendation { padding:5px; gap:3px; border-radius:7px; }
+                    .mv-detail-recommendation img { height:64px; }
+                    .mv-detail-recommendation__name, .mv-detail-recommendation strong { font-size:.68rem; }
                 }
             `;
             document.head.appendChild(extraStyles);
