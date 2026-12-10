@@ -250,6 +250,7 @@ class MVCart {
                     <p style="font-size: 0.8rem; margin-top: 10px;">Agrega productos para comenzar</p>
                 </div>
             </div>
+            <button type="button" class="cart-continue-shopping" id="cartContinueShopping"><i data-lucide="arrow-left"></i><span>Seguir comprando</span></button>
             <div class="cart-summary" id="cartSummary" style="display: none;">
                 <div class="cart-summary__row">
                     <span>Subtotal</span>
@@ -314,6 +315,15 @@ class MVCart {
                 }
             });
         }
+
+        // Seguir comprando: cerrar el lateral y volver al catálogo.
+        this.sidebar.querySelector('#cartContinueShopping').addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            this.closeCart();
+            window.location.hash = 'catalogo';
+            document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
 
         // Clear cart button
         this.sidebar.querySelector('#clearCartBtn').addEventListener('click', (e) => {
@@ -701,6 +711,7 @@ class MVCart {
 function initializeMVCart() {
     const comboThumbStyles = document.createElement('style');
     comboThumbStyles.textContent = "\n/* Miniaturas de productos dentro de combos del carrito */\n.cart-combo__product { position: relative; }\n.cart-combo__product-link { display: flex; flex-direction: column; align-items: center; color: inherit; text-decoration: none; cursor: pointer; }\n.cart-combo__product-link:focus-visible { outline: 2px solid #8f0000; outline-offset: 3px; border-radius: 8px; }\n.cart-combo__product-remove { position: absolute; top: 4px; right: 4px; z-index: 2; display: flex; align-items: center; justify-content: center; width: 25px; height: 25px; padding: 0; border: 0; border-radius: 50%; background: #8f0000; color: #fff; box-shadow: 0 2px 7px rgba(0,0,0,.22); cursor: pointer; }\n.cart-combo__product-remove:hover { background: #6f0000; }\n.cart-combo__product-remove svg { width: 14px; height: 14px; stroke: currentColor; }\n";
+    comboThumbStyles.textContent += "\n.cart-continue-shopping { display:flex; align-items:center; justify-content:center; gap:9px; width:calc(100% - 32px); margin:12px 16px; padding:12px 16px; border:1px solid #8f0000; border-radius:10px; background:#fff; color:#8f0000; font-weight:700; cursor:pointer; }\n.cart-continue-shopping:hover { background:#fff5f5; }\n.cart-continue-shopping svg { width:18px; height:18px; }\n";
     document.head.appendChild(comboThumbStyles);
 
     if (window.mvCart) return;
