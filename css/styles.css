@@ -5944,7 +5944,7 @@ html[data-theme="dark"] body .product-card .product-card__footer > button.produc
 
   #mvProductDetailModal .mv-product-detail__layout {
     display: grid !important;
-    grid-template-columns: minmax(94px, 34%) minmax(0, 1fr) !important;
+    grid-template-columns: minmax(112px, 42%) minmax(0, 1fr) !important;
     grid-template-rows: auto auto !important;
     align-items: start !important;
     gap: 9px 10px !important;
@@ -6207,7 +6207,7 @@ html[data-theme="dark"] body .product-card .product-card__footer > button.produc
 
 @media (max-width: 380px) {
   #mvProductDetailModal .mv-product-detail__layout {
-    grid-template-columns: minmax(84px, 31%) minmax(0, 1fr) !important;
+    grid-template-columns: minmax(104px, 38%) minmax(0, 1fr) !important;
     gap: 7px !important;
   }
 
