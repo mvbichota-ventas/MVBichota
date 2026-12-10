@@ -5898,9 +5898,10 @@ html[data-theme="dark"] body .product-card .product-card__footer > button.produc
     min-width: 120px !important;
   }
 }
- 
-/* MV BICHOTA - CORRECCION DEFINITIVA DEL TAMANO DE LA IMAGEN PRINCIPAL.
-   Este bloque queda al final para prevalecer sobre reglas anteriores de la ficha. */
+
+/* MV BICHOTA - FICHA MOVIL COMPACTA: conservar el producto y recortar margen blanco.
+   El marco es mas bajo; la imagen se mantiene en un lienzo cuadrado centrado y se
+   recorta solo el espacio sobrante del archivo, sin deformar el producto. */
 #mvProductDetailModal .mv-product-detail__main-image {
   display: flex !important;
   align-items: center !important;
@@ -5916,6 +5917,7 @@ html[data-theme="dark"] body .product-card .product-card__footer > button.produc
 
 #mvProductDetailModal .mv-product-detail__main-image > #mvDetailImage {
   display: block !important;
+  flex: 0 0 auto !important;
   width: 100% !important;
   max-width: 100% !important;
   height: 100% !important;
@@ -5928,16 +5930,33 @@ html[data-theme="dark"] body .product-card .product-card__footer > button.produc
 
 @media (max-width: 700px) {
   #mvProductDetailModal .mv-product-detail__main-image {
-    height: min(220px, 32dvh) !important;
-    min-height: 140px !important;
-    max-height: 220px !important;
+    height: 145px !important;
+    min-height: 0 !important;
+    max-height: 145px !important;
   }
 
   #mvProductDetailModal .mv-product-detail__main-image > #mvDetailImage {
-    width: 100% !important;
+    /* Mantiene el tamaño visual actual y deja fuera parte del margen blanco
+       vertical del archivo, en vez de encoger toda la fotografía. */
+    flex: 0 0 auto !important;
+    width: min(220px, 100%) !important;
     max-width: 100% !important;
-    height: 100% !important;
-    max-height: 100% !important;
+    height: 220px !important;
+    max-height: none !important;
+    padding: 0 !important;
     object-fit: contain !important;
+    object-position: center !important;
+  }
+}
+
+@media (max-width: 380px) {
+  #mvProductDetailModal .mv-product-detail__main-image {
+    height: 135px !important;
+    max-height: 135px !important;
+  }
+
+  #mvProductDetailModal .mv-product-detail__main-image > #mvDetailImage {
+    width: min(210px, 100%) !important;
+    height: 210px !important;
   }
 }
