@@ -94,9 +94,8 @@ function orderDetailMarkup(order,items){
  };
  const itemsHtml=(items||[]).map(item=>{
   const nested=item.item_type==='combo_item',quantity=Math.max(0,Number(item.quantity)||0);
-  // Prioriza la relación por ID; algunos pedidos antiguos pueden tener product_id vacío,
-  // por lo que usamos el nombre guardado como respaldo para recuperar la unidad del catálogo.
-  const normalizedName=String(item.product_name||'').replace(/^↳\\s*/,'').trim().toLocaleLowerCase('es');
+  // Recupera la unidad por ID y, como respaldo para pedidos antiguos, por nombre.
+  const normalizedName=String(item.product_name||'').replace(/^↳\s*/,'').trim().toLocaleLowerCase('es');
   const product=products.find(p=>item.product_id&&String(p.id)===String(item.product_id))
       ||products.find(p=>String(p.name||'').trim().toLocaleLowerCase('es')===normalizedName);
   const unit=item.unit||product?.unit||'';
