@@ -6262,3 +6262,153 @@ html[data-theme="dark"] body .product-card .product-card__footer > button.produc
     min-height: 40px !important;
   }
 }
+
+/* MV BICHOTA - FICHA DE PRODUCTO AMPLIA PARA ESCRITORIO Y TABLETAS.
+   Se mantiene intacta la composición compacta existente para móviles. */
+@media (min-width: 701px) {
+  #mvProductDetailModal.mv-product-detail {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    box-sizing: border-box;
+  }
+
+  #mvProductDetailModal .mv-product-detail__dialog {
+    position: relative;
+    width: min(1120px, calc(100vw - 48px));
+    max-width: 1120px;
+    max-height: 90dvh;
+    margin: auto;
+    padding: 54px 32px 30px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    box-sizing: border-box;
+    border-radius: 20px;
+  }
+
+  #mvProductDetailModal .mv-product-detail__layout {
+    display: grid !important;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    align-items: start;
+    gap: clamp(24px, 3vw, 40px);
+    width: 100%;
+    min-width: 0;
+  }
+
+  #mvProductDetailModal .mv-product-detail__gallery,
+  #mvProductDetailModal .mv-product-detail__info {
+    width: 100%;
+    min-width: 0;
+  }
+
+  #mvProductDetailModal .mv-product-detail__main-image {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: min(60dvh, 500px);
+    max-height: 500px;
+    aspect-ratio: auto;
+    overflow: hidden;
+  }
+
+  #mvProductDetailModal #mvDetailImage {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    object-position: center;
+  }
+
+  #mvProductDetailModal .mv-product-detail__info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0;
+  }
+
+  #mvProductDetailModal .mv-product-detail__info h2 {
+    font-size: clamp(1.8rem, 2.5vw, 2.4rem);
+    line-height: 1.2;
+    margin-bottom: 14px;
+  }
+
+  #mvProductDetailModal .mv-product-detail__description {
+    font-size: 1rem;
+    line-height: 1.65;
+    margin: 16px 0;
+  }
+
+  #mvProductDetailModal .mv-product-detail__prices {
+    width: 100%;
+    margin-top: 18px;
+  }
+
+  #mvProductDetailModal .mv-product-detail__purchase {
+    display: flex;
+    width: 100%;
+    gap: 14px;
+    margin-top: 16px;
+  }
+
+  #mvProductDetailModal .mv-product-detail__add {
+    flex: 1;
+    min-height: 50px;
+  }
+
+  #mvProductDetailModal .mv-detail-recommendations {
+    grid-column: 1 / -1;
+    width: 100%;
+    margin-top: 16px;
+  }
+
+  #mvProductDetailModal .mv-detail-recommendations__grid {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    width: 100%;
+  }
+
+  #mvProductDetailModal .mv-detail-recommendation {
+    display: flex;
+    flex-direction: column;
+    width: auto;
+    min-width: 0;
+    padding: 12px;
+  }
+
+  #mvProductDetailModal .mv-detail-recommendation img {
+    width: 100%;
+    height: 145px;
+    object-fit: contain;
+  }
+}
+
+/* En tabletas se conserva la vista de dos columnas, con menos espacio lateral. */
+@media (min-width: 701px) and (max-width: 900px) {
+  #mvProductDetailModal .mv-product-detail__dialog {
+    width: 94vw;
+    max-width: 900px;
+    padding: 48px 20px 24px;
+  }
+
+  #mvProductDetailModal .mv-product-detail__layout {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: 18px;
+  }
+
+  #mvProductDetailModal .mv-product-detail__main-image {
+    height: min(45dvh, 340px);
+  }
+
+  #mvProductDetailModal .mv-detail-recommendations__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
