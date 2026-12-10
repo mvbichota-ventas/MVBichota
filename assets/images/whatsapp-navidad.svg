@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <radialGradient id="teal" cx="38%" cy="25%" r="78%"><stop stop-color="#078e84"/><stop offset=".7" stop-color="#006c68"/><stop offset="1" stop-color="#00484b"/></radialGradient>
+ <radialGradient id="green" cx="32%" cy="22%" r="82%"><stop stop-color="#27f36d"/><stop offset=".62" stop-color="#00cf4c"/><stop offset="1" stop-color="#00a53d"/></radialGradient>
+ <linearGradient id="red" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff453d"/><stop offset=".5" stop-color="#e60018"/><stop offset="1" stop-color="#9d0014"/></linearGradient>
+ <linearGradient id="white" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#cce7f0"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="7"/><feOffset dy="7"/><feComponentTransfer><feFuncA type="linear" slope=".4"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<circle cx="256" cy="256" r="247" fill="#ed101c"/>
+<circle cx="256" cy="256" r="235" fill="url(#teal)"/>
+<g fill="#fff" opacity=".92">
+ <path d="M90 113l5 13 13 5-13 5-5 13-5-13-13-5 13-5zM410 104l4 10 10 4-10 4-4 10-4-10-10-4 10-4zM120 340l5 12 12 5-12 5-5 12-5-12-12-5 12-5zM396 345l4 10 10 4-10 4-4 10-4-10-10-4 10-4zM260 70l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/>
+ <g stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M150 74v30m-15-15h30m-26-11l22 22m0-22l-22 22M430 190v28m-14-14h28m-24-10l20 20m0-20l-20 20M76 238v24m-12-12h24m-20-9l16 18m0-18l-16 18"/></g>
+ <circle cx="115" cy="188" r="3"/><circle cx="375" cy="74" r="3"/><circle cx="445" cy="285" r="3"/><circle cx="180" cy="425" r="3"/><circle cx="330" cy="455" r="3"/>
+</g>
+<g filter="url(#shadow)">
+ <path d="M104 365c-3-93 40-166 120-180 78-14 150 42 165 123 10 53-4 108-35 146l12 35-53-18c-39 23-91 29-137 12-44-16-70-54-72-118z" fill="white"/>
+ <path d="M123 354c-1-79 36-140 102-151 67-11 127 35 141 103 10 46-2 91-29 124l8 23-34-12c-35 20-78 24-116 10-44-16-70-51-72-97z" fill="url(#green)"/>
+ <path d="M205 256c-6-10-16-9-23-1-9 11-11 27-8 43 7 43 44 91 88 111 26 12 52 12 66-3 9-10 9-21-1-27l-31-19c-8-5-15-3-21 4l-12 14c-21-10-42-31-51-52l13-12c7-7 8-14 3-22z" fill="#fff"/>
+</g>
+<g filter="url(#shadow)">
+ <path d="M148 205c20-91 111-158 199-143 49 9 79 43 93 90l-9 196c-8-17-20-33-37-42-31-16-49-35-56-70-10-51-45-76-92-75-37 1-68 17-98 44z" fill="url(#red)"/>
+ <path d="M148 205c22-37 65-58 111-57 54 1 95 26 113 72-51-17-100-20-148-10-30 6-55 18-76 34z" fill="url(#white)"/>
+ <path d="M342 102c34 17 53 53 60 96l-10 145c-15-15-25-31-30-52-8-36-7-84-20-119z" fill="url(#red)"/>
+ <path d="M391 386c-5-17 6-35 23-40 18-5 36 5 42 22 6 18-4 37-22 43-18 6-37-6-43-25z" fill="url(#white)"/>
+</g>
+</svg>
