@@ -116,6 +116,29 @@ class MVCart {
         this.openCart();
     }
 
+    removeComboItem(comboId, productId) {
+        const combo = this.cart.combos.find(item => item.id === comboId);
+        if (!combo || !Array.isArray(combo.items)) return;
+
+        const product = combo.items.find(item => String(item.id) === String(productId));
+        if (!product) return;
+
+        combo.items = combo.items.filter(item => String(item.id) !== String(productId));
+        // Recalcular el valor del combo con los productos que permanecen.
+        const updatedSubtotal = combo.items.reduce((sum, item) =>
+            sum + (Number(item.price) || 0) * (Number(item.quantity) || 0), 0);
+        combo.subtotal = updatedSubtotal;
+        combo.total = updatedSubtotal;
+
+        if (combo.items.length === 0) {
+            this.removeCombo(comboId);
+            return;
+        }
+
+        this.saveCart();
+        this.showNotification(`${product.name} eliminado del combo`, 'info');
+    }
+
     removeCombo(comboId) {
         const combo = this.cart.combos.find(c => c.id === comboId);
         this.cart.combos = this.cart.combos.filter(combo => combo.id !== comboId);
@@ -474,9 +497,14 @@ class MVCart {
 
         const thumbnails = comboItems.map(item => `
             <div class="cart-combo__product" title="${item.name} · cantidad ${item.quantity}">
-                <img class="cart-combo__product-image" src="${item.image || ''}" alt="${item.name}" loading="lazy" onerror="this.style.visibility='hidden'">
-                <span class="cart-combo__product-name">${item.name}</span>
+                <a class="cart-combo__product-link" href="#catalogo" data-product-id="${item.id}" aria-label="Ver ${item.name} en el catálogo">
+                    <img class="cart-combo__product-image" src="${item.image || ''}" alt="${item.name}" loading="lazy" onerror="this.style.visibility='hidden'">
+                    <span class="cart-combo__product-name">${item.name}</span>
+                </a>
                 <span class="cart-combo__product-quantity">x${item.quantity}</span>
+                <button type="button" class="cart-combo__product-remove" data-product-id="${item.id}" aria-label="Eliminar ${item.name} del combo" title="Eliminar producto">
+                    <i data-lucide="x"></i>
+                </button>
             </div>
         `).join('');
 
@@ -494,6 +522,33 @@ class MVCart {
 
         div.querySelector('.combo-remove').addEventListener('click', () => {
             this.removeCombo(combo.id);
+        });
+
+        // La papelera elimina únicamente ese producto del combo.
+        div.querySelectorAll('.cart-combo__product-remove').forEach(button => {
+            button.addEventListener('click', event => {
+                event.preventDefault();
+                event.stopPropagation();
+                this.removeComboItem(combo.id, button.dataset.productId);
+            });
+        });
+
+        // La miniatura y el nombre abren la ficha del producto en el catálogo.
+        div.querySelectorAll('.cart-combo__product-link').forEach(link => {
+            link.addEventListener('click', event => {
+                event.preventDefault();
+                const productId = link.dataset.productId;
+                this.closeCart();
+                window.location.hash = 'catalogo';
+                window.requestAnimationFrame(() => {
+                    if (typeof window.MV_openProductDetail === 'function') {
+                        window.MV_openProductDetail(productId);
+                    } else {
+                        const card = document.querySelector(`.product-card[data-id="${CSS.escape(String(productId))}"]`);
+                        card?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                });
+            });
         });
 
         return div;
@@ -635,6 +690,10 @@ class MVCart {
 // Initialize cart when DOM is ready
 // ================================================
 function initializeMVCart() {
+    const comboThumbStyles = document.createElement('style');
+    comboThumbStyles.textContent = "\n/* Miniaturas de productos dentro de combos del carrito */\n.cart-combo__product { position: relative; }\n.cart-combo__product-link { display: flex; flex-direction: column; align-items: center; color: inherit; text-decoration: none; cursor: pointer; }\n.cart-combo__product-link:focus-visible { outline: 2px solid #8f0000; outline-offset: 3px; border-radius: 8px; }\n.cart-combo__product-remove { position: absolute; top: 4px; right: 4px; z-index: 2; display: flex; align-items: center; justify-content: center; width: 25px; height: 25px; padding: 0; border: 0; border-radius: 50%; background: #8f0000; color: #fff; box-shadow: 0 2px 7px rgba(0,0,0,.22); cursor: pointer; }\n.cart-combo__product-remove:hover { background: #6f0000; }\n.cart-combo__product-remove svg { width: 14px; height: 14px; stroke: currentColor; }\n";
+    document.head.appendChild(comboThumbStyles);
+
     if (window.mvCart) return;
     mvCart = new MVCart();
     window.mvCart = mvCart;
