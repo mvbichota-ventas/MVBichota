@@ -5898,18 +5898,46 @@ html[data-theme="dark"] body .product-card .product-card__footer > button.produc
     min-width: 120px !important;
   }
 }
-/* Ajusta 'producto-imagen-contenedor' por la clase real de tu contenedor */
-.producto-imagen-contenedor {
-    width: 100%;
-    max-width: 400px; /* Ajusta este valor al tamaño deseado */
-    height: auto;
-    aspect-ratio: 1 / 1; /* Mantiene una proporción cuadrada */
-    margin: 0 auto; /* Centra el contenedor */
-    overflow: hidden; /* Evita que la imagen se desborde */
+ 
+/* MV BICHOTA - CORRECCION DEFINITIVA DEL TAMANO DE LA IMAGEN PRINCIPAL.
+   Este bloque queda al final para prevalecer sobre reglas anteriores de la ficha. */
+#mvProductDetailModal .mv-product-detail__main-image {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  height: 400px !important;
+  min-height: 0 !important;
+  max-height: 400px !important;
+  aspect-ratio: auto !important;
+  overflow: hidden !important;
 }
 
-.producto-imagen-contenedor img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain; /* La imagen se adapta sin recortarse ni deformarse */
+#mvProductDetailModal .mv-product-detail__main-image > #mvDetailImage {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+  object-fit: contain !important;
+  object-position: center !important;
+}
+
+@media (max-width: 700px) {
+  #mvProductDetailModal .mv-product-detail__main-image {
+    height: min(220px, 32dvh) !important;
+    min-height: 140px !important;
+    max-height: 220px !important;
+  }
+
+  #mvProductDetailModal .mv-product-detail__main-image > #mvDetailImage {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    object-fit: contain !important;
+  }
 }
