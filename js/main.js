@@ -226,6 +226,7 @@
             <div class="mv-product-detail__backdrop" data-detail-close></div>
             <section class="mv-product-detail__dialog" role="dialog" aria-modal="true" aria-labelledby="mvDetailTitle">
                 <button class="mv-product-detail__close" type="button" aria-label="Cerrar ficha" data-detail-close><i data-lucide="x"></i></button>
+                <button type="button" class="mv-product-detail__back" id="mvDetailBack"><i data-lucide="arrow-left"></i><span>Regresar</span></button>
                 <div class="mv-product-detail__layout">
                     <div class="mv-product-detail__gallery">
                         <div class="mv-product-detail__main-image"><img id="mvDetailImage" src="" alt=""></div>
@@ -246,6 +247,10 @@
                             </div>
                             <button type="button" class="mv-product-detail__add" id="mvDetailAdd"><i data-lucide="shopping-cart"></i> Agregar al carrito</button>
                         </div>
+                        <section class="mv-detail-recommendations" aria-labelledby="mvDetailRecommendationsTitle">
+                            <h3 id="mvDetailRecommendationsTitle">Comprados juntos habitualmente</h3>
+                            <div class="mv-detail-recommendations__grid" id="mvDetailRecommendations"></div>
+                        </section>
                     </div>
                 </div>
             </section>`;
@@ -257,6 +262,7 @@
             document.body.classList.remove('mv-detail-open');
         };
         modal.querySelectorAll('[data-detail-close]').forEach(el => el.addEventListener('click', close));
+        modal.querySelector('#mvDetailBack').addEventListener('click', close);
         document.addEventListener('keydown', event => {
             if (event.key === 'Escape' && modal.classList.contains('is-open')) close();
         });
@@ -363,10 +369,53 @@
         const add = document.getElementById('mvDetailAdd');
         add.disabled = !available;
         add.innerHTML = available ? '<i data-lucide="shopping-cart"></i> Agregar al carrito' : 'No disponible';
+        // Sugerencias relacionadas: priorizar productos de la misma categoría,
+        // excluir el producto actual y mostrar solo productos activos/disponibles.
+        const recommendations = document.getElementById('mvDetailRecommendations');
+        const relatedProducts = allProducts
+            .filter(item => String(item.id) !== String(product.id) && item.active !== false &&
+                item.available !== false && item.is_available !== false &&
+                !(item.stock != null && Number(item.stock) <= 0))
+            .sort((a, b) => {
+                const sameA = String(a.category || a.category_id || '') === String(product.category || '');
+                const sameB = String(b.category || b.category_id || '') === String(product.category || '');
+                return Number(sameB) - Number(sameA);
+            })
+            .slice(0, 4);
+        recommendations.innerHTML = relatedProducts.map(item => {
+            const image = item.image || item.image_url || (Array.isArray(item.images) ? item.images[0] : '');
+            return `<button type="button" class="mv-detail-recommendation" data-recommendation-id="${escapeProductText(item.id)}">
+                <img src="${escapeProductText(image)}" alt="${escapeProductText(item.name)}" loading="lazy">
+                <span class="mv-detail-recommendation__name">${escapeProductText(item.name)}</span>
+                <strong>USD ${Number(item.price || item.sale_price || 0).toFixed(2)}</strong>
+            </button>`;
+        }).join('') || '<p class="mv-detail-recommendations__empty">No hay sugerencias disponibles en este momento.</p>';
+        recommendations.querySelectorAll('[data-recommendation-id]').forEach(button => {
+            button.addEventListener('click', () => openProductDetail(button.dataset.recommendationId));
+        });
+
         const thumbs = document.getElementById('mvDetailThumbs');
         thumbs.innerHTML = '';
         thumbs.hidden = true;
 
+        if (!document.getElementById('mvDetailExtraStyles')) {
+            const extraStyles = document.createElement('style');
+            extraStyles.id = 'mvDetailExtraStyles';
+            extraStyles.textContent = `
+                .mv-product-detail__back { display:inline-flex; align-items:center; gap:8px; margin:0 0 14px; padding:9px 14px; border:1px solid #8f0000; border-radius:9px; background:#fff; color:#8f0000; font-weight:700; cursor:pointer; }
+                .mv-product-detail__back svg { width:18px; height:18px; }
+                .mv-detail-recommendations { grid-column:1/-1; margin-top:22px; }
+                .mv-detail-recommendations h3 { margin:0 0 12px; font-size:1.05rem; color:#252525; }
+                .mv-detail-recommendations__grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+                .mv-detail-recommendation { min-width:0; padding:9px; border:1px solid #eee; border-radius:10px; background:#fff; color:#222; text-align:left; cursor:pointer; display:flex; flex-direction:column; gap:6px; }
+                .mv-detail-recommendation img { width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:7px; background:#f5f5f5; }
+                .mv-detail-recommendation__name { font-size:.82rem; line-height:1.25; min-height:2.1em; }
+                .mv-detail-recommendation strong { color:#8f0000; font-size:.82rem; }
+                .mv-detail-recommendations__empty { color:#777; font-size:.9rem; }
+                @media(max-width:600px) { .mv-detail-recommendations__grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+            `;
+            document.head.appendChild(extraStyles);
+        }
         modal.classList.add('is-open');
         modal.setAttribute('aria-hidden', 'false');
         document.body.classList.add('mv-detail-open');
