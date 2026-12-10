@@ -2690,3 +2690,10 @@ html[data-theme="dark"] .combo-selector :focus-visible { outline:3px solid #f2ce
         min-width: 40px !important;
     }
 }
+
+/* El contador queda sobre el lado izquierdo del botón, junto al logo de MV Bichota. */
+.combo-fab__badge {
+    top: 6px;
+    left: 42px;
+    right: auto;
+}
