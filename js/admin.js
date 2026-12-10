@@ -94,8 +94,12 @@ function orderDetailMarkup(order,items){
  };
  const itemsHtml=(items||[]).map(item=>{
   const nested=item.item_type==='combo_item',quantity=Math.max(0,Number(item.quantity)||0);
-  const product=products.find(p=>String(p.id)===String(item.product_id));
-  const unit=product?.unit||'';
+  // Prioriza la relación por ID; algunos pedidos antiguos pueden tener product_id vacío,
+  // por lo que usamos el nombre guardado como respaldo para recuperar la unidad del catálogo.
+  const normalizedName=String(item.product_name||'').replace(/^↳\\s*/,'').trim().toLocaleLowerCase('es');
+  const product=products.find(p=>item.product_id&&String(p.id)===String(item.product_id))
+      ||products.find(p=>String(p.name||'').trim().toLocaleLowerCase('es')===normalizedName);
+  const unit=item.unit||product?.unit||'';
   const quantityText=unit?quantity+' '+pluralUnit(unit,quantity):String(quantity);
   return '<article class="order-product-row '+(nested?'is-combo-child':'')+'"><div class="order-product-image">'+(item.product_image?'<img src="'+esc(item.product_image)+'" alt="">':'<span>📦</span>')+'</div><div class="order-product-copy"><strong>'+(nested?'<span class="order-child-arrow">↳</span> ':'')+esc(item.product_name)+'</strong><small>'+(nested?'Incluido en combo · ':'Cantidad: ')+quantityText+'</small>'+(nested?'<small class="order-included-note">Precio referencial, no se suma al total del combo</small>':'<small>'+esc(item.item_type||'producto')+'</small>')+'</div><div class="order-product-prices"><strong>'+money(item.line_total)+'</strong><small>'+money(item.unit_price)+' c/u</small></div></article>';
  }).join('');
