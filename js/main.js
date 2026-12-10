@@ -414,11 +414,54 @@
                 .mv-detail-recommendation strong { color:#8f0000; font-size:.82rem; }
                 .mv-detail-recommendations__empty { color:#777; font-size:.9rem; }
                 @media(max-width:600px) {
-                    .mv-detail-recommendations { margin-top:4px; padding-top:14px; }
-                    .mv-detail-recommendations h3 { font-size:1rem; line-height:1.3; }
-                    .mv-detail-recommendations__grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
-                    .mv-detail-recommendation { padding:7px; }
-                    .mv-detail-recommendation__name, .mv-detail-recommendation strong { font-size:.78rem; }
+                    .mv-detail-recommendations { margin-top:4px; padding-top:16px; }
+                    .mv-detail-recommendations h3 {
+                        margin:0 0 12px;
+                        font-size:clamp(1.1rem, 4vw, 1.3rem);
+                        line-height:1.25;
+                        font-weight:800;
+                    }
+                    .mv-detail-recommendations__grid {
+                        display:flex;
+                        flex-wrap:nowrap;
+                        gap:12px;
+                        overflow-x:auto;
+                        overflow-y:hidden;
+                        padding:2px 2px 10px;
+                        margin-right:-2px;
+                        scroll-snap-type:x mandatory;
+                        -webkit-overflow-scrolling:touch;
+                        overscroll-behavior-x:contain;
+                        scrollbar-width:thin;
+                    }
+                    .mv-detail-recommendation {
+                        flex:0 0 142px;
+                        width:142px;
+                        min-width:142px;
+                        padding:8px;
+                        gap:7px;
+                        border-radius:12px;
+                        scroll-snap-align:start;
+                    }
+                    .mv-detail-recommendation img {
+                        width:100%;
+                        height:104px;
+                        min-height:104px;
+                        aspect-ratio:auto;
+                        object-fit:contain;
+                        padding:4px;
+                        box-sizing:border-box;
+                    }
+                    .mv-detail-recommendation__name {
+                        min-height:2.5em;
+                        font-size:.78rem;
+                        line-height:1.25;
+                        display:-webkit-box;
+                        -webkit-box-orient:vertical;
+                        -webkit-line-clamp:2;
+                        overflow:hidden;
+                    }
+                    .mv-detail-recommendation strong { font-size:.8rem; }
                 }
             `;
             document.head.appendChild(extraStyles);
