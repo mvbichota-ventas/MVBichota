@@ -332,9 +332,14 @@ class MVCart {
 
         // Click outside to close
         document.addEventListener('click', (e) => {
-            if (this.sidebar.classList.contains('open') && 
-                !this.sidebar.contains(e.target) && 
-                !e.target.closest('.cart-btn')) {
+            // Algunos controles actualizan el carrito y reconstruyen su contenido
+            // antes de que el evento llegue al documento. composedPath conserva
+            // la ruta original y evita interpretar ese clic interno como externo.
+            const eventPath = typeof e.composedPath === 'function' ? e.composedPath() : [];
+            const clickedInsideSidebar = eventPath.includes(this.sidebar) || this.sidebar.contains(e.target);
+            const clickedCartButton = e.target instanceof Element && e.target.closest('.cart-btn');
+
+            if (this.sidebar.classList.contains('open') && !clickedInsideSidebar && !clickedCartButton) {
                 this.closeCart();
             }
         });
@@ -471,11 +476,15 @@ class MVCart {
         `;
 
         // Event listeners
-        div.querySelector('.qty-minus').addEventListener('click', () => {
+        div.querySelector('.qty-minus').addEventListener('click', (event) => {
+            event.preventDefault();
+            event.stopPropagation();
             this.updateItemQuantity(item.id, item.quantity - 1);
         });
 
-        div.querySelector('.qty-plus').addEventListener('click', () => {
+        div.querySelector('.qty-plus').addEventListener('click', (event) => {
+            event.preventDefault();
+            event.stopPropagation();
             this.updateItemQuantity(item.id, item.quantity + 1);
         });
 
