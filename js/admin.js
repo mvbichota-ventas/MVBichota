@@ -82,7 +82,10 @@ function orderDetailMarkup(order,items){
  let match;while((match=pattern.exec(notes))!==null){fields.push({label:match[1],value:match[2].trim()||'—'});}
  const info=fields.length?fields.map(f=>'<div class="order-info-item"><small>'+esc(f.label)+'</small><strong>'+esc(f.value)+'</strong></div>').join(''):'<p class="order-notes-plain">'+esc(notes||'Sin información adicional').replace(/\n/g,'<br>')+'</p>';
  const pluralUnit=(unit,quantity)=>{
-  const value=String(unit||'').trim();if(!value||quantity===1)return value;
+  const value=String(unit||'').trim().toLowerCase();if(!value)return value;
+  const names={unidad:['unidad','unidades'],libra:['libra','libras'],lb:['libra','libras'],lbs:['libra','libras'],kg:['kilogramo','kilogramos'],kilogramo:['kilogramo','kilogramos'],gramo:['gramo','gramos'],g:['gramo','gramos'],gr:['gramo','gramos'],litro:['litro','litros'],l:['litro','litros'],ml:['mililitro','mililitros'],pieza:['pieza','piezas'],paquete:['paquete','paquetes'],caja:['caja','cajas'],botella:['botella','botellas'],cubeta:['cubeta','cubetas'],saco:['saco','sacos'],bolsa:['bolsa','bolsas'],docena:['docena','docenas'],galón:['galón','galones'],galon:['galón','galones'],metro:['metro','metros'],par:['par','pares']};
+  if(names[value])return names[value][quantity===1?0:1];
+  if(quantity===1)return value;
   const match=value.match(/^([a-záéíóúñ]+)(.*)$/i);if(!match)return value;
   const word=match[1],tail=match[2];
   if(/^(kg|g|gr|ml|l|lb|lbs|oz|cm|m)$/i.test(word)||/s$/i.test(word))return value;

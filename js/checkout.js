@@ -2,6 +2,14 @@
  * MV Bichota - Checkout System
  */
 
+function checkoutQuantityWithUnit(quantity, unit) {
+    const value = String(unit || 'unidad').trim().toLowerCase();
+    const count = Number(quantity) || 0;
+    const names = { unidad:['unidad','unidades'], libra:['libra','libras'], lb:['libra','libras'], lbs:['libra','libras'], kg:['kilogramo','kilogramos'], kilogramo:['kilogramo','kilogramos'], gramo:['gramo','gramos'], g:['gramo','gramos'], gr:['gramo','gramos'], litro:['litro','litros'], l:['litro','litros'], ml:['mililitro','mililitros'], pieza:['pieza','piezas'], paquete:['paquete','paquetes'], caja:['caja','cajas'], botella:['botella','botellas'], cubeta:['cubeta','cubetas'], saco:['saco','sacos'], bolsa:['bolsa','bolsas'], docena:['docena','docenas'], galón:['galón','galones'], galon:['galón','galones'], metro:['metro','metros'], par:['par','pares'] };
+    const pair = names[value] || [value, value.endsWith('s') ? value : value + 's'];
+    return count + ' ' + (count === 1 ? pair[0] : pair[1]);
+}
+
 class Checkout {
     constructor() {
         this.selectedPaymentMethod = null;
@@ -118,7 +126,7 @@ class Checkout {
                 <img src="${item.image}" alt="${item.name}" class="order-item__image">
                 <div class="order-item__info">
                     <h4 class="order-item__name">${item.name}</h4>
-                    <p class="order-item__quantity">Cantidad: ${item.quantity}</p>
+                    <p class="order-item__quantity">Cantidad: ${checkoutQuantityWithUnit(item.quantity, item.unit)}</p>
                 </div>
                 <span class="order-item__price">$${(item.price * item.quantity).toFixed(2)}</span>
             `;
@@ -183,7 +191,7 @@ class Checkout {
 
                 const quantity = document.createElement('span');
                 quantity.className = 'order-item__combo-product-quantity';
-                quantity.textContent = 'x' + Math.max(1, Number(component.quantity) || 1);
+                quantity.textContent = checkoutQuantityWithUnit(Math.max(1, Number(component.quantity) || 1), component.unit);
 
                 card.append(image, name, quantity);
                 products.appendChild(card);

@@ -6,6 +6,14 @@
 // Global cart instance
 let mvCart = null;
 
+function mvFormatQuantityUnit(quantity, unit) {
+    const value = String(unit || 'unidad').trim().toLowerCase();
+    const count = Number(quantity) || 0;
+    const names = { unidad:['unidad','unidades'], libra:['libra','libras'], lb:['libra','libras'], lbs:['libra','libras'], kg:['kilogramo','kilogramos'], kilogramo:['kilogramo','kilogramos'], gramo:['gramo','gramos'], g:['gramo','gramos'], gr:['gramo','gramos'], litro:['litro','litros'], l:['litro','litros'], ml:['mililitro','mililitros'], pieza:['pieza','piezas'], paquete:['paquete','paquetes'], caja:['caja','cajas'], botella:['botella','botellas'], cubeta:['cubeta','cubetas'], saco:['saco','sacos'], bolsa:['bolsa','bolsas'], docena:['docena','docenas'], galón:['galón','galones'], galon:['galón','galones'], metro:['metro','metros'], par:['par','pares'] };
+    const pair = names[value] || [value, value.endsWith('s') ? value : value + 's'];
+    return count + ' ' + (count === 1 ? pair[0] : pair[1]);
+}
+
 class MVCart {
     constructor() {
         this.storageKey = 'mvbichota_cart';
@@ -56,6 +64,7 @@ class MVCart {
         if (existingIndex > -1) {
             this.cart.items[existingIndex].quantity += quantity;
             if (product.priceCup != null) this.cart.items[existingIndex].priceCup = Number(product.priceCup);
+            if (product.unit) this.cart.items[existingIndex].unit = product.unit;
         } else {
             this.cart.items.push({
                 id: product.id,
@@ -652,7 +661,7 @@ class MVCart {
         if (this.cart.items.length > 0) {
             message += `\n*Productos:*\n`;
             this.cart.items.forEach(item => {
-                message += `- ${item.name} x${item.quantity} ($${(item.price * item.quantity).toFixed(2)})\n`;
+                message += `- ${item.name}: ${mvFormatQuantityUnit(item.quantity, item.unit)} (${(item.price * item.quantity).toFixed(2)})\n`;
             });
         }
         
@@ -661,7 +670,7 @@ class MVCart {
             this.cart.combos.forEach(combo => {
                 message += `\n📦 ${combo.name}:\n`;
                 combo.items.forEach(item => {
-                    message += `  - ${item.name} x${item.quantity}\n`;
+                    message += `  - ${item.name}: ${mvFormatQuantityUnit(item.quantity, item.unit)}\n`;
                 });
                 message += `  Subtotal: $${combo.total.toFixed(2)}\n`;
             });
