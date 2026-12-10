@@ -247,11 +247,12 @@
                             </div>
                             <button type="button" class="mv-product-detail__add" id="mvDetailAdd"><i data-lucide="shopping-cart"></i> Agregar al carrito</button>
                         </div>
-                        <section class="mv-detail-recommendations" aria-labelledby="mvDetailRecommendationsTitle">
+
+                    </div>
+                                            <section class="mv-detail-recommendations" aria-labelledby="mvDetailRecommendationsTitle">
                             <h3 id="mvDetailRecommendationsTitle">Comprados juntos habitualmente</h3>
                             <div class="mv-detail-recommendations__grid" id="mvDetailRecommendations"></div>
                         </section>
-                    </div>
                 </div>
             </section>`;
         document.body.appendChild(modal);
@@ -404,7 +405,7 @@
             extraStyles.textContent = `
                 .mv-product-detail__back { display:inline-flex; align-items:center; gap:8px; margin:0 0 14px; padding:9px 14px; border:1px solid #8f0000; border-radius:9px; background:#fff; color:#8f0000; font-weight:700; cursor:pointer; }
                 .mv-product-detail__back svg { width:18px; height:18px; }
-                .mv-detail-recommendations { grid-column:1/-1; margin-top:22px; }
+                .mv-detail-recommendations { grid-column:1/-1; width:100%; min-width:0; margin-top:8px; padding-top:18px; border-top:1px solid #eee; }
                 .mv-detail-recommendations h3 { margin:0 0 12px; font-size:1.05rem; color:#252525; }
                 .mv-detail-recommendations__grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
                 .mv-detail-recommendation { min-width:0; padding:9px; border:1px solid #eee; border-radius:10px; background:#fff; color:#222; text-align:left; cursor:pointer; display:flex; flex-direction:column; gap:6px; }
@@ -412,7 +413,13 @@
                 .mv-detail-recommendation__name { font-size:.82rem; line-height:1.25; min-height:2.1em; }
                 .mv-detail-recommendation strong { color:#8f0000; font-size:.82rem; }
                 .mv-detail-recommendations__empty { color:#777; font-size:.9rem; }
-                @media(max-width:600px) { .mv-detail-recommendations__grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+                @media(max-width:600px) {
+                    .mv-detail-recommendations { margin-top:4px; padding-top:14px; }
+                    .mv-detail-recommendations h3 { font-size:1rem; line-height:1.3; }
+                    .mv-detail-recommendations__grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+                    .mv-detail-recommendation { padding:7px; }
+                    .mv-detail-recommendation__name, .mv-detail-recommendation strong { font-size:.78rem; }
+                }
             `;
             document.head.appendChild(extraStyles);
         }
