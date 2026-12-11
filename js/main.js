@@ -266,11 +266,14 @@
                         </div>
 
                     </div>
-                                            <section class="mv-detail-recommendations" aria-labelledby="mvDetailRecommendationsTitle">
-                            <h3 id="mvDetailRecommendationsTitle">Comprados juntos habitualmente</h3>
-                            <div class="mv-detail-recommendations__grid" id="mvDetailRecommendations"></div>
-                        </section>
                 </div>
+                <section class="mv-detail-recommendations" aria-labelledby="mvDetailRecommendationsTitle">
+                    <div class="mv-detail-recommendations__header">
+                        <h3 id="mvDetailRecommendationsTitle">Comprados juntos habitualmente</h3>
+                        <p>También podrían interesarte</p>
+                    </div>
+                    <div class="mv-detail-recommendations__grid" id="mvDetailRecommendations" aria-live="polite"></div>
+                </section>
             </section>`;
         document.body.appendChild(modal);
 
@@ -387,38 +390,38 @@
         const add = document.getElementById('mvDetailAdd');
         add.disabled = !available;
         add.innerHTML = available ? '<i data-lucide="shopping-cart"></i> Agregar al carrito' : 'No disponible';
-        // Sugerencias relacionadas: priorizar productos de la misma categoría,
-        // excluir el producto actual y mostrar solo productos activos/disponibles.
+        // Sugerencias: priorizar la categoría actual y excluir productos ocultos o agotados.
         const recommendations = document.getElementById('mvDetailRecommendations');
-        const relatedProducts = allProducts
-            .filter(item => String(item.id) !== String(product.id) && item.active !== false &&
-                item.available !== false && item.is_available !== false &&
-                !(item.stock != null && Number(item.stock) <= 0))
-            .sort((a, b) => {
-                const sameA = String(a.category || a.category_id || '') === String(product.category || '');
-                const sameB = String(b.category || b.category_id || '') === String(product.category || '');
-                return Number(sameB) - Number(sameA);
-            })
-            .slice(0, 4);
+        const currentCategory = String(product.category || product.category_id || '');
+        const currentId = String(product.id || product.dbId || product.legacy_id || product.slug || '');
+        const relatedProducts = allProducts.filter(item => {
+            const id = String(item.id || item.dbId || item.legacyId || item.legacy_id || item.slug || '');
+            return id && id !== currentId && item.active !== false && item.is_active !== false &&
+                item.available !== false && item.is_available !== false && (item.stock == null || Number(item.stock) > 0);
+        }).sort((a, b) => {
+            const ca = String(a.category || a.category_id || ''), cb = String(b.category || b.category_id || '');
+            return Number(cb === currentCategory) - Number(ca === currentCategory);
+        }).slice(0, 8);
         recommendations.innerHTML = relatedProducts.map(item => {
             const image = item.image || item.image_url || (Array.isArray(item.images) ? item.images[0] : '');
-            const itemName = escapeProductText(item.name);
-            return `<button type="button" class="mv-detail-recommendation" data-recommendation-id="${escapeProductText(item.id)}" aria-label="Ver sugerencia: ${itemName}">
-                <img src="${escapeProductText(image)}" alt="" loading="lazy" aria-hidden="true">
-                <span class="mv-detail-recommendation__name">${itemName}</span>
-                <span class="mv-detail-recommendation__footer">
-                    <strong>USD ${Number(item.price || item.sale_price || 0).toFixed(2)}</strong>
-                    <span class="mv-detail-recommendation__plus" aria-hidden="true">+</span>
-                </span>
-            </button>`;
+            const name = escapeProductText(item.name || item.product_name || 'Producto');
+            const id = item.id || item.dbId || item.legacyId || item.legacy_id || item.slug;
+            const price = Number(item.price != null ? item.price : item.sale_price) || 0;
+            return '<button type="button" class="mv-detail-recommendation" data-recommendation-id="' + escapeProductText(id) + '" aria-label="Ver producto: ' + name + '">' +
+                '<img src="' + escapeProductText(image || '') + '" alt="" loading="lazy" aria-hidden="true">' +
+                '<span class="mv-detail-recommendation__name">' + name + '</span>' +
+                '<span class="mv-detail-recommendation__footer"><strong>USD ' + price.toFixed(2) + '</strong><span class="mv-detail-recommendation__plus" aria-hidden="true">+</span></span></button>';
         }).join('') || '<p class="mv-detail-recommendations__empty">No hay sugerencias disponibles en este momento.</p>';
-        recommendations.querySelectorAll('[data-recommendation-id]').forEach(button => {
-            button.addEventListener('click', () => openProductDetail(button.dataset.recommendationId));
-        });
-
+        recommendations.onclick = event => {
+            const button = event.target.closest('[data-recommendation-id]');
+            if (button) openProductDetail(button.dataset.recommendationId);
+        };
         const thumbs = document.getElementById('mvDetailThumbs');
         thumbs.innerHTML = '';
         thumbs.hidden = true;
+
+        const dialog = modal.querySelector('.mv-product-detail__dialog');
+        if (dialog) dialog.scrollTop = 0;
 
         modal.classList.add('is-open');
         modal.setAttribute('aria-hidden', 'false');
