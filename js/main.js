@@ -839,28 +839,23 @@
     // Search
     // ================================================
     function initSearch() {
-        // Un único buscador: el del catálogo, situado inmediatamente después
-        // de las categorías. Los resultados se muestran en la cuadrícula normal.
-        const catalogInput = document.getElementById('catalogSearchInput');
-        const catalogClear = document.getElementById('catalogSearchClear');
-        if (!catalogInput || catalogInput.dataset.mvSearchBound === 'true') return;
-
-        catalogInput.dataset.mvSearchBound = 'true';
-        catalogInput.addEventListener('input', function () {
-            currentSearchQuery = this.value.trim();
-            if (catalogClear) catalogClear.hidden = !currentSearchQuery;
-            renderProducts();
-        });
-
-        if (catalogClear) catalogClear.addEventListener('click', function () {
-            catalogInput.value = '';
-            currentSearchQuery = '';
-            catalogClear.hidden = true;
-            renderProducts();
-            catalogInput.focus();
+        const toggle = document.getElementById('searchToggle');
+        const overlay = document.getElementById('searchOverlay');
+        const closeBtn = document.getElementById('searchClose');
+        const input = document.getElementById('searchInput');
+        if (!toggle || !overlay || !input || toggle.dataset.mvSearchBound === 'true') return;
+        const openSearch = () => { overlay.classList.add('active'); overlay.setAttribute('aria-hidden', 'false'); window.setTimeout(() => input.focus(), 50); };
+        const closeSearch = () => { overlay.classList.remove('active'); overlay.setAttribute('aria-hidden', 'true'); };
+        toggle.dataset.mvSearchBound = 'true';
+        toggle.addEventListener('click', openSearch);
+        closeBtn?.addEventListener('click', closeSearch);
+        overlay.addEventListener('click', event => { if (event.target === overlay) closeSearch(); });
+        input.addEventListener('input', () => renderSearchResults(input.value.trim()));
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && overlay.classList.contains('active')) closeSearch();
+            if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); openSearch(); }
         });
     }
-
     function renderSearchResults(query) {
         const container = document.getElementById('searchResults');
         if (!container) return;
@@ -912,12 +907,10 @@
                 const catId = this.dataset.category;
                 const productId = this.dataset.productId;
 
-                // Close search overlay
+                // Close search overlay and clear previous category-search state.
                 const overlay = document.getElementById('searchOverlay');
-                if (overlay) {
-                    overlay.classList.remove('active');
-                    overlay.setAttribute('aria-hidden', 'true');
-                }
+                if (overlay) { overlay.classList.remove('active'); overlay.setAttribute('aria-hidden', 'true'); }
+                currentSearchQuery = '';
 
                 // Apply category, then scroll to the exact matching product card.
                 setCatalogCategory(catId);
