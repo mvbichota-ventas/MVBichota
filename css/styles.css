@@ -6458,3 +6458,87 @@ html[data-theme="dark"] body .product-card .product-card__footer > button.produc
   }
 }
 
+
+
+/* Buscador fijo del catálogo: siempre debajo de las categorías y del selector. */
+.catalog__search-inline {
+    width: 100%;
+    margin: 12px 0 18px;
+}
+.catalog__search-inline-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 48px;
+    border: 1px solid var(--color-border, #e7dfe1);
+    border-radius: 12px;
+    background: var(--color-bg, #fff);
+    color: var(--color-text, #302629);
+    box-shadow: 0 2px 8px rgba(35, 12, 18, .05);
+}
+.catalog__search-inline-wrap > svg {
+    width: 19px;
+    height: 19px;
+    margin-left: 15px;
+    flex: 0 0 auto;
+    color: var(--color-primary, #850013);
+}
+.catalog__search-input {
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+    padding: 10px 12px;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 15px;
+    box-shadow: none;
+}
+.catalog__search-input:focus {
+    outline: none;
+    box-shadow: none;
+}
+.catalog__search-inline-wrap:focus-within {
+    border-color: var(--color-primary, #850013);
+    box-shadow: 0 0 0 3px rgba(133, 0, 19, .10);
+}
+.catalog__search-clear {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    margin-right: 4px;
+    flex: 0 0 40px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--color-text-light, #806f73);
+    cursor: pointer;
+}
+.catalog__search-clear[hidden] { display: none !important; }
+@media (max-width: 768px) {
+    .catalog__filters {
+        display: flex;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        overflow-y: hidden;
+        width: 100%;
+        max-width: 100%;
+        gap: 8px;
+        padding: 4px 2px 10px;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-x;
+    }
+    .catalog__filters::-webkit-scrollbar { display: none; }
+    .catalog__filter { flex: 0 0 auto; white-space: nowrap; }
+    .catalog__search-inline { margin: 10px 0 16px; }
+}
+html[data-theme="dark"] .catalog__search-inline-wrap {
+    background: var(--color-bg-alt, #2b2225);
+    border-color: var(--color-border, #514146);
+    color: var(--color-text, #f7eeee);
+}
