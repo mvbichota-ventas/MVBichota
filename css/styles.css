@@ -5673,16 +5673,30 @@ html[data-theme="dark"] body .product-card .product-card__footer > button.produc
 }
 
 
-/* Filtros principales del catálogo: siempre accesibles al desplazarse */
-.catalog__filters {
+/* Filtros principales del catálogo: mantienen su espacio en el flujo y
+   quedan accesibles al desplazarse, sin cubrir la primera fila de productos. */
+#catalogo .catalog__controls {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 1.25rem;
+}
+
+#catalogo .catalog__filters {
     position: sticky;
     top: var(--header-height-scrolled, 64px);
     z-index: calc(var(--z-sticky, 200) - 1);
+    display: flex;
+    align-items: center;
     align-self: flex-start;
+    flex: 0 1 auto;
     width: fit-content;
     max-width: 100%;
+    min-height: 44px;
+    box-sizing: border-box;
+    margin: 0;
     padding: 10px 12px;
-    margin-inline: -12px;
     border-radius: 0 0 14px 14px;
     background: var(--color-bg);
     box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
@@ -5690,9 +5704,23 @@ html[data-theme="dark"] body .product-card .product-card__footer > button.produc
 }
 
 @media (max-width: 768px) {
-    .catalog__filters {
+    #catalogo .catalog__controls {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
+        gap: 12px;
+        margin-bottom: 1.25rem;
+    }
+
+    #catalogo .catalog__filters {
+        position: sticky;
+        top: var(--header-height-scrolled, 64px);
         align-self: stretch;
-        width: calc(100% + 24px);
+        flex: 0 0 auto;
+        width: 100%;
+        max-width: 100%;
+        min-height: 48px;
         flex-wrap: nowrap;
         overflow-x: auto;
         overflow-y: hidden;
@@ -5700,10 +5728,28 @@ html[data-theme="dark"] body .product-card .product-card__footer > button.produc
         -webkit-overflow-scrolling: touch;
         padding: 10px 12px 12px;
         gap: 8px;
+        box-sizing: border-box;
     }
 
-    .catalog__filters .catalog__filter {
+    #catalogo .catalog__filters .catalog__filter {
         flex: 0 0 auto;
+        white-space: nowrap;
+    }
+
+    #catalogo .catalog__sort {
+        position: relative;
+        flex: 0 0 auto;
+        width: 100%;
+    }
+
+    #catalogo .catalog__count {
+        position: relative;
+        margin-top: 0;
+    }
+
+    #catalogo .products__grid {
+        position: relative;
+        clear: both;
     }
 }
 
