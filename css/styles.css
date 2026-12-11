@@ -6911,3 +6911,99 @@ html[data-theme="dark"] .catalog__search-inline-wrap {
     padding: 4px !important;
   }
 }
+
+
+/* MV BICHOTA — asegurar ficha de producto realmente a pantalla completa.
+   Selectores con ID para prevalecer sobre estilos anteriores del modal.
+   No altera el diseño de escritorio ni tabletas. */
+@media (max-width: 768px) {
+  #mvProductDetailModal.mv-product-detail {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    min-height: 100dvh !important;
+    max-height: 100dvh !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+    align-items: stretch !important;
+    justify-content: stretch !important;
+  }
+
+  #mvProductDetailModal .mv-product-detail__dialog {
+    position: relative !important;
+    inset: auto !important;
+    display: flex !important;
+    flex: 1 1 100% !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    min-height: 100dvh !important;
+    max-height: 100dvh !important;
+    margin: 0 !important;
+    padding-top: max(8px, env(safe-area-inset-top)) !important;
+    padding-right: max(12px, env(safe-area-inset-right)) !important;
+    padding-bottom: max(8px, env(safe-area-inset-bottom)) !important;
+    padding-left: max(12px, env(safe-area-inset-left)) !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-sizing: border-box !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #mvProductDetailModal .mv-product-detail__layout {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    gap: 9px !important;
+    margin: 0 !important;
+  }
+
+  #mvProductDetailModal .mv-product-detail__gallery,
+  #mvProductDetailModal .mv-product-detail__info,
+  #mvProductDetailModal .mv-detail-recommendations {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  #mvProductDetailModal .mv-product-detail__main-image {
+    width: 100% !important;
+    height: clamp(150px, 24dvh, 210px) !important;
+    min-height: 150px !important;
+    max-height: 210px !important;
+    margin: 0 auto !important;
+    overflow: hidden !important;
+  }
+
+  #mvProductDetailModal #mvDetailImage {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    object-fit: contain !important;
+    object-position: center !important;
+  }
+
+  #mvProductDetailModal .mv-detail-recommendations__grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    overflow: visible !important;
+  }
+}
