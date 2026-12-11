@@ -238,8 +238,10 @@
         modal.innerHTML = `
             <div class="mv-product-detail__backdrop" data-detail-close></div>
             <section class="mv-product-detail__dialog" role="dialog" aria-modal="true" aria-labelledby="mvDetailTitle">
-                <button class="mv-product-detail__close" type="button" aria-label="Cerrar ficha" data-detail-close><i data-lucide="x"></i></button>
-                <button type="button" class="mv-product-detail__back" id="mvDetailBack"><i data-lucide="arrow-left"></i><span>Regresar</span></button>
+                <div class="mv-product-detail__toolbar">
+                    <button type="button" class="mv-product-detail__back" id="mvDetailBack"><i data-lucide="arrow-left"></i><span>Regresar</span></button>
+                    <button class="mv-product-detail__close" type="button" aria-label="Cerrar ficha" data-detail-close><i data-lucide="x"></i></button>
+                </div>
                 <div class="mv-product-detail__layout">
                     <div class="mv-product-detail__gallery">
                         <div class="mv-product-detail__main-image"><img id="mvDetailImage" src="" alt=""></div>
@@ -426,55 +428,54 @@
                 .mv-detail-recommendation__name { font-size:.82rem; line-height:1.25; min-height:2.1em; }
                 .mv-detail-recommendation strong { color:#8f0000; font-size:.82rem; }
                 .mv-detail-recommendations__empty { color:#777; font-size:.9rem; }
-                @media(max-width:600px) {
-                    .mv-detail-recommendations { margin-top:4px; padding-top:16px; }
-                    .mv-detail-recommendations h3 {
-                        margin:0 0 12px;
-                        font-size:clamp(1.1rem, 4vw, 1.3rem);
-                        line-height:1.25;
-                        font-weight:800;
-                    }
+                @media(max-width:768px) {
+                    .mv-detail-recommendations { width:100%; min-width:0; margin:4px 0 0; padding-top:8px; }
+                    .mv-detail-recommendations h3 { margin:0 0 7px; font-size:clamp(.9rem,3.8vw,1.05rem); line-height:1.2; }
                     .mv-detail-recommendations__grid {
-                        display:flex;
-                        flex-wrap:nowrap;
-                        gap:12px;
-                        overflow-x:auto;
-                        overflow-y:hidden;
-                        padding:2px 2px 10px;
-                        margin-right:-2px;
-                        scroll-snap-type:x mandatory;
-                        -webkit-overflow-scrolling:touch;
-                        overscroll-behavior-x:contain;
-                        scrollbar-width:thin;
+                        display:grid;
+                        grid-template-columns:repeat(3,minmax(0,1fr));
+                        gap:7px;
+                        width:100%;
+                        min-width:0;
+                        padding:0;
+                        margin:0;
+                        overflow:visible;
+                        scroll-snap-type:none;
                     }
                     .mv-detail-recommendation {
-                        flex:0 0 142px;
-                        width:142px;
-                        min-width:142px;
-                        padding:8px;
-                        gap:7px;
-                        border-radius:12px;
-                        scroll-snap-align:start;
+                        display:flex;
+                        flex:initial;
+                        flex-direction:column;
+                        width:auto;
+                        min-width:0;
+                        max-width:100%;
+                        padding:5px;
+                        gap:4px;
+                        border-radius:9px;
+                        text-align:center;
+                        overflow:hidden;
                     }
                     .mv-detail-recommendation img {
                         width:100%;
-                        height:104px;
-                        min-height:104px;
-                        aspect-ratio:auto;
+                        height:clamp(54px,10dvh,76px);
+                        min-height:0;
+                        aspect-ratio:1/1;
                         object-fit:contain;
-                        padding:4px;
+                        padding:2px;
                         box-sizing:border-box;
                     }
                     .mv-detail-recommendation__name {
-                        min-height:2.5em;
-                        font-size:.78rem;
-                        line-height:1.25;
+                        min-height:0;
+                        max-width:100%;
+                        font-size:clamp(.62rem,2.7vw,.74rem);
+                        line-height:1.18;
                         display:-webkit-box;
                         -webkit-box-orient:vertical;
                         -webkit-line-clamp:2;
                         overflow:hidden;
+                        overflow-wrap:anywhere;
                     }
-                    .mv-detail-recommendation strong { font-size:.8rem; }
+                    .mv-detail-recommendation strong { font-size:.68rem; }
                 }
             `;
             document.head.appendChild(extraStyles);
