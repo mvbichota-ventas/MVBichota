@@ -5684,9 +5684,9 @@ html[data-theme="dark"] body .product-card .product-card__footer > button.produc
 }
 
 #catalogo .catalog__filters {
-    position: sticky;
-    top: var(--header-height-scrolled, 64px);
-    z-index: calc(var(--z-sticky, 200) - 1);
+    position: relative;
+    top: auto;
+    z-index: 1;
     display: flex;
     align-items: center;
     align-self: flex-start;
@@ -5714,8 +5714,9 @@ html[data-theme="dark"] body .product-card .product-card__footer > button.produc
     }
 
     #catalogo .catalog__filters {
-        position: sticky;
-        top: var(--header-height-scrolled, 64px);
+        position: relative;
+        top: auto;
+        z-index: 1;
         align-self: stretch;
         flex: 0 0 auto;
         width: 100%;
@@ -6541,4 +6542,31 @@ html[data-theme="dark"] .catalog__search-inline-wrap {
     background: var(--color-bg-alt, #2b2225);
     border-color: var(--color-border, #514146);
     color: var(--color-text, #f7eeee);
+}
+
+
+/* Buscador único del catálogo: queda debajo de las categorías y nunca
+   comparte una capa sticky que pueda tapar los resultados en móvil. */
+#catalogo .catalog__search-inline {
+    position: relative;
+    z-index: 2;
+    display: block;
+    width: 100%;
+    min-width: 0;
+    margin: 0 0 14px;
+}
+#catalogo .catalog__controls {
+    position: relative;
+    z-index: auto;
+}
+#catalogo .catalog__filters {
+    z-index: 1;
+}
+#catalogo .catalog__sort {
+    position: relative;
+    z-index: 1;
+}
+#catalogo .products__grid {
+    position: relative;
+    z-index: 0;
 }
