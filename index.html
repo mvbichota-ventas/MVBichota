@@ -56,7 +56,7 @@
     <script defer src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
 
     <!-- CSS -->
-    <link rel="stylesheet" href="css/styles.css?v=20261210-catalog-search-below-categories1">
+    <link rel="stylesheet" href="css/styles.css?v=20261210-single-search-layer-fix1">
     <link rel="stylesheet" href="css/mobile-navigation.css?v=20261210-whatsapp-uploaded-icon1">
     <link rel="stylesheet" href="css/hero-banner.css">
     <link rel="stylesheet" href="css/combo-bar.css?v=combo-count-badge-left-20261210">
@@ -98,22 +98,12 @@
                 </nav>
                 <div class="header__actions">
                     <button class="theme-toggle" type="button" data-theme-toggle aria-label="Activar modo oscuro"><span aria-hidden="true">☾</span><span class="theme-toggle__label">Modo oscuro</span></button>
-                    <button class="icon-btn" aria-label="Buscar productos" id="searchToggle"><i data-lucide="search"></i></button>
                     <button class="icon-btn cart-btn" aria-label="Carrito de compras" id="cartBtn"><i data-lucide="shopping-cart"></i><span class="cart-count" id="cartCount">0</span></button>
                 </div>
                 <button class="header__hamburger" id="hamburgerBtn" aria-label="Abrir menú" aria-expanded="false"><span></span><span></span><span></span></button>
             </div>
         </div>
     </header>
-
-    <!-- Search Overlay -->
-    <div class="search-overlay" id="searchOverlay" role="dialog" aria-label="Buscar productos" aria-hidden="true">
-        <div class="search-overlay__container">
-            <div class="search-overlay__header"><h2 class="search-overlay__title">Buscar productos</h2><button class="search-overlay__close" id="searchClose" aria-label="Cerrar búsqueda"><i data-lucide="x"></i></button></div>
-            <div class="search-overlay__input-wrap"><i data-lucide="search"></i><input type="text" class="search-overlay__input" id="searchInput" placeholder="Escribe el nombre de un producto..." autocomplete="off"></div>
-            <div class="search-overlay__results" id="searchResults"><p class="search-overlay__hint">Escribe al menos 2 caracteres para buscar</p></div>
-        </div>
-    </div>
 
     <!-- Mobile Navigation -->
     <nav class="mobile-nav" id="mobileNav" aria-label="Menú principal" aria-hidden="true">
@@ -286,7 +276,7 @@
     <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script defer src="js/supabase-config.js"></script>
     <script defer src="js/store-data.js?v=supabase-only-20261208"></script>
-    <script defer src="js/main.js?v=20261210-catalog-search-below-categories1"></script>
+    <script defer src="js/main.js?v=20261210-single-search-layer-fix1"></script>
     <script defer src="js/daily-offers.js?v=20261205-detail-description-restore2"></script>
     <script defer src="js/combo-bar.js?v=combo-total-cart-visible-20261208b"></script>
     <script defer src="js/carousel.js?v=20261205-detail-click1"></script>
