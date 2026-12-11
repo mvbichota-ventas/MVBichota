@@ -13,6 +13,7 @@
     let storeCategories = [];
     let storeBusiness = {};
     let currentCategory = 'all';
+    let currentSearchQuery = '';
     let currentSort = 'default';
     const expandedCategoryIds = new Set();
 
@@ -106,6 +107,18 @@
                     .filter(value => value != null && value !== '')
                     .some(value => selected.has(String(value)))
             );
+        }
+
+        // Búsqueda integrada debajo de las categorías.
+        if (currentSearchQuery) {
+            const query = currentSearchQuery.toLocaleLowerCase();
+            products = products.filter(product => [
+                product.name,
+                product.description,
+                getCategoryName(product.category),
+                product.brand,
+                product.unit
+            ].some(value => String(value || '').toLocaleLowerCase().includes(query)));
         }
 
         // Sort
@@ -826,6 +839,24 @@
     // Search
     // ================================================
     function initSearch() {
+        const catalogInput = document.getElementById('catalogSearchInput');
+        const catalogClear = document.getElementById('catalogSearchClear');
+        if (catalogInput && catalogInput.dataset.mvSearchBound !== 'true') {
+            catalogInput.dataset.mvSearchBound = 'true';
+            catalogInput.addEventListener('input', function () {
+                currentSearchQuery = this.value.trim();
+                if (catalogClear) catalogClear.hidden = !currentSearchQuery;
+                renderProducts();
+            });
+            if (catalogClear) catalogClear.addEventListener('click', function () {
+                catalogInput.value = '';
+                currentSearchQuery = '';
+                catalogClear.hidden = true;
+                renderProducts();
+                catalogInput.focus();
+            });
+        }
+
         const toggle = document.getElementById('searchToggle');
         const overlay = document.getElementById('searchOverlay');
         const closeBtn = document.getElementById('searchClose');
