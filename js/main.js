@@ -221,7 +221,123 @@
     }
 
 
+
+    // ================================================
+    // Premium product detail dialog
+    // ================================================
+    function escapeDetailHTML(value) {
+        return String(value ?? '').replace(/[&<>"']/g, char => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        })[char]);
+    }
+
+    function ensureProductDetailDialog() {
+        let dialog = document.getElementById('mvProductDetailDialog');
+        if (dialog) return dialog;
+        dialog = document.createElement('dialog');
+        dialog.id = 'mvProductDetailDialog';
+        dialog.className = 'mv-product-detail-dialog';
+        dialog.setAttribute('aria-label', 'Detalle del producto');
+        dialog.innerHTML = '<div class="mv-detail-shell"><header class="mv-detail-topbar"><button type="button" class="mv-detail-back" data-detail-close>← <span>Volver al catálogo</span></button><button type="button" class="mv-detail-close" data-detail-close aria-label="Cerrar">×</button></header><div class="mv-detail-content" id="mvDetailContent"></div></div>';
+        dialog.addEventListener('click', event => {
+            if (event.target === dialog || event.target.closest('[data-detail-close]')) dialog.close();
+        });
+        dialog.addEventListener('click', event => {
+            const qtyButton = event.target.closest('[data-detail-qty]');
+            if (qtyButton) {
+                const input = dialog.querySelector('#mvDetailQuantity');
+                const next = Math.max(1, Math.min(99, Number(input?.value || 1) + Number(qtyButton.dataset.detailQty)));
+                if (input) input.value = String(next);
+            }
+            const addButton = event.target.closest('[data-detail-add]');
+            if (addButton) {
+                const product = allProducts.find(item => String(item.id) === String(addButton.dataset.detailAdd));
+                if (!product || !window.mvCart || product.available === false) return;
+                const quantity = Math.max(1, Math.min(99, Number(dialog.querySelector('#mvDetailQuantity')?.value || 1)));
+                window.mvCart.addItem({
+                    id: product.id, name: product.name, price: product.price, priceCup: product.priceCup,
+                    image: product.image, category: getCategoryName(product.category), unit: product.unit || 'unidad'
+                }, quantity);
+                dialog.close();
+            }
+            const related = event.target.closest('[data-detail-product]');
+            if (related) openProductDetail(related.dataset.detailProduct);
+        });
+        document.body.appendChild(dialog);
+        return dialog;
+    }
+
+    function openProductDetail(productId) {
+        const product = allProducts.find(item => String(item.id) === String(productId));
+        if (!product) return;
+        const dialog = ensureProductDetailDialog();
+        const content = dialog.querySelector('#mvDetailContent');
+        const name = escapeDetailHTML(product.name);
+        const image = escapeDetailHTML(product.image || '');
+        const unit = escapeDetailHTML(product.unit || 'unidad');
+        const category = escapeDetailHTML(getCategoryName(product.category) || 'Producto');
+        const price = Number(product.price || 0);
+        const oldPrice = Number(product.originalPrice || 0);
+        const available = product.available !== false && Number(product.stock || 0) > 0;
+        const related = allProducts.filter(item => String(item.id) !== String(product.id) && item.available !== false &&
+            (item.category && item.category === product.category)).slice(0, 4);
+        const suggestions = related.length ? related : allProducts.filter(item =>
+            String(item.id) !== String(product.id) && item.available !== false).slice(0, 4);
+        content.innerHTML = `
+          <section class="mv-detail-product" aria-labelledby="mvDetailTitle">
+            <figure class="mv-detail-gallery"><img src="${image}" alt="${name}" decoding="async"></figure>
+            <div class="mv-detail-info">
+              <p class="mv-detail-category">${category}</p>
+              <h2 id="mvDetailTitle">${name}</h2>
+              <div class="mv-detail-price">${oldPrice > price ? '<del>USD ' + oldPrice.toFixed(2) + '</del>' : ''}<strong>USD ${price.toFixed(2)}</strong>${product.priceCup != null ? '<span>CUP ' + Number(product.priceCup).toFixed(2) + '</span>' : ''}</div>
+              <p class="mv-detail-availability ${available ? 'is-available' : 'is-unavailable'}"><span aria-hidden="true"></span>${available ? 'Disponible' : 'Agotado / No disponible'}</p>
+              <p class="mv-detail-unit">Presentación: <strong>${unit}</strong>${available && Number(product.stock) > 0 ? ' · Existencias: ' + Number(product.stock) : ''}</p>
+              <div class="mv-detail-buy">
+                <div class="mv-detail-quantity" aria-label="Cantidad">
+                  <button type="button" data-detail-qty="-1" aria-label="Disminuir cantidad">−</button>
+                  <input id="mvDetailQuantity" type="number" min="1" max="99" value="1" inputmode="numeric" aria-label="Cantidad a comprar">
+                  <button type="button" data-detail-qty="1" aria-label="Aumentar cantidad">+</button>
+                </div>
+                <button type="button" class="mv-detail-add" data-detail-add="${escapeDetailHTML(product.id)}" ${available ? '' : 'disabled'}><span aria-hidden="true">🛒</span> ${available ? 'Agregar al carrito' : 'No disponible'}</button>
+              </div>
+              ${product.description ? '<section class="mv-detail-description"><h3>Descripción</h3><p>' + escapeDetailHTML(product.description) + '</p></section>' : ''}
+            </div>
+          </section>
+          <section class="mv-detail-suggestions" aria-labelledby="mvDetailSuggestionsTitle">
+            <div class="mv-detail-suggestions-heading"><div><span>PARA COMPLETAR TU COMPRA</span><h3 id="mvDetailSuggestionsTitle">Comprados juntos habitualmente</h3></div></div>
+            ${suggestions.length ? '<div class="mv-detail-suggestions-grid">' + suggestions.map(item => `
+              <article class="mv-detail-suggestion">
+                <button type="button" class="mv-detail-suggestion-open" data-detail-product="${escapeDetailHTML(item.id)}" aria-label="Ver ${escapeDetailHTML(item.name)}">
+                  <img src="${escapeDetailHTML(item.image || '')}" alt="" loading="lazy"><span>${escapeDetailHTML(item.name)}</span>
+                </button>
+                <strong>USD ${Number(item.price || 0).toFixed(2)}</strong>
+                <button type="button" class="mv-detail-suggestion-add" data-detail-add="${escapeDetailHTML(item.id)}">Añadir</button>
+              </article>`).join('') + '</div>' : '<p class="mv-detail-no-suggestions">No hay artículos similares disponibles en este momento.</p>'}
+          </section>`;
+        if (!dialog.open) dialog.showModal();
+        document.body.classList.add('mv-detail-open');
+        dialog.addEventListener('close', () => document.body.classList.remove('mv-detail-open'), { once: true });
+    }
+
+    window.MV_openProductDetail = openProductDetail;
+
     function attachProductCardListeners() {
+        // Product card opens its detail; cart and wishlist controls retain their own actions.
+        document.querySelectorAll('.product-card').forEach(card => {
+            if (card.dataset.mvDetailBound === 'true') return;
+            card.dataset.mvDetailBound = 'true';
+            card.addEventListener('click', event => {
+                if (event.target.closest('button, a, input, select, textarea')) return;
+                openProductDetail(card.dataset.id);
+            });
+            card.querySelector('.product-card__title, .product-card__image')?.addEventListener('click', event => {
+                event.preventDefault();
+                openProductDetail(card.dataset.id);
+            });
+            card.setAttribute('tabindex', '0');
+            card.setAttribute('role', 'group');
+        });
+
         // Cart buttons
         document.querySelectorAll('.product-card__cart-btn').forEach(btn => {
             // Remove existing listeners to avoid duplicates
