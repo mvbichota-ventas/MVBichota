@@ -245,7 +245,7 @@
                 <div class="mv-product-detail__layout">
                     <div class="mv-product-detail__primary">
                     <div class="mv-product-detail__gallery">
-                        <div class="mv-product-detail__main-image"><img id="mvDetailImage" src="" alt=""></div>
+                        <div class="mv-product-detail__main-image"><img id="mvDetailImage" src="" alt=""><div class="mv-product-detail__image-fallback" id="mvDetailImageFallback" hidden><span aria-hidden="true">▧</span><strong>Imagen no disponible</strong><small>Este producto todavía no tiene una fotografía válida.</small></div></div>
                         <div class="mv-product-detail__thumbs" id="mvDetailThumbs"></div>
                     </div>
                     <div class="mv-product-detail__info">
@@ -390,9 +390,28 @@
             .map(image => image.trim()))];
         const mainImage = document.getElementById('mvDetailImage');
         const thumbs = document.getElementById('mvDetailThumbs');
-        mainImage.src = images[0] || '';
+        const imageFallback = document.getElementById('mvDetailImageFallback');
+        const showImageFallback = () => {
+            mainImage.hidden = true;
+            imageFallback.hidden = false;
+        };
+        const showMainImage = image => {
+            imageFallback.hidden = true;
+            mainImage.hidden = false;
+            mainImage.classList.remove('is-zoomed');
+            if (image) mainImage.src = image;
+            else {
+                mainImage.removeAttribute('src');
+                showImageFallback();
+            }
+        };
+        mainImage.onload = () => {
+            mainImage.hidden = false;
+            imageFallback.hidden = true;
+        };
+        mainImage.onerror = showImageFallback;
         mainImage.alt = product.name;
-        mainImage.classList.remove('is-zoomed');
+        showMainImage(images[0]);
         thumbs.innerHTML = '';
         thumbs.hidden = images.length < 2;
         images.forEach((image, index) => {
@@ -407,8 +426,7 @@
             preview.loading = 'lazy';
             thumb.appendChild(preview);
             thumb.addEventListener('click', () => {
-                mainImage.src = image;
-                mainImage.classList.remove('is-zoomed');
+                showMainImage(image);
                 thumbs.querySelectorAll('.mv-product-detail__thumb').forEach(button => {
                     const active = button === thumb;
                     button.classList.toggle('active', active);
@@ -461,11 +479,18 @@
             const name = escapeProductText(item.name || item.product_name || 'Producto');
             const id = item.id || item.dbId || item.legacyId || item.legacy_id || item.slug;
             const price = Number(item.price != null ? item.price : item.sale_price) || 0;
-            return '<button type="button" class="mv-detail-recommendation" data-recommendation-id="' + escapeProductText(id) + '" aria-label="Ver producto: ' + name + '">' +
-                '<img src="' + escapeProductText(image || '') + '" alt="" loading="lazy" aria-hidden="true">' +
+            return '<button type="button" class="mv-detail-recommendation' + (image ? '' : ' has-no-image') + '" data-recommendation-id="' + escapeProductText(id) + '" aria-label="Ver producto: ' + name + '">' +
+                '<span class="mv-detail-recommendation__image-placeholder" aria-hidden="true">Imagen no disponible</span>' +
+                (image ? '<img src="' + escapeProductText(image) + '" alt="" loading="lazy" aria-hidden="true">' : '') +
                 '<span class="mv-detail-recommendation__name">' + name + '</span>' +
                 '<span class="mv-detail-recommendation__footer"><strong>USD ' + price.toFixed(2) + '</strong><span class="mv-detail-recommendation__plus" aria-hidden="true">+</span></span></button>';
         }).join('') || '<p class="mv-detail-recommendations__empty">No hay sugerencias disponibles en este momento.</p>';
+        recommendations.querySelectorAll('.mv-detail-recommendation img').forEach(image => {
+            image.addEventListener('error', () => {
+                image.hidden = true;
+                image.closest('.mv-detail-recommendation')?.classList.add('has-no-image');
+            }, { once: true });
+        });
         recommendations.onclick = event => {
             const button = event.target.closest('[data-recommendation-id]');
             if (button) openProductDetail(button.dataset.recommendationId);
