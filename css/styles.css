@@ -8123,3 +8123,23 @@ html[data-theme="dark"] .catalog__search-inline-wrap {
 @media (prefers-reduced-motion: reduce) {
   #mvProductDetailModal .mv-product-detail__main-image img { transition: none; }
 }
+
+
+/* La compra rápida permanece anclada al viewport mientras el usuario consulta la ficha. */
+#mvProductDetailModal .mv-detail-sticky-buy {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  width: min(940px, calc(100vw - 32px));
+  margin: 0;
+  transform: translateX(-50%);
+  box-sizing: border-box;
+}
+@media (max-width: 767px) {
+  #mvProductDetailModal .mv-detail-sticky-buy {
+    left: 0;
+    width: 100vw;
+    transform: none;
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+}
