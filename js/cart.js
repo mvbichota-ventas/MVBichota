@@ -259,7 +259,6 @@ class MVCart {
                     <p style="font-size: 0.8rem; margin-top: 10px;">Agrega productos para comenzar</p>
                 </div>
             </div>
-            <button type="button" class="cart-continue-shopping" id="cartContinueShopping"><i data-lucide="arrow-left"></i><span>Seguir comprando</span></button>
             <div class="cart-summary" id="cartSummary" style="display: none;">
                 <div class="cart-summary__row">
                     <span>Subtotal</span>
@@ -278,14 +277,14 @@ class MVCart {
                     <span id="cartTotal">$0.00</span>
                 </div>
                 <div class="cart-summary__actions">
-                    <a href="checkout.html" class="btn btn-primary btn-block">
+                    <a href="checkout.html" class="btn btn-primary btn-block cart-checkout-btn">
                         <i data-lucide="credit-card"></i>
                         Ir a Pagar
                     </a>
-                    <button class="btn btn-outline btn-block" id="clearCartBtn">
-                        <i data-lucide="trash-2"></i>
-                        Vaciar Carrito
+                    <button type="button" class="cart-continue-shopping" id="cartContinueShopping">
+                        <i data-lucide="arrow-left"></i><span>Seguir comprando</span>
                     </button>
+                    <button type="button" class="cart-clear-link" id="clearCartBtn">Vaciar carrito</button>
                 </div>
             </div>
         `;
@@ -488,9 +487,8 @@ class MVCart {
                     <button type="button" class="qty-btn qty-plus" data-id="${item.id}" aria-label="Aumentar cantidad de ${item.name}">+</button>
                 </div>
             </div>
-            <button class="cart-item__remove" data-id="${item.id}" aria-label="Eliminar ${item.name}">
-                <i data-lucide="trash-2"></i>
-                <span>Eliminar</span>
+            <button type="button" class="cart-item__remove" data-id="${item.id}" aria-label="Eliminar ${item.name}" title="Eliminar producto">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg>
             </button>
         `;
 
