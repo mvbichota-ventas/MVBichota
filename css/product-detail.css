@@ -254,3 +254,90 @@ body.mv-detail-open{overflow:hidden}
     flex: 0 0 auto;
   }
 }
+
+
+/* MV Bichota — stepper compacto tipo píldora para la ficha móvil */
+@media (max-width: 767px) {
+  .mv-product-detail-dialog .mv-detail-buy {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .mv-product-detail-dialog .mv-detail-quantity {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    justify-content: center;
+    width: max-content;
+    min-width: 132px;
+    height: 48px;
+    min-height: 48px;
+    padding: 3px;
+    gap: 2px;
+    border: 1px solid #e3dddd;
+    border-radius: 999px;
+    background: #f7f5f5;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+
+  .mv-product-detail-dialog .mv-detail-quantity button {
+    display: inline-flex;
+    flex: 0 0 40px;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    min-width: 40px;
+    height: 40px;
+    min-height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #8B0000;
+    font: 500 22px/1 Inter, Arial, sans-serif;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color .18s ease, color .18s ease;
+  }
+
+  .mv-product-detail-dialog .mv-detail-quantity button:active {
+    background: rgba(139, 0, 0, .12);
+  }
+
+  .mv-product-detail-dialog .mv-detail-quantity button:focus-visible {
+    outline: 2px solid #8B0000;
+    outline-offset: -2px;
+  }
+
+  .mv-product-detail-dialog .mv-detail-quantity input {
+    flex: 0 0 38px;
+    width: 38px;
+    min-width: 38px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    outline: 0;
+    background: transparent;
+    color: #292323;
+    text-align: center;
+    font: 700 15px/1 Inter, Arial, sans-serif;
+    font-variant-numeric: tabular-nums;
+    appearance: textfield;
+    -moz-appearance: textfield;
+  }
+
+  .mv-product-detail-dialog .mv-detail-quantity input:focus-visible {
+    box-shadow: inset 0 -2px 0 #8B0000;
+  }
+}
+
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+  .mv-product-detail-dialog .mv-detail-quantity button {
+    transition: none;
+  }
+}
