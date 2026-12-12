@@ -239,8 +239,17 @@
         dialog.className = 'mv-product-detail-dialog';
         dialog.setAttribute('aria-label', 'Detalle del producto');
         dialog.innerHTML = '<div class="mv-detail-shell"><header class="mv-detail-topbar"><button type="button" class="mv-detail-back" data-detail-close>← <span>Volver al catálogo</span></button><button type="button" class="mv-detail-close" data-detail-close aria-label="Cerrar">×</button></header><div class="mv-detail-content" id="mvDetailContent"></div></div>';
+        dialog.addEventListener('close', () => {
+            document.body.classList.remove('mv-detail-open');
+        });
         dialog.addEventListener('click', event => {
-            if (event.target === dialog || event.target.closest('[data-detail-close]')) dialog.close();
+            if (event.target === dialog || event.target.closest('[data-detail-close]')) {
+                if (typeof dialog.close === 'function' && dialog.open) dialog.close();
+                else {
+                    dialog.removeAttribute('open');
+                    document.body.classList.remove('mv-detail-open');
+                }
+            }
         });
         dialog.addEventListener('click', event => {
             const qtyButton = event.target.closest('[data-detail-qty]');
@@ -258,7 +267,11 @@
                     id: product.id, name: product.name, price: product.price, priceCup: product.priceCup,
                     image: product.image, category: getCategoryName(product.category), unit: product.unit || 'unidad'
                 }, quantity);
-                dialog.close();
+                if (typeof dialog.close === 'function' && dialog.open) dialog.close();
+                else {
+                    dialog.removeAttribute('open');
+                    document.body.classList.remove('mv-detail-open');
+                }
             }
             const related = event.target.closest('[data-detail-product]');
             if (related) openProductDetail(related.dataset.detailProduct);
@@ -324,9 +337,7 @@
                 dialog.setAttribute('open', '');
             }
         }
-        dialog.style.display = 'block';
         document.body.classList.add('mv-detail-open');
-        dialog.addEventListener('close', () => document.body.classList.remove('mv-detail-open'), { once: true });
     }
 
     window.MV_openProductDetail = openProductDetail;
@@ -336,16 +347,20 @@
         document.querySelectorAll('.product-card').forEach(card => {
             if (card.dataset.mvDetailBound === 'true') return;
             card.dataset.mvDetailBound = 'true';
+            // Un único listener delegado: imagen, título y cualquier zona no interactiva abren la ficha.
+            // Los controles internos (carrito/favoritos) conservan sus propios eventos.
             card.addEventListener('click', event => {
-                if (event.target.closest('button, a, input, select, textarea, .product-card__title, .product-card__image')) return;
+                if (event.target.closest('button, a, input, select, textarea, [data-no-product-detail]')) return;
                 openProductDetail(card.dataset.id);
             });
-            card.querySelector('.product-card__title, .product-card__image')?.addEventListener('click', event => {
+            card.addEventListener('keydown', event => {
+                if (event.target !== card || (event.key !== 'Enter' && event.key !== ' ')) return;
                 event.preventDefault();
                 openProductDetail(card.dataset.id);
             });
             card.setAttribute('tabindex', '0');
             card.setAttribute('role', 'group');
+            card.setAttribute('aria-label', 'Ver detalles de ' + (card.querySelector('.product-card__title')?.textContent?.trim() || 'este producto'));
         });
 
         // Cart buttons
