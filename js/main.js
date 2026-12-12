@@ -276,6 +276,10 @@
                     <div class="mv-detail-recommendations__grid" id="mvDetailRecommendations" aria-live="polite"></div>
                     </section>
                 </div>
+                <div class="mv-detail-sticky-buy" id="mvDetailStickyBuy" aria-label="Compra rápida">
+                    <div class="mv-detail-sticky-buy__price" id="mvDetailStickyPrice"></div>
+                    <button type="button" id="mvDetailStickyAdd"><i data-lucide="shopping-cart"></i><span>Agregar</span></button>
+                </div>
             </section>`;
         document.body.appendChild(modal);
 
@@ -313,6 +317,22 @@
             }, modal._quantity);
             modal._close();
         });
+        modal.querySelector('#mvDetailStickyAdd').addEventListener('click', () => {
+            modal.querySelector('#mvDetailAdd').click();
+        });
+        const dialog = modal.querySelector('.mv-product-detail__dialog');
+        const updateStickyBuy = () => {
+            const purchase = modal.querySelector('.mv-product-detail__purchase');
+            const sticky = modal.querySelector('#mvDetailStickyBuy');
+            if (!purchase || !sticky || !modal.classList.contains('is-open')) return;
+            const bounds = purchase.getBoundingClientRect();
+            const viewport = dialog.getBoundingClientRect();
+            const visible = bounds.bottom > viewport.top + 8 && bounds.top < viewport.bottom - 8;
+            sticky.classList.toggle('is-visible', !visible);
+        };
+        dialog.addEventListener('scroll', updateStickyBuy, { passive: true });
+        window.addEventListener('resize', updateStickyBuy, { passive: true });
+        modal._updateStickyBuy = updateStickyBuy;
         return modal;
     }
 
@@ -363,13 +383,41 @@
         modal._product = product;
         modal._quantity = 1;
 
-        // La ficha muestra únicamente la imagen principal del producto.
-        // Algunas filas contienen una imagen genérica en images[1]; no mostrar
-        // miniaturas ni imágenes secundarias evita que aparezcan como foto del producto.
-        const images = product.image ? [product.image] : [];
+        // Galería: conserva la imagen principal y añade las URLs válidas
+        // procedentes del registro del producto en Supabase.
+        const images = [...new Set([product.image, ...product.images]
+            .filter(image => typeof image === 'string' && image.trim())
+            .map(image => image.trim()))];
         const mainImage = document.getElementById('mvDetailImage');
+        const thumbs = document.getElementById('mvDetailThumbs');
         mainImage.src = images[0] || '';
         mainImage.alt = product.name;
+        mainImage.classList.remove('is-zoomed');
+        thumbs.innerHTML = '';
+        thumbs.hidden = images.length < 2;
+        images.forEach((image, index) => {
+            const thumb = document.createElement('button');
+            thumb.type = 'button';
+            thumb.className = 'mv-product-detail__thumb' + (index === 0 ? ' active' : '');
+            thumb.setAttribute('aria-label', 'Ver fotografía ' + (index + 1));
+            thumb.setAttribute('aria-pressed', index === 0 ? 'true' : 'false');
+            const preview = document.createElement('img');
+            preview.src = image;
+            preview.alt = '';
+            preview.loading = 'lazy';
+            thumb.appendChild(preview);
+            thumb.addEventListener('click', () => {
+                mainImage.src = image;
+                mainImage.classList.remove('is-zoomed');
+                thumbs.querySelectorAll('.mv-product-detail__thumb').forEach(button => {
+                    const active = button === thumb;
+                    button.classList.toggle('active', active);
+                    button.setAttribute('aria-pressed', active ? 'true' : 'false');
+                });
+            });
+            thumbs.appendChild(thumb);
+        });
+        mainImage.onclick = () => mainImage.classList.toggle('is-zoomed');
         const categoryLabel = product.category_name || product.categoryName || getCategoryName(product.category);
         const categoryElement = document.getElementById('mvDetailCategory');
         categoryElement.textContent = categoryLabel || '';
@@ -392,6 +440,10 @@
         const add = document.getElementById('mvDetailAdd');
         add.disabled = !available;
         add.innerHTML = available ? '<i data-lucide="shopping-cart"></i> Agregar al carrito' : 'No disponible';
+        const stickyAdd = document.getElementById('mvDetailStickyAdd');
+        stickyAdd.disabled = !available;
+        stickyAdd.querySelector('span').textContent = available ? 'Agregar al carrito' : 'No disponible';
+        document.getElementById('mvDetailStickyPrice').textContent = 'USD ' + Number(product.price || 0).toFixed(2);
         // Sugerencias: priorizar la categoría actual y excluir productos ocultos o agotados.
         const recommendations = document.getElementById('mvDetailRecommendations');
         const currentCategory = String(product.category || product.category_id || '');
@@ -418,10 +470,6 @@
             const button = event.target.closest('[data-recommendation-id]');
             if (button) openProductDetail(button.dataset.recommendationId);
         };
-        const thumbs = document.getElementById('mvDetailThumbs');
-        thumbs.innerHTML = '';
-        thumbs.hidden = true;
-
         const dialog = modal.querySelector('.mv-product-detail__dialog');
         if (dialog) dialog.scrollTop = 0;
 
@@ -429,6 +477,7 @@
         modal.setAttribute('aria-hidden', 'false');
         document.body.classList.add('mv-detail-open');
         if (typeof lucide !== 'undefined') lucide.createIcons();
+        if (modal._updateStickyBuy) requestAnimationFrame(modal._updateStickyBuy);
     }
 
     // API compartida por las tarjetas del catálogo, ofertas y destacados.
