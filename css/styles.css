@@ -8666,9 +8666,9 @@ html[data-theme="dark"] .catalog__search-inline-wrap {
   display: block;
   flex: 0 0 auto;
   width: 100% !important;
-  height: auto !important;
-  min-height: 0 !important;
-  max-height: none !important;
+  height: 130px !important;
+  min-height: 130px !important;
+  max-height: 130px !important;
   aspect-ratio: 1 / 1;
   object-fit: contain !important;
 }
