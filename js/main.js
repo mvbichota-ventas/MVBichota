@@ -327,7 +327,7 @@
             if (card.dataset.mvDetailBound === 'true') return;
             card.dataset.mvDetailBound = 'true';
             card.addEventListener('click', event => {
-                if (event.target.closest('button, a, input, select, textarea')) return;
+                if (event.target.closest('button, a, input, select, textarea, .product-card__title, .product-card__image')) return;
                 openProductDetail(card.dataset.id);
             });
             card.querySelector('.product-card__title, .product-card__image')?.addEventListener('click', event => {
