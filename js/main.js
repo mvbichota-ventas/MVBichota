@@ -240,46 +240,56 @@
             <section class="mv-product-detail__dialog" role="dialog" aria-modal="true" aria-labelledby="mvDetailTitle">
                 <div class="mv-product-detail__toolbar">
                     <button type="button" class="mv-product-detail__back" id="mvDetailBack"><i data-lucide="arrow-left"></i><span>Regresar</span></button>
+                    <span class="mv-product-detail__brand">MV BICHOTA <small>Tu supermercado premium</small></span>
                     <button class="mv-product-detail__close" type="button" aria-label="Cerrar ficha" data-detail-close><i data-lucide="x"></i></button>
                 </div>
+                <div class="mv-product-detail__breadcrumb"><span>Inicio</span><i data-lucide="chevron-right"></i><span id="mvDetailBreadcrumbCategory">Catálogo</span><i data-lucide="chevron-right"></i><strong id="mvDetailBreadcrumbName">Producto</strong></div>
                 <div class="mv-product-detail__layout">
                     <div class="mv-product-detail__primary">
-                    <div class="mv-product-detail__gallery">
-                        <div class="mv-product-detail__main-image"><img id="mvDetailImage" src="" alt=""><div class="mv-product-detail__image-fallback" id="mvDetailImageFallback" hidden><span aria-hidden="true">▧</span><strong>Imagen no disponible</strong><small>Este producto todavía no tiene una fotografía válida.</small></div></div>
-                        <div class="mv-product-detail__thumbs" id="mvDetailThumbs"></div>
-                    </div>
-                    <div class="mv-product-detail__info">
-                        <span class="mv-product-detail__category" id="mvDetailCategory"></span>
-                        <h2 id="mvDetailTitle"></h2>
-                        <div class="mv-product-detail__meta">
-                            <div class="mv-product-detail__status" id="mvDetailStatus"></div>
-                            <p class="mv-product-detail__unit" id="mvDetailUnit"></p>
+                        <div class="mv-product-detail__gallery">
+                            <div class="mv-product-detail__main-image"><span class="mv-product-detail__image-badge">Calidad seleccionada</span><img id="mvDetailImage" src="" alt=""><div class="mv-product-detail__image-fallback" id="mvDetailImageFallback" hidden><span aria-hidden="true">▧</span><strong>Imagen no disponible</strong><small>Este producto todavía no tiene una fotografía válida.</small></div></div>
+                            <div class="mv-product-detail__thumbs" id="mvDetailThumbs"></div>
                         </div>
-                        <div class="mv-product-detail__prices" id="mvDetailPrices"></div>
-                        <p class="mv-product-detail__description" id="mvDetailDescription"></p>
-                        <div class="mv-product-detail__purchase">
-                            <div class="mv-product-detail__quantity" aria-label="Cantidad">
-                                <button type="button" id="mvDetailMinus" aria-label="Disminuir cantidad">−</button>
-                                <output id="mvDetailQuantity">1</output>
-                                <button type="button" id="mvDetailPlus" aria-label="Aumentar cantidad">+</button>
+                        <div class="mv-product-detail__info">
+                            <span class="mv-product-detail__category" id="mvDetailCategory"></span>
+                            <h2 id="mvDetailTitle"></h2>
+                            <div class="mv-product-detail__rating" id="mvDetailRating" hidden><span aria-hidden="true">★★★★★</span><small id="mvDetailRatingText"></small></div>
+                            <div class="mv-product-detail__prices" id="mvDetailPrices"></div>
+                            <p class="mv-product-detail__description" id="mvDetailDescription"></p>
+                            <div class="mv-product-detail__purchase-meta">
+                                <p class="mv-product-detail__unit" id="mvDetailUnit"></p>
+                                <div class="mv-product-detail__status" id="mvDetailStatus"></div>
                             </div>
-                            <button type="button" class="mv-product-detail__add" id="mvDetailAdd"><i data-lucide="shopping-cart"></i> Agregar al carrito</button>
+                            <div class="mv-product-detail__purchase">
+                                <div class="mv-product-detail__quantity" aria-label="Cantidad">
+                                    <button type="button" id="mvDetailMinus" aria-label="Disminuir cantidad">−</button>
+                                    <output id="mvDetailQuantity">1</output>
+                                    <button type="button" id="mvDetailPlus" aria-label="Aumentar cantidad">+</button>
+                                </div>
+                                <button type="button" class="mv-product-detail__add" id="mvDetailAdd"><i data-lucide="shopping-cart"></i> Agregar al carrito</button>
+                            </div>
+                            <button type="button" class="mv-product-detail__favorite" id="mvDetailFavorite"><i data-lucide="heart"></i><span>Agregar a favoritos</span></button>
+                            <div class="mv-product-detail__service"><span><i data-lucide="truck"></i><b>Envíos</b><small>Coordinados contigo</small></span><span><i data-lucide="shield-check"></i><b>Compra segura</b><small>Atención personalizada</small></span><span><i data-lucide="headset"></i><b>Te ayudamos</b><small>Por WhatsApp</small></span></div>
                         </div>
-
                     </div>
-                    </div>
+                    <section class="mv-product-detail__details" aria-label="Información del producto">
+                        <div class="mv-product-detail__tabs" role="tablist" aria-label="Información">
+                            <button type="button" class="is-active" role="tab" aria-selected="true" data-detail-tab="description">Descripción</button>
+                            <button type="button" role="tab" aria-selected="false" data-detail-tab="features">Características</button>
+                            <button type="button" role="tab" aria-selected="false" data-detail-tab="reviews">Opiniones</button>
+                            <button type="button" role="tab" aria-selected="false" data-detail-tab="faq">Preguntas frecuentes</button>
+                        </div>
+                        <div class="mv-product-detail__tab-panel" data-detail-panel="description"><h3>Descripción del producto</h3><p id="mvDetailLongDescription"></p></div>
+                        <div class="mv-product-detail__tab-panel" data-detail-panel="features" hidden><h3>Características</h3><dl id="mvDetailFeatures"></dl></div>
+                        <div class="mv-product-detail__tab-panel" data-detail-panel="reviews" hidden><h3>Opiniones de clientes</h3><p class="mv-product-detail__empty-note">Todavía no hay opiniones publicadas para este producto.</p></div>
+                        <div class="mv-product-detail__tab-panel" data-detail-panel="faq" hidden><h3>Preguntas frecuentes</h3><details><summary>¿Cómo puedo comprar este producto?</summary><p>Selecciona la cantidad y pulsa «Agregar al carrito» para continuar con tu pedido.</p></details><details><summary>¿Cómo confirmo la disponibilidad?</summary><p>La disponibilidad mostrada corresponde a la información actual del catálogo. Puedes consultarnos por WhatsApp.</p></details></div>
+                    </section>
                     <section class="mv-detail-recommendations" aria-labelledby="mvDetailRecommendationsTitle">
-                    <div class="mv-detail-recommendations__header">
-                        <h3 id="mvDetailRecommendationsTitle">Comprados juntos habitualmente</h3>
-                        <p>También podrían interesarte</p>
-                    </div>
-                    <div class="mv-detail-recommendations__grid" id="mvDetailRecommendations" aria-live="polite"></div>
+                        <div class="mv-detail-recommendations__header"><div><span>COMPLEMENTA TU COMPRA</span><h3 id="mvDetailRecommendationsTitle">También te puede interesar</h3></div><p>Productos relacionados</p></div>
+                        <div class="mv-detail-recommendations__grid" id="mvDetailRecommendations" aria-live="polite"></div>
                     </section>
                 </div>
-                <div class="mv-detail-sticky-buy" id="mvDetailStickyBuy" aria-label="Compra rápida">
-                    <div class="mv-detail-sticky-buy__price" id="mvDetailStickyPrice"></div>
-                    <button type="button" id="mvDetailStickyAdd"><i data-lucide="shopping-cart"></i><span>Agregar</span></button>
-                </div>
+                <div class="mv-detail-sticky-buy" id="mvDetailStickyBuy" aria-label="Compra rápida"><div class="mv-detail-sticky-buy__price" id="mvDetailStickyPrice"></div><button type="button" id="mvDetailStickyAdd"><i data-lucide="shopping-cart"></i><span>Agregar</span></button></div>
             </section>`;
         document.body.appendChild(modal);
 
