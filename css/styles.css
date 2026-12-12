@@ -5346,7 +5346,7 @@ html[data-theme="dark"] .catalog__search-inline-wrap {
 
 
 /* MV Bichota: refinamiento visual del carrito y navbar */
-.cart-item {
+.cart-item:not(.cart-combo) {
     position: relative;
     display: grid;
     grid-template-columns: 68px minmax(0, 1fr);
@@ -5495,7 +5495,7 @@ html[data-theme="dark"] .catalog__search-inline-wrap {
     .header__actions { gap: 12px; }
 }
 @media (max-width: 768px) {
-    .cart-item {
+    .cart-item:not(.cart-combo) {
         grid-template-columns: 60px minmax(0,1fr);
         gap: 11px;
         padding: 14px 38px 14px 0;
@@ -5511,7 +5511,7 @@ html[data-theme="dark"] .catalog__search-inline-wrap {
     .header__actions .theme-toggle { width: 44px; min-width: 44px; height: 44px; }
 }
 @media (max-width: 380px) {
-    .cart-item { grid-template-columns: 54px minmax(0,1fr); gap: 9px; }
+    .cart-item:not(.cart-combo) { grid-template-columns: 54px minmax(0,1fr); gap: 9px; }
     .cart-item__image { width: 54px; height: 54px; }
     .cart-item__name { font-size: .84rem; }
 }
