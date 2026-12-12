@@ -243,6 +243,7 @@
                     <button class="mv-product-detail__close" type="button" aria-label="Cerrar ficha" data-detail-close><i data-lucide="x"></i></button>
                 </div>
                 <div class="mv-product-detail__layout">
+                    <div class="mv-product-detail__primary">
                     <div class="mv-product-detail__gallery">
                         <div class="mv-product-detail__main-image"><img id="mvDetailImage" src="" alt=""></div>
                         <div class="mv-product-detail__thumbs" id="mvDetailThumbs"></div>
@@ -266,14 +267,15 @@
                         </div>
 
                     </div>
-                </div>
-                <section class="mv-detail-recommendations" aria-labelledby="mvDetailRecommendationsTitle">
+                    </div>
+                    <section class="mv-detail-recommendations" aria-labelledby="mvDetailRecommendationsTitle">
                     <div class="mv-detail-recommendations__header">
                         <h3 id="mvDetailRecommendationsTitle">Comprados juntos habitualmente</h3>
                         <p>También podrían interesarte</p>
                     </div>
                     <div class="mv-detail-recommendations__grid" id="mvDetailRecommendations" aria-live="polite"></div>
-                </section>
+                    </section>
+                </div>
             </section>`;
         document.body.appendChild(modal);
 
