@@ -303,6 +303,34 @@
         document.addEventListener('keydown', event => {
             if (event.key === 'Escape' && modal.classList.contains('is-open')) close();
         });
+        modal.querySelectorAll('[data-detail-tab]').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const selected = tab.dataset.detailTab;
+                modal.querySelectorAll('[data-detail-tab]').forEach(item => {
+                    const active = item === tab;
+                    item.classList.toggle('is-active', active);
+                    item.setAttribute('aria-selected', active ? 'true' : 'false');
+                });
+                modal.querySelectorAll('[data-detail-panel]').forEach(panel => {
+                    panel.hidden = panel.dataset.detailPanel !== selected;
+                });
+            });
+        });
+        modal.querySelector('#mvDetailFavorite').addEventListener('click', () => {
+            const product = modal._product;
+            if (!product) return;
+            const button = modal.querySelector('#mvDetailFavorite');
+            let favorites = [];
+            try { favorites = JSON.parse(localStorage.getItem('mv_bichota_favorites') || '[]'); } catch (_) {}
+            const id = String(product.id || product.dbId || product.slug || '');
+            const exists = favorites.some(item => String(item.id) === id);
+            favorites = exists
+                ? favorites.filter(item => String(item.id) !== id)
+                : [...favorites, { id, name: product.name, image: product.image, price: product.price }];
+            try { localStorage.setItem('mv_bichota_favorites', JSON.stringify(favorites)); } catch (_) {}
+            button.classList.toggle('is-favorite', !exists);
+            button.querySelector('span').textContent = exists ? 'Agregar a favoritos' : 'Agregado a favoritos';
+        });
         modal._close = close;
         modal._quantity = 1;
         modal._product = null;
@@ -450,6 +478,29 @@
         const categoryElement = document.getElementById('mvDetailCategory');
         categoryElement.textContent = categoryLabel || '';
         categoryElement.hidden = !categoryLabel;
+        document.getElementById('mvDetailBreadcrumbCategory').textContent = categoryLabel || 'Catálogo';
+        document.getElementById('mvDetailBreadcrumbName').textContent = product.name;
+        const favoriteButton = document.getElementById('mvDetailFavorite');
+        let savedFavorites = [];
+        try { savedFavorites = JSON.parse(localStorage.getItem('mv_bichota_favorites') || '[]'); } catch (_) {}
+        const isFavorite = savedFavorites.some(item => String(item.id) === String(product.id || product.dbId || product.slug || ''));
+        favoriteButton.classList.toggle('is-favorite', isFavorite);
+        favoriteButton.querySelector('span').textContent = isFavorite ? 'Agregado a favoritos' : 'Agregar a favoritos';
+        modal.querySelectorAll('[data-detail-tab]').forEach(tab => {
+            const active = tab.dataset.detailTab === 'description';
+            tab.classList.toggle('is-active', active);
+            tab.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        modal.querySelectorAll('[data-detail-panel]').forEach(panel => { panel.hidden = panel.dataset.detailPanel !== 'description'; });
+        document.getElementById('mvDetailLongDescription').textContent = product.description || 'Consulta con nuestro equipo si necesitas más información sobre este producto.';
+        const featureRows = [
+            ['Categoría', categoryLabel || 'Catálogo'],
+            ['Presentación', product.unit || 'Unidad'],
+            ['Disponibilidad', product.available && !(product.stock != null && Number(product.stock) <= 0) ? 'Disponible' : 'No disponible']
+        ];
+        document.getElementById('mvDetailFeatures').innerHTML = featureRows.map(([label, value]) =>
+            '<div><dt>' + escapeProductText(label) + '</dt><dd>' + escapeProductText(value) + '</dd></div>'
+        ).join('');
         document.getElementById('mvDetailTitle').textContent = product.name;
         const descriptionElement = document.getElementById('mvDetailDescription');
         descriptionElement.textContent = product.description || '';
