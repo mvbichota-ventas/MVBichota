@@ -716,3 +716,58 @@ body.mv-detail-open { overflow: hidden !important; }
   #mvProductDetailModal .mv-product-detail__gallery { grid-column: 1 / -1 !important; }
   #mvProductDetailModal .mv-product-detail__main-image { width: 100% !important; }
 }
+
+
+/* FIX DEFINITIVO — galería de producto a ancho completo en teléfonos.
+   Elimina la columna lateral heredada y compensa el padding del diálogo móvil. */
+@media (max-width: 767px) {
+  #mvProductDetailModal .mv-product-detail__layout,
+  #mvProductDetailModal .mv-product-detail__primary {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  #mvProductDetailModal .mv-product-detail__gallery {
+    display: block !important;
+    grid-column: 1 / -1 !important;
+    width: calc(100% + 28px) !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    margin-left: -14px !important;
+    margin-right: -14px !important;
+  }
+  #mvProductDetailModal .mv-product-detail__main-image {
+    display: grid !important;
+    place-items: center !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: clamp(300px, 52dvh, 470px) !important;
+    min-height: 260px !important;
+    max-height: 470px !important;
+    aspect-ratio: auto !important;
+    margin: 0 !important;
+    padding: 8px !important;
+    border-radius: 0 !important;
+    box-sizing: border-box !important;
+  }
+  #mvProductDetailModal .mv-product-detail__main-image img {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    margin: 0 !important;
+    padding: 8px !important;
+    object-fit: contain !important;
+    object-position: center !important;
+  }
+}
+@media (max-width: 380px) {
+  #mvProductDetailModal .mv-product-detail__gallery {
+    width: calc(100% + 20px) !important;
+    margin-left: -10px !important;
+    margin-right: -10px !important;
+  }
+}
