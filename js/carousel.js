@@ -127,7 +127,7 @@ class ProductCarousel {
             return `
                 <div class="carousel__item">
                     <div class="carousel-card" data-id="${product.id}">
-                        <div class="carousel-card__image" data-featured-detail="${product.id}" role="button" tabindex="0" aria-label="Ver ficha de ${product.name}">
+                        <div class="carousel-card__image">
                             <div class="carousel-card__badges">
                                 ${hasDiscount ? `<span class="carousel-card__badge carousel-card__badge--sale">-${discount}%</span>` : ''}
                                 ${product.featuredOrder <= 3 ? `<span class="carousel-card__badge carousel-card__badge--new">Nuevo</span>` : ''}
@@ -179,34 +179,6 @@ class ProductCarousel {
     }
 
     setupCardEvents(track) {
-        // La fotografía de cada producto destacado abre la ficha completa.
-        track.querySelectorAll('[data-featured-detail]').forEach(image => {
-            image.addEventListener('click', event => {
-                if (event.target.closest('button')) return;
-                const product = this.featuredProducts.find(item => String(item.id) === String(image.dataset.featuredDetail));
-                if (product && typeof window.MV_openProductDetail === 'function') {
-                    window.MV_openProductDetail({
-                        ...product,
-                        image: product.image || product.image_url,
-                        priceCup: product.priceCup != null ? product.priceCup : product.price_cup,
-                        available: product.available !== false && product.is_available !== false
-                    });
-                }
-            });
-            image.addEventListener('keydown', event => {
-                if (event.key !== 'Enter' && event.key !== ' ') return;
-                event.preventDefault();
-                const product = this.featuredProducts.find(item => String(item.id) === String(image.dataset.featuredDetail));
-                if (product && typeof window.MV_openProductDetail === 'function') {
-                    window.MV_openProductDetail({
-                        ...product,
-                        image: product.image || product.image_url,
-                        priceCup: product.priceCup != null ? product.priceCup : product.price_cup,
-                        available: product.available !== false && product.is_available !== false
-                    });
-                }
-            });
-        });
         track.querySelectorAll('.carousel-card__cart-btn').forEach(btn => {
             btn.addEventListener('click', (e) => {
                 e.preventDefault();
