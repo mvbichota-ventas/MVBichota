@@ -171,3 +171,15 @@ body.mv-detail-open{overflow:hidden}
     padding: 18px 18px 12px;
   }
 }
+
+
+/* Fallback visible y centrado: evita reglas globales que oculten o desplacen dialog. */
+.mv-product-detail-dialog[open] {
+  display: block !important;
+  position: fixed !important;
+  inset: 0 !important;
+  margin: 0 !important;
+  transform: none !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
