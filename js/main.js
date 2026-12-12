@@ -314,7 +314,17 @@
                 <button type="button" class="mv-detail-suggestion-add" data-detail-add="${escapeDetailHTML(item.id)}">Añadir</button>
               </article>`).join('') + '</div>' : '<p class="mv-detail-no-suggestions">No hay artículos similares disponibles en este momento.</p>'}
           </section>`;
-        if (!dialog.open) dialog.showModal();
+        // Open robustly: native modal where available, visible dialog fallback otherwise.
+        if (!dialog.open) {
+            try {
+                if (typeof dialog.showModal === 'function') dialog.showModal();
+                else dialog.setAttribute('open', '');
+            } catch (error) {
+                console.warn('[MV Bichota] No se pudo abrir como modal nativo; usando apertura alternativa.', error);
+                dialog.setAttribute('open', '');
+            }
+        }
+        dialog.style.display = 'block';
         document.body.classList.add('mv-detail-open');
         dialog.addEventListener('close', () => document.body.classList.remove('mv-detail-open'), { once: true });
     }
