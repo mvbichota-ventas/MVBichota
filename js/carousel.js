@@ -179,6 +179,33 @@ class ProductCarousel {
     }
 
     setupCardEvents(track) {
+        // Toda la tarjeta destacada abre la ficha compartida del catálogo.
+        // Los botones de carrito y favoritos mantienen sus acciones independientes.
+        track.querySelectorAll('.carousel-card').forEach(card => {
+            if (card.dataset.mvDetailBound === 'true') return;
+            card.dataset.mvDetailBound = 'true';
+            card.tabIndex = 0;
+            card.setAttribute('role', 'button');
+            const title = card.querySelector('.carousel-card__title')?.textContent?.trim() || 'este producto';
+            card.setAttribute('aria-label', 'Ver detalles de ' + title);
+            card.addEventListener('click', event => {
+                if (event.target.closest('button, a, input, select, textarea, [data-no-product-detail]')) return;
+                const openDetail = window.MV_openProductDetail;
+                if (typeof openDetail === 'function') {
+                    event.preventDefault();
+                    openDetail(card.dataset.id);
+                } else {
+                    console.warn('[MV Bichota] La ficha de producto aún no está disponible.');
+                }
+            });
+            card.addEventListener('keydown', event => {
+                if (event.target !== card || (event.key !== 'Enter' && event.key !== ' ')) return;
+                event.preventDefault();
+                const openDetail = window.MV_openProductDetail;
+                if (typeof openDetail === 'function') openDetail(card.dataset.id);
+            });
+        });
+
         track.querySelectorAll('.carousel-card__cart-btn').forEach(btn => {
             btn.addEventListener('click', (e) => {
                 e.preventDefault();
