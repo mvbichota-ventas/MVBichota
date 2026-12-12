@@ -561,7 +561,7 @@ class MVCart {
             });
         });
 
-        // La miniatura y el nombre abren la ficha del producto en el catálogo.
+        // Al seleccionar un producto del combo, cerrar el carrito y llevar al producto en el catálogo.
         div.querySelectorAll('.cart-combo__product-link').forEach(link => {
             link.addEventListener('click', event => {
                 event.preventDefault();
@@ -569,12 +569,8 @@ class MVCart {
                 this.closeCart();
                 window.location.hash = 'catalogo';
                 window.requestAnimationFrame(() => {
-                    if (typeof window.MV_openProductDetail === 'function') {
-                        window.MV_openProductDetail(productId);
-                    } else {
-                        const card = document.querySelector(`.product-card[data-id="${CSS.escape(String(productId))}"]`);
-                        card?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    }
+                    const card = document.querySelector(`.product-card[data-id="${CSS.escape(String(productId))}"]`);
+                    card?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 });
             });
         });
