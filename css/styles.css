@@ -8491,6 +8491,17 @@ html[data-theme="dark"] .catalog__search-inline-wrap {
   padding: 0;
 }
 
+/* Orden de lectura: producto, compra, beneficios y luego descripción ampliada. */
+#mvProductDetailModal .mv-product-detail__category { order: 1; }
+#mvProductDetailModal .mv-product-detail__info h2 { order: 2; }
+#mvProductDetailModal .mv-product-detail__rating { order: 3; }
+#mvProductDetailModal .mv-product-detail__prices { order: 4; }
+#mvProductDetailModal .mv-product-detail__purchase-meta { order: 5; }
+#mvProductDetailModal .mv-product-detail__purchase { order: 6; }
+#mvProductDetailModal .mv-product-detail__favorite { order: 7; }
+#mvProductDetailModal .mv-product-detail__service { order: 8; }
+#mvProductDetailModal .mv-product-detail__description { order: 9; }
+
 #mvProductDetailModal .mv-product-detail__category,
 #mvProductDetailModal .mv-product-detail__info h2,
 #mvProductDetailModal .mv-product-detail__prices,
