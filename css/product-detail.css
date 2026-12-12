@@ -539,13 +539,41 @@ body.mv-detail-open { overflow: hidden !important; }
   outline-offset: 3px !important;
 }
 
+/* En pantallas estrechas no dividir galería e información en dos columnas.
+   El breakpoint de 900px cubre móviles grandes, orientación horizontal y tablets compactas. */
 @media (max-width: 900px) {
   #mvProductDetailModal .mv-product-detail__dialog { width: min(760px, 100%) !important; }
   #mvProductDetailModal .mv-product-detail__primary {
-    grid-template-columns: minmax(0, 1fr) minmax(0, .95fr) !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
     gap: 20px !important;
+    width: 100% !important;
   }
-  #mvProductDetailModal .mv-product-detail__main-image { height: clamp(300px, 48vh, 440px) !important; }
+  #mvProductDetailModal .mv-product-detail__gallery {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+  #mvProductDetailModal .mv-product-detail__main-image {
+    display: grid !important;
+    place-items: center !important;
+    width: 100% !important;
+    height: clamp(300px, 48dvh, 460px) !important;
+    min-height: 260px !important;
+    max-height: 460px !important;
+    aspect-ratio: auto !important;
+    padding: 12px !important;
+  }
+  #mvProductDetailModal .mv-product-detail__main-image img {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    object-fit: contain !important;
+    object-position: center !important;
+  }
   #mvProductDetailModal .mv-detail-recommendations__grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
 }
 
@@ -679,4 +707,12 @@ body.mv-detail-open { overflow: hidden !important; }
   #mvProductDetailModal *,
   #mvProductDetailModal *::before,
   #mvProductDetailModal *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+
+
+/* Protección final de galería: ningún viewport móvil/tablet estrecha la foto en una columna lateral. */
+@media (max-width: 900px) {
+  #mvProductDetailModal .mv-product-detail__primary { grid-template-columns: minmax(0, 1fr) !important; }
+  #mvProductDetailModal .mv-product-detail__gallery { grid-column: 1 / -1 !important; }
+  #mvProductDetailModal .mv-product-detail__main-image { width: 100% !important; }
 }
