@@ -46,9 +46,7 @@
             window.MV_STORE_CATALOG_SOURCE = 'unavailable';
         }
         allProducts = allProducts.filter(p => p.active !== false);
-        storeCategories.forEach(cat => {
-            cat.count = allProducts.filter(p => p.category === cat.id).length;
-        });
+        updateCategoryAvailabilityCounts();
         initCatalog();
         initCategories();
         initSearch();
@@ -436,6 +434,83 @@
     }
 
     // ================================================
+    // Public category availability
+    // A category is public only if it contains at least one active,
+    // explicitly available product with positive stock. Ancestors remain
+    // visible when any descendant category has an available product.
+    // ================================================
+    function getAvailableProducts() {
+        return (allProducts || []).filter(product =>
+            product &&
+            product.active !== false &&
+            product.available !== false &&
+            product.is_available !== false &&
+            Number(product.stock || 0) > 0
+        );
+    }
+
+    function getVisibleCategories() {
+        const activeCategories = (storeCategories || []).filter(category =>
+            category && category.active !== false
+        );
+        const categoryByAlias = new Map();
+
+        activeCategories.forEach(category => {
+            [category.id, category.dbId, category.slug].forEach(alias => {
+                if (alias != null && String(alias).trim()) {
+                    categoryByAlias.set(String(alias), category);
+                }
+            });
+        });
+
+        const visibleIds = new Set();
+        getAvailableProducts().forEach(product => {
+            const categoryKeys = [product.category, product.categoryId, product.category_id]
+                .filter(value => value != null && String(value).trim());
+            let category = null;
+            for (const key of categoryKeys) {
+                category = categoryByAlias.get(String(key));
+                if (category) break;
+            }
+
+            const visited = new Set();
+            while (category && !visited.has(String(category.id))) {
+                const id = String(category.id);
+                visited.add(id);
+                visibleIds.add(id);
+                if (category.parentId == null) break;
+                category = categoryByAlias.get(String(category.parentId)) || null;
+            }
+        });
+
+        return activeCategories.filter(category => visibleIds.has(String(category.id)));
+    }
+
+    function updateCategoryAvailabilityCounts() {
+        const counts = new Map();
+        const categoryByAlias = new Map();
+        (storeCategories || []).forEach(category => {
+            [category.id, category.dbId, category.slug].forEach(alias => {
+                if (alias != null) categoryByAlias.set(String(alias), category);
+            });
+        });
+
+        getAvailableProducts().forEach(product => {
+            const keys = [product.category, product.categoryId, product.category_id]
+                .filter(value => value != null);
+            const category = keys.map(key => categoryByAlias.get(String(key))).find(Boolean);
+            if (category) {
+                const id = String(category.id);
+                counts.set(id, (counts.get(id) || 0) + 1);
+            }
+        });
+
+        (storeCategories || []).forEach(category => {
+            category.count = counts.get(String(category.id)) || 0;
+        });
+    }
+
+    // ================================================
     // Categories
     // ================================================
     function initCategories() {
@@ -449,11 +524,13 @@
             if (key && !unique.has(key)) unique.set(key, cat);
         });
         storeCategories = Array.from(unique.values());
+        const visibleCategories = getVisibleCategories();
+        const availableProducts = getAvailableProducts();
 
         if (grid) {
-            // "Compra por categoría" muestra solo categorías raíz.
-            // Las subcategorías siguen disponibles en el menú lateral y en los filtros.
-            const rootCategories = storeCategories.filter(cat => !cat.parentId);
+            // "Compra por categoría" muestra solo raíces con productos disponibles
+            // en ellas o en cualquiera de sus subcategorías.
+            const rootCategories = visibleCategories.filter(cat => !cat.parentId);
             const getCategoryTreeIds = rootId => {
                 const ids = new Set([String(rootId)]);
                 const queue = [String(rootId)];
@@ -471,7 +548,10 @@
 
             grid.innerHTML = rootCategories.map(cat => {
                 const categoryIds = getCategoryTreeIds(cat.id);
-                const productCount = allProducts.filter(product => categoryIds.has(String(product.category))).length;
+                const productCount = availableProducts.filter(product =>
+                    categoryIds.has(String(product.category)) ||
+                    categoryIds.has(String(product.categoryId))
+                ).length;
                 return `
                 <a href="#catalogo" class="category-card" data-category="${cat.id}" aria-label="Ver productos de ${cat.name}">
                     <div class="category-card__image">
@@ -496,7 +576,7 @@
         }
 
         if (filtersContainer) {
-            const rootCategories = storeCategories.filter(cat => !cat.parentId);
+            const rootCategories = visibleCategories.filter(cat => !cat.parentId);
             const allButton = filtersContainer.querySelector('[data-category="all"]') || (() => {
                 const button = document.createElement('button');
                 button.className = 'catalog__filter active';
@@ -532,7 +612,7 @@
             }
 
             // Mantener el filtro de subcategoría aunque no tenga botón propio.
-            const selectedCategoryExists = currentCategory === 'all' || storeCategories.some(cat =>
+            const selectedCategoryExists = currentCategory === 'all' || visibleCategories.some(cat =>
                 [cat.id, cat.dbId, cat.slug].some(value => value != null && String(value) === String(currentCategory))
             );
             if (!selectedCategoryExists) currentCategory = 'all';
@@ -606,7 +686,7 @@
     function renderMobileCategoryTree() {
         const tree = document.getElementById('mobileCategoryTree');
         if (!tree) return;
-        const categories = (storeCategories || []).filter(category => category && category.active !== false);
+        const categories = getVisibleCategories();
         const childrenByParent = new Map();
         categories.forEach(category => {
             const parentKey = category.parentId == null ? '' : String(category.parentId);
@@ -1044,9 +1124,7 @@
             storeCategories = data.categories || [];
             storeBusiness = data.business || EMBEDDED_BUSINESS;
             window.MV_STORE_CATALOG_SOURCE = data.source || 'supabase';
-            storeCategories.forEach(cat => {
-                cat.count = allProducts.filter(p => p.category === cat.id).length;
-            });
+            updateCategoryAvailabilityCounts();
             initCatalog();
             initCategories();
             initSearch();
