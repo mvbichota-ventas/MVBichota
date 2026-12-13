@@ -265,7 +265,8 @@
                 if (!product || !window.mvCart || product.available === false) return;
                 const quantity = Math.max(1, Math.min(99, Number(dialog.querySelector('#mvDetailQuantity')?.value || 1)));
                 window.mvCart.addItem({
-                    id: product.id, name: product.name, price: product.price, priceCup: product.priceCup,
+                    id: product.id, dbId: product.dbId, name: product.name, price: product.price, priceCup: product.priceCup,
+                    offerOriginalPrice: product.offerOriginalPrice, offerPercent: product.offerPercent,
                     image: product.image, category: getCategoryName(product.category), unit: product.unit || 'unidad'
                 }, quantity);
                 if (typeof dialog.close === 'function' && dialog.open) dialog.close();
@@ -391,9 +392,12 @@
         if (window.mvCart) {
             window.mvCart.addItem({
                 id: product.id,
+                dbId: product.dbId,
                 name: product.name,
                 price: product.price,
                 priceCup: product.priceCup,
+                offerOriginalPrice: product.offerOriginalPrice,
+                offerPercent: product.offerPercent,
                 image: product.image,
                 category: getCategoryName(product.category),
                 unit: product.unit || 'unidad'
