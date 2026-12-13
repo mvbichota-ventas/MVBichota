@@ -4,7 +4,7 @@ CREATE OR REPLACE FUNCTION public.create_public_order(p_order jsonb, p_items jso
 RETURNS jsonb
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path TO pg_catalog, public, pg_temp
+SET search_path TO pg_catalog, pg_temp
 AS $function$
 DECLARE
     v_order_id uuid;
