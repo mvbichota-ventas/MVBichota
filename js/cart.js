@@ -109,17 +109,21 @@ class MVCart {
     // ================================================
     addCombo(combo) {
         const comboId = 'combo-' + Date.now();
-        this.cart.combos.push({
+        const newCombo = {
             id: comboId,
             name: combo.name || 'Combo Personalizado',
             type: combo.type,
             budget: combo.budget,
             people: combo.people,
-            items: combo.items || [],
-            subtotal: combo.subtotal,
-            discount: combo.discount || 0,
-            total: combo.total
-        });
+            items: Array.isArray(combo.items) ? combo.items : []
+        };
+
+        // Los importes del navegador son orientativos; se normalizan para la interfaz.
+        newCombo.subtotal = this.getComboSubtotal(newCombo);
+        newCombo.discount = this.getComboDiscount(newCombo);
+        newCombo.total = this.getComboTotal(newCombo);
+        this.cart.combos.push(newCombo);
+
         this.saveCart();
         this.showNotification('Combo agregado al carrito');
         this.openCart();
@@ -133,11 +137,10 @@ class MVCart {
         if (!product) return;
 
         combo.items = combo.items.filter(item => String(item.id) !== String(productId));
-        // Recalcular el valor del combo con los productos que permanecen.
-        const updatedSubtotal = combo.items.reduce((sum, item) =>
-            sum + (Number(item.price) || 0) * (Number(item.quantity) || 0), 0);
-        combo.subtotal = updatedSubtotal;
-        combo.total = updatedSubtotal;
+        // Recalcular subtotal, descuento y total sin conservar importes antiguos.
+        combo.subtotal = this.getComboSubtotal(combo);
+        combo.discount = this.getComboDiscount(combo);
+        combo.total = this.getComboTotal(combo);
 
         if (combo.items.length === 0) {
             this.removeCombo(comboId);
@@ -166,48 +169,64 @@ class MVCart {
     // ================================================
     // Calculations
     // ================================================
+    // ================================================
+    // Pricing calculations (client display only; Supabase is authoritative)
+    // ================================================
+    getComboSubtotal(combo) {
+        if (!Array.isArray(combo?.items)) return 0;
+
+        return combo.items.reduce((sum, item) => {
+            return sum + (Number(item.price) || 0) *
+                (Number(item.quantity) || 0);
+        }, 0);
+    }
+
+    getComboDiscount(combo) {
+        const subtotal = this.getComboSubtotal(combo);
+        return subtotal >= 100 ? subtotal * 0.05 : 0;
+    }
+
+    getComboTotal(combo) {
+        return this.getComboSubtotal(combo) - this.getComboDiscount(combo);
+    }
+
     getSubtotal() {
         let subtotal = 0;
-        
+
         this.cart.items.forEach(item => {
-            subtotal += (Number(item.price) || 0) * (Number(item.quantity) || 0);
+            subtotal += (Number(item.price) || 0) *
+                (Number(item.quantity) || 0);
         });
-        
+
+        // Sumar componentes del combo, nunca su total ya descontado.
         this.cart.combos.forEach(combo => {
-            subtotal += Number(combo.total) || 0;
+            subtotal += this.getComboSubtotal(combo);
         });
-        
+
         return subtotal;
     }
 
     getDiscount() {
-        let discount = 0;
-        
-        this.cart.combos.forEach(combo => {
-            discount += Number(combo.discount) || 0;
-        });
-        
-        return discount;
+        return this.cart.combos.reduce((discount, combo) => {
+            return discount + this.getComboDiscount(combo);
+        }, 0);
     }
 
     getDeliveryFee() {
-        const subtotal = this.getSubtotal();
-        return subtotal >= 50 ? 0 : 5.00;
+        // El umbral se evalúa sobre mercancía antes de descuentos.
+        return this.getSubtotal() >= 50 ? 0 : 5.00;
     }
 
     getSurcharge(paymentMethodId) {
-        const surcharges = {
-            'zelle': 0,
-            'efectivo': 0,
-            'transferencia': 0.05
-        };
-        
-        const rate = surcharges[paymentMethodId] || 0;
-        return this.getSubtotal() * rate;
+        // Zelle, efectivo USD y tarjeta clásica tienen recargo cero.
+        return 0;
     }
 
-    getTotal(paymentMethodId = 'efectivo') {
-        return this.getSubtotal() - this.getDiscount() + this.getDeliveryFee() + this.getSurcharge(paymentMethodId);
+    getTotal(paymentMethodId = 'efectivo_usd') {
+        return this.getSubtotal()
+            - this.getDiscount()
+            + this.getDeliveryFee()
+            + this.getSurcharge(paymentMethodId);
     }
 
     getItemCount() {
@@ -538,7 +557,7 @@ class MVCart {
             <div class="cart-item__info cart-combo__info">
                 <h4 class="cart-item__name">${combo.name}</h4>
                 <div class="cart-combo__products">${thumbnails || '<span class="cart-item__combo-items">Combo personalizado</span>'}</div>
-                <p class="cart-item__price">USD ${Number(combo.total || 0).toFixed(2)}</p>
+                <p class="cart-item__price">USD ${this.getComboTotal(combo).toFixed(2)}</p>
             </div>
             <button class="cart-item__remove combo-remove" data-combo-id="${combo.id}" aria-label="Eliminar combo">
                 <i data-lucide="trash-2"></i>
@@ -666,7 +685,7 @@ class MVCart {
                 combo.items.forEach(item => {
                     message += `  - ${item.name}: ${mvFormatQuantityUnit(item.quantity, item.unit)}\n`;
                 });
-                message += `  Subtotal: $${combo.total.toFixed(2)}\n`;
+                message += `  Total del combo: $${this.getComboTotal(combo).toFixed(2)}\n`;
             });
         }
         
