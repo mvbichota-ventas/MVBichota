@@ -143,6 +143,8 @@
           id: offer.cartId,
           name: offer.product.name,
           price: offer.price,
+          offerOriginalPrice: offer.originalPrice,
+          offerPercent: offer.discount,
           image: offer.image,
           unit: offer.product.unit || 'unidad',
           category: ''
