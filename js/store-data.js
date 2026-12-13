@@ -48,8 +48,8 @@
     const category = product.categories || product.category || categoryById.get(product.category_id) || {};
     const regularPrice = Number(product.price || 0);
     const salePrice = product.sale_price == null ? null : Number(product.sale_price);
-    const discounted = salePrice !== null && salePrice < regularPrice;
-    const catalogPrice = salePrice !== null ? salePrice : regularPrice;
+    const discounted = Number.isFinite(salePrice) && salePrice > 0 && salePrice < regularPrice;
+    const catalogPrice = discounted ? salePrice : regularPrice;
     const offerPercent = Number(dailyOffer?.discount);
     const hasDailyOffer = Number.isFinite(offerPercent) && offerPercent > 0 && offerPercent <= 90;
     const offerPrice = hasDailyOffer ? Number((catalogPrice * (1 - offerPercent / 100)).toFixed(2)) : catalogPrice;
