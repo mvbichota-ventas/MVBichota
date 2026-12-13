@@ -111,6 +111,31 @@ class MVCart {
         }
     }
 
+    syncProductPrices(products) {
+        if (!Array.isArray(products) || !products.length) return;
+        const byId = new Map(products.map(product => [String(product.id), product]));
+        let changed = false;
+        const sync = item => {
+            const product = byId.get(String(item.id));
+            if (!product) return;
+            const nextPrice = Number(product.price || 0);
+            const nextOriginal = product.offerOriginalPrice == null ? null : Number(product.offerOriginalPrice);
+            const nextPercent = product.offerPercent == null ? null : Number(product.offerPercent);
+            if (Number(item.price || 0) !== nextPrice ||
+                (item.offerOriginalPrice == null ? null : Number(item.offerOriginalPrice)) !== nextOriginal ||
+                (item.offerPercent == null ? null : Number(item.offerPercent)) !== nextPercent) changed = true;
+            item.price = nextPrice;
+            item.offerOriginalPrice = nextOriginal;
+            item.offerPercent = nextPercent;
+            if (product.name) item.name = product.name;
+            if (product.image) item.image = product.image;
+            if (product.unit) item.unit = product.unit;
+        };
+        this.cart.items.forEach(sync);
+        this.cart.combos.forEach(combo => (Array.isArray(combo.items) ? combo.items : []).forEach(sync));
+        if (changed) this.saveCart();
+    }
+
     // ================================================
     // Combos Management
     // ================================================
