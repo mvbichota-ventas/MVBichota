@@ -252,8 +252,8 @@ class MVCart {
     }
 
     getDeliveryFee() {
-        // El umbral se evalúa sobre mercancía antes de descuentos.
-        return this.getSubtotal() >= 50 ? 0 : 5.00;
+        // MV Bichota no cobra tarifa de entrega en los pedidos.
+        return 0;
     }
 
     getServiceFee() {
