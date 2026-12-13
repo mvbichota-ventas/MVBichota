@@ -718,54 +718,56 @@ class MVCart {
     // WhatsApp Integration
     // ================================================
     generateWhatsAppMessage(customerInfo = {}) {
-        let message = `Hola, quiero realizar un pedido en MV Bichota.\n\n`;
-        
-        message += `*PEDIDO:*\n`;
-        if (customerInfo.orderNumber) message += `Número de pedido: #${customerInfo.orderNumber}\n`;
-        
+        let message = \`Hola, quiero realizar un pedido en MV Bichota.\\n\\n\`;
+
+        message += \`*PEDIDO:*\\n\`;
+        if (customerInfo.orderNumber) message += \`Número de pedido: #\${customerInfo.orderNumber}\\n\`;
+
         if (this.cart.items.length > 0) {
-            message += `\n*Productos:*\n`;
+            message += \`\\n*Productos:*\\n\`;
             this.cart.items.forEach(item => {
-                message += `- ${item.name}: ${mvFormatQuantityUnit(item.quantity, item.unit)} (${(item.price * item.quantity).toFixed(2)})\n`;
+                message += \`- \${item.name}: \${mvFormatQuantityUnit(item.quantity, item.unit)} ($\${(item.price * item.quantity).toFixed(2)})\\n\`;
             });
         }
-        
+
         if (this.cart.combos.length > 0) {
-            message += `\n*Combos:*\n`;
+            message += \`\\n*Combos:*\\n\`;
             this.cart.combos.forEach(combo => {
-                message += `\n📦 ${combo.name}:\n`;
+                message += \`\\n📦 \${combo.name}:\\n\`;
                 combo.items.forEach(item => {
-                    message += `  - ${item.name}: ${mvFormatQuantityUnit(item.quantity, item.unit)}\n`;
+                    message += \`  - \${item.name}: \${mvFormatQuantityUnit(item.quantity, item.unit)}\\n\`;
                 });
-                message += `  Total del combo: $${this.getComboTotal(combo).toFixed(2)}\n`;
+                message += \`  Total del combo: $\${this.getComboTotal(combo).toFixed(2)}\\n\`;
             });
         }
-        
-        message += `\n*RESUMEN:*\n`;
-        message += `Subtotal: $${Number(customerInfo.subtotal ?? this.getSubtotal()).toFixed(2)}\n`;
+
+        message += \`\\n*RESUMEN:*\\n\`;
+        message += \`Subtotal: $\${Number(customerInfo.subtotal ?? this.getSubtotal()).toFixed(2)}\\n\`;
 
         const discount = Number(customerInfo.discount ?? this.getDiscount());
-        if (discount > 0) {
-            message += `Descuento: -$${discount.toFixed(2)}\n`;
-        }
+        if (discount > 0) message += \`Descuento de ofertas: -$\${discount.toFixed(2)}\\n\`;
 
         const deliveryFee = Number(customerInfo.deliveryFee ?? this.getDeliveryFee());
-        message += `Entrega: ${deliveryFee === 0 ? 'Gratis' : ' $${Number(customerInfo.total ?? this.getTotal()).toFixed(2)}*\n`;
+        message += \`Entrega: \${deliveryFee === 0 ? 'Gratis' : '$' + deliveryFee.toFixed(2)}\\n\`;
+
+        const serviceFee = Number(customerInfo.serviceFee ?? this.getServiceFee());
+        message += \`Cargo por servicio: $\${serviceFee.toFixed(2)}\\n\`;
+        message += \`*TOTAL: $\${Number(customerInfo.total ?? this.getTotal()).toFixed(2)}*\\n\`;
 
         if (customerInfo.name) {
-            message += `\n*CLIENTE:*\n`;
-            message += `Nombre: ${customerInfo.name}\n`;
-            message += `WhatsApp: ${customerInfo.phone}\n`;
-            if (customerInfo.recipientName) message += `\n*PERSONA QUE RECIBE:*\nNombre y apellido: ${customerInfo.recipientName}\nTeléfono: ${customerInfo.recipientPhone}\n`;
-            message += `Municipio: ${customerInfo.municipality}\n`;
-            message += `Dirección: ${customerInfo.address}\n`;
-            if (customerInfo.reference) message += `Referencia: ${customerInfo.reference}\n`;
-            message += `Método de pago: ${customerInfo.paymentMethod}\n`;
-            if (customerInfo.comments) message += `Comentarios: ${customerInfo.comments}\n`;
-            if (customerInfo.deliveryDate) message += `Fecha de entrega: ${customerInfo.deliveryDate}\n`;
-            if (customerInfo.deliveryTime) message += `Horario preferido: ${customerInfo.deliveryTime}\n`;
+            message += \`\\n*CLIENTE:*\\n\`;
+            message += \`Nombre: \${customerInfo.name}\\n\`;
+            message += \`WhatsApp: \${customerInfo.phone}\\n\`;
+            if (customerInfo.recipientName) message += \`\\n*PERSONA QUE RECIBE:*\\nNombre y apellido: \${customerInfo.recipientName}\\nTeléfono: \${customerInfo.recipientPhone}\\n\`;
+            message += \`Municipio: \${customerInfo.municipality}\\n\`;
+            message += \`Dirección: \${customerInfo.address}\\n\`;
+            if (customerInfo.reference) message += \`Referencia: \${customerInfo.reference}\\n\`;
+            message += \`Método de pago: \${customerInfo.paymentMethod}\\n\`;
+            if (customerInfo.comments) message += \`Comentarios: \${customerInfo.comments}\\n\`;
+            if (customerInfo.deliveryDate) message += \`Fecha de entrega: \${customerInfo.deliveryDate}\\n\`;
+            if (customerInfo.deliveryTime) message += \`Horario preferido: \${customerInfo.deliveryTime}\\n\`;
         }
-        
+
         return message;
     }
 
