@@ -109,17 +109,21 @@ class MVCart {
     // ================================================
     addCombo(combo) {
         const comboId = 'combo-' + Date.now();
-        this.cart.combos.push({
+        const newCombo = {
             id: comboId,
             name: combo.name || 'Combo Personalizado',
             type: combo.type,
             budget: combo.budget,
             people: combo.people,
-            items: combo.items || [],
-            subtotal: combo.subtotal,
-            discount: combo.discount || 0,
-            total: combo.total
-        });
+            items: Array.isArray(combo.items) ? combo.items : []
+        };
+
+        // Los importes del navegador son orientativos; se normalizan para la interfaz.
+        newCombo.subtotal = this.getComboSubtotal(newCombo);
+        newCombo.discount = this.getComboDiscount(newCombo);
+        newCombo.total = this.getComboTotal(newCombo);
+        this.cart.combos.push(newCombo);
+
         this.saveCart();
         this.showNotification('Combo agregado al carrito');
         this.openCart();
@@ -133,11 +137,10 @@ class MVCart {
         if (!product) return;
 
         combo.items = combo.items.filter(item => String(item.id) !== String(productId));
-        // Recalcular el valor del combo con los productos que permanecen.
-        const updatedSubtotal = combo.items.reduce((sum, item) =>
-            sum + (Number(item.price) || 0) * (Number(item.quantity) || 0), 0);
-        combo.subtotal = updatedSubtotal;
-        combo.total = updatedSubtotal;
+        // Recalcular subtotal, descuento y total sin conservar importes antiguos.
+        combo.subtotal = this.getComboSubtotal(combo);
+        combo.discount = this.getComboDiscount(combo);
+        combo.total = this.getComboTotal(combo);
 
         if (combo.items.length === 0) {
             this.removeCombo(comboId);
@@ -166,48 +169,64 @@ class MVCart {
     // ================================================
     // Calculations
     // ================================================
+    // ================================================
+    // Pricing calculations (client display only; Supabase is authoritative)
+    // ================================================
+    getComboSubtotal(combo) {
+        if (!Array.isArray(combo?.items)) return 0;
+
+        return combo.items.reduce((sum, item) => {
+            return sum + (Number(item.price) || 0) *
+                (Number(item.quantity) || 0);
+        }, 0);
+    }
+
+    getComboDiscount(combo) {
+        const subtotal = this.getComboSubtotal(combo);
+        return subtotal >= 100 ? subtotal * 0.05 : 0;
+    }
+
+    getComboTotal(combo) {
+        return this.getComboSubtotal(combo) - this.getComboDiscount(combo);
+    }
+
     getSubtotal() {
         let subtotal = 0;
-        
+
         this.cart.items.forEach(item => {
-            subtotal += (Number(item.price) || 0) * (Number(item.quantity) || 0);
+            subtotal += (Number(item.price) || 0) *
+                (Number(item.quantity) || 0);
         });
-        
+
+        // Sumar componentes del combo, nunca su total ya descontado.
         this.cart.combos.forEach(combo => {
-            subtotal += Number(combo.total) || 0;
+            subtotal += this.getComboSubtotal(combo);
         });
-        
+
         return subtotal;
     }
 
     getDiscount() {
-        let discount = 0;
-        
-        this.cart.combos.forEach(combo => {
-            discount += Number(combo.discount) || 0;
-        });
-        
-        return discount;
+        return this.cart.combos.reduce((discount, combo) => {
+            return discount + this.getComboDiscount(combo);
+        }, 0);
     }
 
     getDeliveryFee() {
-        const subtotal = this.getSubtotal();
-        return subtotal >= 50 ? 0 : 5.00;
+        // El umbral se evalúa sobre mercancía antes de descuentos.
+        return this.getSubtotal() >= 50 ? 0 : 5.00;
     }
 
     getSurcharge(paymentMethodId) {
-        const surcharges = {
-            'zelle': 0,
-            'efectivo': 0,
-            'transferencia': 0.05
-        };
-        
-        const rate = surcharges[paymentMethodId] || 0;
-        return this.getSubtotal() * rate;
+        // Zelle, efectivo USD y tarjeta clásica tienen recargo cero.
+        return 0;
     }
 
-    getTotal(paymentMethodId = 'efectivo') {
-        return this.getSubtotal() - this.getDiscount() + this.getDeliveryFee() + this.getSurcharge(paymentMethodId);
+    getTotal(paymentMethodId = 'efectivo_usd') {
+        return this.getSubtotal()
+            - this.getDiscount()
+            + this.getDeliveryFee()
+            + this.getSurcharge(paymentMethodId);
     }
 
     getItemCount() {
@@ -259,7 +278,6 @@ class MVCart {
                     <p style="font-size: 0.8rem; margin-top: 10px;">Agrega productos para comenzar</p>
                 </div>
             </div>
-            <button type="button" class="cart-continue-shopping" id="cartContinueShopping"><i data-lucide="arrow-left"></i><span>Seguir comprando</span></button>
             <div class="cart-summary" id="cartSummary" style="display: none;">
                 <div class="cart-summary__row">
                     <span>Subtotal</span>
@@ -278,14 +296,14 @@ class MVCart {
                     <span id="cartTotal">$0.00</span>
                 </div>
                 <div class="cart-summary__actions">
-                    <a href="checkout.html" class="btn btn-primary btn-block">
+                    <a href="checkout.html" class="btn btn-primary btn-block cart-checkout-btn">
                         <i data-lucide="credit-card"></i>
                         Ir a Pagar
                     </a>
-                    <button class="btn btn-outline btn-block" id="clearCartBtn">
-                        <i data-lucide="trash-2"></i>
-                        Vaciar Carrito
+                    <button type="button" class="cart-continue-shopping" id="cartContinueShopping">
+                        <i data-lucide="arrow-left"></i><span>Seguir comprando</span>
                     </button>
+                    <button type="button" class="cart-clear-link" id="clearCartBtn">Vaciar carrito</button>
                 </div>
             </div>
         `;
@@ -488,9 +506,8 @@ class MVCart {
                     <button type="button" class="qty-btn qty-plus" data-id="${item.id}" aria-label="Aumentar cantidad de ${item.name}">+</button>
                 </div>
             </div>
-            <button class="cart-item__remove" data-id="${item.id}" aria-label="Eliminar ${item.name}">
-                <i data-lucide="trash-2"></i>
-                <span>Eliminar</span>
+            <button type="button" class="cart-item__remove" data-id="${item.id}" aria-label="Eliminar ${item.name}" title="Eliminar producto">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg>
             </button>
         `;
 
@@ -540,7 +557,7 @@ class MVCart {
             <div class="cart-item__info cart-combo__info">
                 <h4 class="cart-item__name">${combo.name}</h4>
                 <div class="cart-combo__products">${thumbnails || '<span class="cart-item__combo-items">Combo personalizado</span>'}</div>
-                <p class="cart-item__price">USD ${Number(combo.total || 0).toFixed(2)}</p>
+                <p class="cart-item__price">USD ${this.getComboTotal(combo).toFixed(2)}</p>
             </div>
             <button class="cart-item__remove combo-remove" data-combo-id="${combo.id}" aria-label="Eliminar combo">
                 <i data-lucide="trash-2"></i>
@@ -668,7 +685,7 @@ class MVCart {
                 combo.items.forEach(item => {
                     message += `  - ${item.name}: ${mvFormatQuantityUnit(item.quantity, item.unit)}\n`;
                 });
-                message += `  Subtotal: $${combo.total.toFixed(2)}\n`;
+                message += `  Total del combo: $${this.getComboTotal(combo).toFixed(2)}\n`;
             });
         }
         
