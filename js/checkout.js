@@ -208,7 +208,7 @@ class Checkout {
 
             const price = document.createElement('span');
             price.className = 'order-item__price';
-            price.textContent = '$' + (Number(combo.total) || 0).toFixed(2);
+            price.textContent = '$' + cart.getComboTotal(combo).toFixed(2);
             comboEl.append(info, price);
             itemsContainer.appendChild(comboEl);
         });
@@ -354,7 +354,7 @@ class Checkout {
                 line_total:(Number(item.price)||0)*(Number(item.quantity)||1),item_type:'product'}));
             cart.cart.combos.forEach(combo=>{
                 orderItems.push({product_id:String(combo.id||''),product_name:String(combo.name||'Combo personalizado'),product_image:null,
-                    quantity:1,unit_price:Number(combo.total)||0,line_total:Number(combo.total)||0,item_type:'combo'});
+                    quantity:1,unit_price:cart.getComboTotal(combo),line_total:cart.getComboTotal(combo),item_type:'combo'});
                 (combo.items||[]).forEach(component=>{const componentPrice=Math.max(0,Number(component.price)||0);const componentQuantity=Math.max(1,Number(component.quantity)||1);orderItems.push({product_id:String(component.id||''),
                     product_name:'↳ '+String(component.name||'Artículo del combo'),product_image:component.image||component.image_url||null,
                     quantity:componentQuantity,unit_price:componentPrice,line_total:componentPrice*componentQuantity,item_type:'combo_item'});});
