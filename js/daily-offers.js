@@ -100,7 +100,9 @@
         if (!product || product.is_available === false || Number(product.stock || 0) <= 0 ||
             !Number.isFinite(discount) || discount <= 0 || discount > 90) return null;
 
-        const originalPrice = Number(product.sale_price != null ? product.sale_price : product.price);
+        const salePrice = product.sale_price == null ? null : Number(product.sale_price);
+        const originalPrice = Number.isFinite(salePrice) && salePrice > 0 && salePrice < Number(product.price || 0)
+          ? salePrice : Number(product.price || 0);
         if (!Number.isFinite(originalPrice) || originalPrice <= 0) return null;
 
         return {
@@ -141,6 +143,7 @@
         }
         window.mvCart.addItem({
           id: offer.cartId,
+          dbId: offer.product.id,
           name: offer.product.name,
           price: offer.price,
           offerOriginalPrice: offer.originalPrice,
