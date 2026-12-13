@@ -223,6 +223,7 @@ class Checkout {
         const subtotal = cart.getSubtotal();
         const discount = cart.getDiscount();
         const delivery = cart.getDeliveryFee();
+        const serviceFee = cart.getServiceFee();
         const surcharge = cart.getSurcharge(this.selectedPaymentMethod);
         const total = cart.getTotal(this.selectedPaymentMethod);
 
@@ -239,6 +240,7 @@ class Checkout {
         
         // Delivery
         document.getElementById('summaryDelivery').textContent = delivery === 0 ? 'Gratis' : `$${delivery.toFixed(2)}`;
+        document.getElementById('summaryServiceFee').textContent = `$${serviceFee.toFixed(2)}`;
         
         // Surcharge
         const surchargeRow = document.getElementById('summarySurchargeRow');
@@ -342,12 +344,12 @@ class Checkout {
                 comments:String(fd.get('comments')||'').trim(),deliveryDate:String(fd.get('deliveryDate')||''),deliveryTime:String(fd.get('deliveryTime')||'')};
             if(typeof window.MV_getSupabaseClient!=='function')throw new Error('No está disponible la conexión con Supabase.');
             const sb=window.MV_getSupabaseClient(),subtotal=cart.getSubtotal(),total=cart.getTotal(this.selectedPaymentMethod);
-            customerInfo.subtotal=subtotal;customerInfo.total=total;customerInfo.discount=cart.getDiscount();customerInfo.deliveryFee=cart.getDeliveryFee();
+            customerInfo.subtotal=subtotal;customerInfo.total=total;customerInfo.discount=cart.getDiscount();customerInfo.deliveryFee=cart.getDeliveryFee();customerInfo.serviceFee=cart.getServiceFee();
             const notes=['Persona que recibe: '+customerInfo.recipientName,'Teléfono de quien recibe: '+customerInfo.recipientPhone,
                 'Municipio: '+customerInfo.municipality,'Referencia: '+(customerInfo.reference||'No indicada'),
                 'Método de pago: '+customerInfo.paymentMethod,'Fecha de entrega: '+customerInfo.deliveryDate,
                 'Horario: '+(customerInfo.deliveryTime||'No especificado'),'Entrega: '+(cart.getDeliveryFee()===0?'Gratis':'$'+cart.getDeliveryFee().toFixed(2)),
-                'Descuento: $'+cart.getDiscount().toFixed(2),'Recargo de pago: $'+cart.getSurcharge(this.selectedPaymentMethod).toFixed(2),
+                'Descuento: $'+cart.getDiscount().toFixed(2),'Cargo por servicio: $'+cart.getServiceFee().toFixed(2),'Recargo de pago: $'+cart.getSurcharge(this.selectedPaymentMethod).toFixed(2),
                 'Comentarios: '+(customerInfo.comments||'Ninguno')].join('\n');
             const orderItems=cart.cart.items.map(item=>({product_id:String(item.id??''),product_name:String(item.name||'Producto'),
                 product_image:item.image||null,quantity:Math.max(1,Number(item.quantity)||1),unit_price:Number(item.price)||0,
