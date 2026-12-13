@@ -239,8 +239,8 @@ class Checkout {
         }
         
         // Delivery
-        document.getElementById('summaryDelivery').textContent = delivery === 0 ? 'Gratis' : `${delivery.toFixed(2)}`;
-        document.getElementById('summaryServiceFee').textContent = `${serviceFee.toFixed(2)}`;
+        document.getElementById('summaryDelivery').textContent = delivery === 0 ? 'Gratis' : `$${delivery.toFixed(2)}`;
+        document.getElementById('summaryServiceFee').textContent = `$${serviceFee.toFixed(2)}`;
         
         // Surcharge
         const surchargeRow = document.getElementById('summarySurchargeRow');
