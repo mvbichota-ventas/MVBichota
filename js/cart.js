@@ -62,14 +62,21 @@ class MVCart {
         const existingIndex = this.cart.items.findIndex(item => item.id === product.id);
         
         if (existingIndex > -1) {
-            this.cart.items[existingIndex].quantity += quantity;
-            if (product.priceCup != null) this.cart.items[existingIndex].priceCup = Number(product.priceCup);
-            if (product.unit) this.cart.items[existingIndex].unit = product.unit;
+            const existing = this.cart.items[existingIndex];
+            existing.quantity += quantity;
+            existing.price = Number(product.price || 0);
+            existing.offerOriginalPrice = product.offerOriginalPrice == null ? null : Number(product.offerOriginalPrice);
+            existing.offerPercent = product.offerPercent == null ? null : Number(product.offerPercent);
+            if (product.priceCup != null) existing.priceCup = Number(product.priceCup);
+            if (product.unit) existing.unit = product.unit;
+            if (product.image) existing.image = product.image;
         } else {
             this.cart.items.push({
                 id: product.id,
                 name: product.name,
                 price: Number(product.price || 0),
+                offerOriginalPrice: product.offerOriginalPrice == null ? null : Number(product.offerOriginalPrice),
+                offerPercent: product.offerPercent == null ? null : Number(product.offerPercent),
                 priceCup: product.priceCup == null ? null : Number(product.priceCup),
                 unit: product.unit || 'unidad',
                 image: product.image,
@@ -172,18 +179,24 @@ class MVCart {
     // ================================================
     // Pricing calculations (client display only; Supabase is authoritative)
     // ================================================
+    getItemBasePrice(item) {
+        const price = Number(item?.price) || 0;
+        const offerOriginalPrice = Number(item?.offerOriginalPrice);
+        return Number.isFinite(offerOriginalPrice) && offerOriginalPrice > price ? offerOriginalPrice : price;
+    }
+
+    getItemOfferDiscount(item) {
+        return Math.max(0, this.getItemBasePrice(item) - (Number(item?.price) || 0));
+    }
+
     getComboSubtotal(combo) {
         if (!Array.isArray(combo?.items)) return 0;
-
-        return combo.items.reduce((sum, item) => {
-            return sum + (Number(item.price) || 0) *
-                (Number(item.quantity) || 0);
-        }, 0);
+        return combo.items.reduce((sum, item) => sum + this.getItemBasePrice(item) * (Number(item.quantity) || 0), 0);
     }
 
     getComboDiscount(combo) {
-        const subtotal = this.getComboSubtotal(combo);
-        return subtotal >= 100 ? subtotal * 0.05 : 0;
+        if (!Array.isArray(combo?.items)) return 0;
+        return combo.items.reduce((sum, item) => sum + this.getItemOfferDiscount(item) * (Number(item.quantity) || 0), 0);
     }
 
     getComboTotal(combo) {
@@ -194,8 +207,7 @@ class MVCart {
         let subtotal = 0;
 
         this.cart.items.forEach(item => {
-            subtotal += (Number(item.price) || 0) *
-                (Number(item.quantity) || 0);
+            subtotal += this.getItemBasePrice(item) * (Number(item.quantity) || 0);
         });
 
         // Sumar componentes del combo, nunca su total ya descontado.
@@ -207,9 +219,11 @@ class MVCart {
     }
 
     getDiscount() {
-        return this.cart.combos.reduce((discount, combo) => {
-            return discount + this.getComboDiscount(combo);
+        const productDiscount = this.cart.items.reduce((sum, item) => {
+            return sum + this.getItemOfferDiscount(item) * (Number(item.quantity) || 0);
         }, 0);
+        const comboDiscount = this.cart.combos.reduce((sum, combo) => sum + this.getComboDiscount(combo), 0);
+        return productDiscount + comboDiscount;
     }
 
     getDeliveryFee() {
@@ -284,7 +298,7 @@ class MVCart {
                     <span id="cartSubtotal">$0.00</span>
                 </div>
                 <div class="cart-summary__row cart-summary__discount" id="cartDiscountRow" style="display: none;">
-                    <span>Descuento</span>
+                    <span>Descuentos de ofertas</span>
                     <span id="cartDiscount">-$0.00</span>
                 </div>
                 <div class="cart-summary__row">
