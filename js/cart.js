@@ -67,12 +67,14 @@ class MVCart {
             existing.price = Number(product.price || 0);
             existing.offerOriginalPrice = product.offerOriginalPrice == null ? null : Number(product.offerOriginalPrice);
             existing.offerPercent = product.offerPercent == null ? null : Number(product.offerPercent);
+            if (product.dbId) existing.dbId = String(product.dbId);
             if (product.priceCup != null) existing.priceCup = Number(product.priceCup);
             if (product.unit) existing.unit = product.unit;
             if (product.image) existing.image = product.image;
         } else {
             this.cart.items.push({
                 id: product.id,
+                dbId: product.dbId ? String(product.dbId) : null,
                 name: product.name,
                 price: Number(product.price || 0),
                 offerOriginalPrice: product.offerOriginalPrice == null ? null : Number(product.offerOriginalPrice),
@@ -121,12 +123,15 @@ class MVCart {
             const nextPrice = Number(product.price || 0);
             const nextOriginal = product.offerOriginalPrice == null ? null : Number(product.offerOriginalPrice);
             const nextPercent = product.offerPercent == null ? null : Number(product.offerPercent);
-            if (Number(item.price || 0) !== nextPrice ||
+            const nextDbId = product.dbId ? String(product.dbId) : null;
+            if (String(item.dbId || '') !== String(nextDbId || '') ||
+                Number(item.price || 0) !== nextPrice ||
                 (item.offerOriginalPrice == null ? null : Number(item.offerOriginalPrice)) !== nextOriginal ||
                 (item.offerPercent == null ? null : Number(item.offerPercent)) !== nextPercent) changed = true;
             item.price = nextPrice;
             item.offerOriginalPrice = nextOriginal;
             item.offerPercent = nextPercent;
+            item.dbId = nextDbId;
             if (product.name) item.name = product.name;
             if (product.image) item.image = product.image;
             if (product.unit) item.unit = product.unit;
@@ -721,17 +726,31 @@ class MVCart {
         let message = `Hola, quiero realizar un pedido en MV Bichota.\n\n`;
         message += `*PEDIDO:*\n`;
         if (customerInfo.orderNumber) message += `Número de pedido: #${customerInfo.orderNumber}\n`;
-        if (this.cart.items.length > 0) {
-            message += `\n*Productos:*\n`;
-            this.cart.items.forEach(item => { message += `- ${item.name}: ${mvFormatQuantityUnit(item.quantity, item.unit)} ($${(item.price * item.quantity).toFixed(2)})\n`; });
-        }
-        if (this.cart.combos.length > 0) {
-            message += `\n*Combos:*\n`;
-            this.cart.combos.forEach(combo => {
-                message += `\n📦 ${combo.name}:\n`;
-                combo.items.forEach(item => { message += `  - ${item.name}: ${mvFormatQuantityUnit(item.quantity, item.unit)}\n`; });
-                message += `  Total del combo: $${this.getComboTotal(combo).toFixed(2)}\n`;
+        if (Array.isArray(customerInfo.validatedItems)) {
+            message += `\n*Artículos validados por Supabase:*\n`;
+            customerInfo.validatedItems.forEach(item => {
+                if (item.item_type === 'combo') {
+                    message += `\n📦 ${item.product_name}:\n`;
+                    return;
+                }
+                const prefix = item.item_type === 'combo_item' ? '  - ' : '- ';
+                const quantity = mvFormatQuantityUnit(item.quantity, item.unit);
+                const lineTotal = Number(item.line_total || 0).toFixed(2);
+                message += `${prefix}${item.product_name}: ${quantity} ($${lineTotal})\n`;
             });
+        } else {
+            if (this.cart.items.length > 0) {
+                message += `\n*Productos:*\n`;
+                this.cart.items.forEach(item => { message += `- ${item.name}: ${mvFormatQuantityUnit(item.quantity, item.unit)} ($${(item.price * item.quantity).toFixed(2)})\n`; });
+            }
+            if (this.cart.combos.length > 0) {
+                message += `\n*Combos:*\n`;
+                this.cart.combos.forEach(combo => {
+                    message += `\n📦 ${combo.name}:\n`;
+                    combo.items.forEach(item => { message += `  - ${item.name}: ${mvFormatQuantityUnit(item.quantity, item.unit)}\n`; });
+                    message += `  Total del combo: $${this.getComboTotal(combo).toFixed(2)}\n`;
+                });
+            }
         }
         message += `\n*RESUMEN:*\n`;
         message += `Subtotal: $${Number(customerInfo.subtotal ?? this.getSubtotal()).toFixed(2)}\n`;

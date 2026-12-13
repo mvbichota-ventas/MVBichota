@@ -343,30 +343,46 @@ class Checkout {
                 paymentMethod:this.paymentMethods.find(m=>m.id===this.selectedPaymentMethod)?.name||this.selectedPaymentMethod||'No especificado',
                 comments:String(fd.get('comments')||'').trim(),deliveryDate:String(fd.get('deliveryDate')||''),deliveryTime:String(fd.get('deliveryTime')||'')};
             if(typeof window.MV_getSupabaseClient!=='function')throw new Error('No está disponible la conexión con Supabase.');
-            const sb=window.MV_getSupabaseClient(),subtotal=cart.getSubtotal(),total=cart.getTotal(this.selectedPaymentMethod);
-            customerInfo.subtotal=subtotal;customerInfo.total=total;customerInfo.discount=cart.getDiscount();customerInfo.deliveryFee=cart.getDeliveryFee();customerInfo.serviceFee=cart.getServiceFee();
+            const sb=window.MV_getSupabaseClient();
+            // Completar UUIDs de artículos guardados antes de introducir esta validación.
+            if(window.MVStoreData&&typeof window.MVStoreData.load==='function'){
+                const catalog=await window.MVStoreData.load({forceRefresh:true});
+                if(typeof cart.syncProductPrices==='function')cart.syncProductPrices(catalog.products||[]);
+            }
             const notes=['Persona que recibe: '+customerInfo.recipientName,'Teléfono de quien recibe: '+customerInfo.recipientPhone,
                 'Municipio: '+customerInfo.municipality,'Referencia: '+(customerInfo.reference||'No indicada'),
                 'Método de pago: '+customerInfo.paymentMethod,'Fecha de entrega: '+customerInfo.deliveryDate,
-                'Horario: '+(customerInfo.deliveryTime||'No especificado'),'Entrega: '+(cart.getDeliveryFee()===0?'Gratis':'$'+cart.getDeliveryFee().toFixed(2)),
-                'Descuento: $'+cart.getDiscount().toFixed(2),'Cargo por servicio: $'+cart.getServiceFee().toFixed(2),'Recargo de pago: $'+cart.getSurcharge(this.selectedPaymentMethod).toFixed(2),
+                'Horario: '+(customerInfo.deliveryTime||'No especificado'),
                 'Comentarios: '+(customerInfo.comments||'Ninguno')].join('\n');
-            const orderItems=cart.cart.items.map(item=>({product_id:String(item.id??''),product_name:String(item.name||'Producto'),
-                product_image:item.image||null,quantity:Math.max(1,Number(item.quantity)||1),unit_price:Number(item.price)||0,
-                line_total:(Number(item.price)||0)*(Number(item.quantity)||1),item_type:'product'}));
+            const uuidPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+            const orderItems=[];
+            cart.cart.items.forEach(item=>{
+                const dbId=String(item.dbId||'');
+                if(!uuidPattern.test(dbId))throw new Error('No se pudo identificar el producto "'+String(item.name||'')+'" en Supabase. Actualiza el catálogo, elimina ese artículo y agrégalo nuevamente.');
+                orderItems.push({product_id:dbId,quantity:Number(item.quantity),item_type:'product'});
+            });
             cart.cart.combos.forEach(combo=>{
-                orderItems.push({product_id:String(combo.id||''),product_name:String(combo.name||'Combo personalizado'),product_image:null,
-                    quantity:1,unit_price:cart.getComboTotal(combo),line_total:cart.getComboTotal(combo),item_type:'combo'});
-                (combo.items||[]).forEach(component=>{const componentPrice=Math.max(0,Number(component.price)||0);const componentQuantity=Math.max(1,Number(component.quantity)||1);orderItems.push({product_id:String(component.id||''),
-                    product_name:'↳ '+String(component.name||'Artículo del combo'),product_image:component.image||component.image_url||null,
-                    quantity:componentQuantity,unit_price:componentPrice,line_total:componentPrice*componentQuantity,item_type:'combo_item'});});
+                if(!Array.isArray(combo.items)||!combo.items.length)throw new Error('El combo "'+String(combo.name||'')+'" no contiene productos.');
+                orderItems.push({product_id:null,product_name:String(combo.name||'Combo personalizado'),quantity:1,item_type:'combo'});
+                combo.items.forEach(component=>{
+                    const dbId=String(component.dbId||'');
+                    if(!uuidPattern.test(dbId))throw new Error('No se pudo identificar el componente "'+String(component.name||'')+'" del combo en Supabase. Elimina y vuelve a agregar ese componente.');
+                    orderItems.push({product_id:dbId,quantity:Number(component.quantity),item_type:'combo_item'});
+                });
             });
             const {data,error}=await sb.rpc('create_public_order',{p_order:{customer_name:customerInfo.name,phone:customerInfo.phone,
-                address:customerInfo.address,notes,subtotal,total},p_items:orderItems});
+                address:customerInfo.address,notes},p_items:orderItems});
             if(error){console.error('[MV Bichota][Supabase RPC create_public_order]',{message:error.message,details:error.details,hint:error.hint,code:error.code,status:error.status});throw error;}
             const result=Array.isArray(data)?data[0]:data;
-            if(!result?.success||!result?.order_number)throw new Error('Supabase respondió sin success=true y order_number. Respuesta: '+JSON.stringify(data));
+            if(!result?.success||!result?.order_number||!Array.isArray(result.items)||!Number.isFinite(Number(result.total)))throw new Error('Supabase respondió sin el detalle de importes validado. Respuesta: '+JSON.stringify(data));
             customerInfo.orderNumber=result.order_number;
+            customerInfo.subtotal=Number(result.subtotal);
+            customerInfo.discount=Number(result.discount);
+            customerInfo.deliveryFee=Number(result.delivery_fee);
+            customerInfo.serviceFee=Number(result.service_fee);
+            customerInfo.surcharge=Number(result.surcharge);
+            customerInfo.total=Number(result.total);
+            customerInfo.validatedItems=result.items;
             const url='https://wa.me/5354658602?text='+encodeURIComponent(cart.generateWhatsAppMessage(customerInfo));
             if(waWindow&&!waWindow.closed)waWindow.location.href=url;else window.open(url,'_blank');
             this.showConfirmation(result.order_number);cart.clearCart();form.reset();

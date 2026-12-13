@@ -240,8 +240,11 @@ class ProductCarousel {
         if (typeof mvCart !== 'undefined') {
             mvCart.addItem({
                 id: product.id,
+                dbId: product.dbId || null,
                 name: product.name,
                 price: product.price,
+                offerOriginalPrice: product.offerOriginalPrice,
+                offerPercent: product.offerPercent,
                 image: product.image,
                 quantity: 1
             });
