@@ -240,6 +240,8 @@ class ComboBuilder {
                 id: product.id,
                 name: product.name,
                 price: product.price,
+                offerOriginalPrice: product.offerOriginalPrice == null ? null : product.offerOriginalPrice,
+                offerPercent: product.offerPercent == null ? null : product.offerPercent,
                 unit: product.unit,
                 quantity: 1,
                 category: product.category,
@@ -347,11 +349,9 @@ class ComboBuilder {
         document.getElementById('summaryDiscountRow').style.display = discount > 0 ? 'flex' : 'none';
     }
 
-    calculateDiscount(subtotal) {
-        // Example discount rules
-        if (subtotal >= 100) {
-            return subtotal * 0.05; // 5% off for orders over $100
-        }
+    calculateDiscount() {
+        // Los combos no reciben descuentos automáticos. Solo se descuentan
+        // los productos que el administrador haya publicado en Ofertas.
         return 0;
     }
 
@@ -418,8 +418,8 @@ class ComboBuilder {
     addComboToCart() {
         const budget = this.selectedBudget || this.customBudget;
         const subtotal = this.getSelectedTotal();
-        const discount = this.calculateDiscount(subtotal);
-        const total = subtotal - discount;
+        const discount = 0;
+        const total = subtotal;
 
         const combo = {
             name: `${this.selectedType?.name || 'Combo'} - ${this.selectedPeople > 0 ? this.selectedPeople + ' personas' : 'Personalizado'}`,
