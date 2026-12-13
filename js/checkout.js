@@ -353,7 +353,7 @@ class Checkout {
                 'Municipio: '+customerInfo.municipality,'Referencia: '+(customerInfo.reference||'No indicada'),
                 'Método de pago: '+customerInfo.paymentMethod,'Fecha de entrega: '+customerInfo.deliveryDate,
                 'Horario: '+(customerInfo.deliveryTime||'No especificado'),
-                'Comentarios: '+(customerInfo.comments||'Ninguno')].join('\\n');
+                'Comentarios: '+(customerInfo.comments||'Ninguno')].join('\n');
             const uuidPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
             const orderItems=[];
             cart.cart.items.forEach(item=>{
