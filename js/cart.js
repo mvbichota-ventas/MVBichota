@@ -719,28 +719,20 @@ class MVCart {
     // ================================================
     generateWhatsAppMessage(customerInfo = {}) {
         let message = `Hola, quiero realizar un pedido en MV Bichota.\n\n`;
-
         message += `*PEDIDO:*\n`;
         if (customerInfo.orderNumber) message += `Número de pedido: #${customerInfo.orderNumber}\n`;
-
         if (this.cart.items.length > 0) {
             message += `\n*Productos:*\n`;
-            this.cart.items.forEach(item => {
-                message += `- ${item.name}: ${mvFormatQuantityUnit(item.quantity, item.unit)} ($${(item.price * item.quantity).toFixed(2)})\n`;
-            });
+            this.cart.items.forEach(item => { message += `- ${item.name}: ${mvFormatQuantityUnit(item.quantity, item.unit)} ($${(item.price * item.quantity).toFixed(2)})\n`; });
         }
-
         if (this.cart.combos.length > 0) {
             message += `\n*Combos:*\n`;
             this.cart.combos.forEach(combo => {
                 message += `\n📦 ${combo.name}:\n`;
-                combo.items.forEach(item => {
-                    message += `  - ${item.name}: ${mvFormatQuantityUnit(item.quantity, item.unit)}\n`;
-                });
+                combo.items.forEach(item => { message += `  - ${item.name}: ${mvFormatQuantityUnit(item.quantity, item.unit)}\n`; });
                 message += `  Total del combo: $${this.getComboTotal(combo).toFixed(2)}\n`;
             });
         }
-
         message += `\n*RESUMEN:*\n`;
         message += `Subtotal: $${Number(customerInfo.subtotal ?? this.getSubtotal()).toFixed(2)}\n`;
         const discount = Number(customerInfo.discount ?? this.getDiscount());
@@ -750,7 +742,6 @@ class MVCart {
         const serviceFee = Number(customerInfo.serviceFee ?? this.getServiceFee());
         message += `Cargo por servicio: $${serviceFee.toFixed(2)}\n`;
         message += `*TOTAL: $${Number(customerInfo.total ?? this.getTotal()).toFixed(2)}*\n`;
-
         if (customerInfo.name) {
             message += `\n*CLIENTE:*\n`;
             message += `Nombre: ${customerInfo.name}\n`;
@@ -764,73 +755,8 @@ class MVCart {
             if (customerInfo.deliveryDate) message += `Fecha de entrega: ${customerInfo.deliveryDate}\n`;
             if (customerInfo.deliveryTime) message += `Horario preferido: ${customerInfo.deliveryTime}\n`;
         }
-
         return message;
     }
-    sendToWhatsApp(customerInfo = {}) {
-        const message = this.generateWhatsAppMessage(customerInfo);
-        const encodedMessage = encodeURIComponent(message);
-        const whatsappUrl = `https://wa.me/5354658602?text=${encodedMessage}`;
-        
-        window.open(whatsappUrl, '_blank');
-    }
-}
-
-// ================================================
-// Initialize cart when DOM is ready
-// ================================================
-function initializeMVCart() {
-    const comboThumbStyles = document.createElement('style');
-    comboThumbStyles.textContent = "\n/* Miniaturas de productos dentro de combos del carrito */\n.cart-combo__product { position: relative; }\n.cart-combo__product-link { display: flex; flex-direction: column; align-items: center; color: inherit; text-decoration: none; cursor: pointer; }\n.cart-combo__product-link:focus-visible { outline: 2px solid #8f0000; outline-offset: 3px; border-radius: 8px; }\n.cart-combo__product-remove { position: absolute; top: 4px; right: 4px; z-index: 2; display: flex; align-items: center; justify-content: center; width: 25px; height: 25px; padding: 0; border: 0; border-radius: 50%; background: #8f0000; color: #fff; box-shadow: 0 2px 7px rgba(0,0,0,.22); cursor: pointer; }\n.cart-combo__product-remove:hover { background: #6f0000; }\n.cart-combo__product-remove svg { width: 14px; height: 14px; stroke: currentColor; }\n";
-    comboThumbStyles.textContent += "\n.cart-continue-shopping { display:flex; align-items:center; justify-content:center; gap:9px; width:calc(100% - 32px); margin:12px 16px; padding:12px 16px; border:1px solid #8f0000; border-radius:10px; background:#fff; color:#8f0000; font-weight:700; cursor:pointer; }\n.cart-continue-shopping:hover { background:#fff5f5; }\n.cart-continue-shopping svg { width:18px; height:18px; }\n";
-    document.head.appendChild(comboThumbStyles);
-
-    if (window.mvCart) return;
-    mvCart = new MVCart();
-    window.mvCart = mvCart;
-    
-    // Add animation keyframes
-    const style = document.createElement('style');
-    style.textContent = `
-        @keyframes slideInRight {
-            from { opacity: 0; transform: translateX(100px); }
-            to { opacity: 1; transform: translateX(0); }
-        }
-        @keyframes slideOutRight {
-            from { opacity: 1; transform: translateX(0); }
-            to { opacity: 0; transform: translateX(100px); }
-        }
-    `;
-    document.head.appendChild(style);
-}
-
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initializeMVCart, { once: true });
-} else {
-    initializeMVCart();
-}
- + deliveryFee.toFixed(2)}\n`;
-        const serviceFee = Number(customerInfo.serviceFee ?? this.getServiceFee());
-        message += `Cargo por servicio: ${serviceFee.toFixed(2)}\n`;
-        message += `*TOTAL: $${Number(customerInfo.total ?? this.getTotal()).toFixed(2)}*\n`;
-
-        if (customerInfo.name) {
-            message += `\n*CLIENTE:*\n`;
-            message += `Nombre: ${customerInfo.name}\n`;
-            message += `WhatsApp: ${customerInfo.phone}\n`;
-            if (customerInfo.recipientName) message += `\n*PERSONA QUE RECIBE:*\nNombre y apellido: ${customerInfo.recipientName}\nTeléfono: ${customerInfo.recipientPhone}\n`;
-            message += `Municipio: ${customerInfo.municipality}\n`;
-            message += `Dirección: ${customerInfo.address}\n`;
-            if (customerInfo.reference) message += `Referencia: ${customerInfo.reference}\n`;
-            message += `Método de pago: ${customerInfo.paymentMethod}\n`;
-            if (customerInfo.comments) message += `Comentarios: ${customerInfo.comments}\n`;
-            if (customerInfo.deliveryDate) message += `Fecha de entrega: ${customerInfo.deliveryDate}\n`;
-            if (customerInfo.deliveryTime) message += `Horario preferido: ${customerInfo.deliveryTime}\n`;
-        }
-        
-        return message;
-    }
-
     sendToWhatsApp(customerInfo = {}) {
         const message = this.generateWhatsAppMessage(customerInfo);
         const encodedMessage = encodeURIComponent(message);
