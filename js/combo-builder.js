@@ -238,6 +238,7 @@ class ComboBuilder {
         } else if (change > 0) {
             this.selectedProducts.push({
                 id: product.id,
+                dbId: product.dbId || null,
                 name: product.name,
                 price: product.price,
                 offerOriginalPrice: product.offerOriginalPrice == null ? null : product.offerOriginalPrice,
