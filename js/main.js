@@ -36,6 +36,9 @@
             const data = await window.MVStoreData.load(options);
             allProducts = Array.isArray(data.products) ? data.products : [];
             storeCategories = Array.isArray(data.categories) ? data.categories : [];
+            if (window.mvCart && typeof window.mvCart.syncProductPrices === 'function') {
+                window.mvCart.syncProductPrices(allProducts);
+            }
             storeBusiness = data.business || {};
             window.MV_STORE_CATALOG_SOURCE = 'supabase';
         } catch (e) {
@@ -1042,6 +1045,9 @@
             const data = event.detail || {};
             allProducts = (data.products || []).filter(p => p.active !== false);
             storeCategories = data.categories || [];
+            if (window.mvCart && typeof window.mvCart.syncProductPrices === 'function') {
+                window.mvCart.syncProductPrices(allProducts);
+            }
             storeBusiness = data.business || EMBEDDED_BUSINESS;
             window.MV_STORE_CATALOG_SOURCE = data.source || 'supabase';
             storeCategories.forEach(cat => {
