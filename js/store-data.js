@@ -44,11 +44,15 @@
       .map(value => String(value).trim().toLocaleLowerCase());
   }
 
-  function mapProduct(product, categoryById, localDescription) {
+  function mapProduct(product, categoryById, localDescription, dailyOffer) {
     const category = product.categories || product.category || categoryById.get(product.category_id) || {};
     const regularPrice = Number(product.price || 0);
     const salePrice = product.sale_price == null ? null : Number(product.sale_price);
     const discounted = salePrice !== null && salePrice < regularPrice;
+    const catalogPrice = salePrice !== null ? salePrice : regularPrice;
+    const offerPercent = Number(dailyOffer?.discount);
+    const hasDailyOffer = Number.isFinite(offerPercent) && offerPercent > 0 && offerPercent <= 90;
+    const offerPrice = hasDailyOffer ? Number((catalogPrice * (1 - offerPercent / 100)).toFixed(2)) : catalogPrice;
 
     return {
       id: product.legacy_id || product.slug || product.id,
@@ -56,9 +60,11 @@
       slug: product.slug || '',
       name: product.name,
       description: getProductDescription(product) || (localDescription || ''),
-      price: salePrice !== null ? salePrice : regularPrice,
-      originalPrice: discounted ? regularPrice : null,
-      oldPrice: discounted ? regularPrice : null,
+      price: offerPrice,
+      originalPrice: hasDailyOffer ? catalogPrice : (discounted ? regularPrice : null),
+      oldPrice: hasDailyOffer ? catalogPrice : (discounted ? regularPrice : null),
+      offerOriginalPrice: hasDailyOffer ? catalogPrice : null,
+      offerPercent: hasDailyOffer ? offerPercent : null,
       unit: product.unit || 'unidad',
       category: category.slug || '',
       categoryId: product.category_id || null,
@@ -238,9 +244,8 @@
 
       const request = Promise.all([
         loadProducts(),
-        client.from('categories')
-          .select('*')
-          .eq('active', true)
+        client.from('categories').select('*').eq('active', true),
+        client.from('store_settings').select('setting_value').eq('setting_key', 'daily_offers').maybeSingle()
       ]);
       const timeout = new Promise((_, reject) => {
         timeoutId = setTimeout(
@@ -251,8 +256,9 @@
 
       let productResult;
       let categoryResult;
+      let dailyOfferResult;
       try {
-        [productResult, categoryResult] = await Promise.race([request, timeout]);
+        [productResult, categoryResult, dailyOfferResult] = await Promise.race([request, timeout]);
       } finally {
         clearTimeout(timeoutId);
       }
@@ -265,6 +271,22 @@
       const categoryRows = !categoryResult.error && Array.isArray(categoryResult.data)
         ? categoryResult.data
         : [];
+      let dailyOfferConfig = dailyOfferResult && !dailyOfferResult.error ? dailyOfferResult.data?.setting_value : null;
+      if (typeof dailyOfferConfig === 'string') {
+        try { dailyOfferConfig = JSON.parse(dailyOfferConfig); } catch (_) { dailyOfferConfig = null; }
+      }
+      const offerStart = Date.parse(dailyOfferConfig?.startsAt || '') || 0;
+      const offerEnd = Date.parse(dailyOfferConfig?.endsAt || '') ||
+        (offerStart && Number(dailyOfferConfig?.durationHours) ? offerStart + Number(dailyOfferConfig.durationHours) * 3600000 : 0);
+      const offersAreActive = dailyOfferConfig?.active === true && (!offerStart || offerStart <= Date.now()) && offerEnd > Date.now();
+      const dailyOfferByProductId = new Map();
+      if (offersAreActive && Array.isArray(dailyOfferConfig.products)) {
+        dailyOfferConfig.products.forEach(offer => {
+          const id = String(offer.productId || offer.product_id || offer.id || '');
+          const discount = Number(offer.discount);
+          if (id && Number.isFinite(discount) && discount > 0 && discount <= 90) dailyOfferByProductId.set(id, { discount });
+        });
+      }
 
       const localDescriptions = new Map();
 
@@ -278,7 +300,7 @@
         const localDescription = productLookupKeys(product)
           .map(key => localDescriptions.get(key))
           .find(description => typeof description === 'string' && description.trim()) || '';
-        const mapped = mapProduct(product, categoryById, localDescription);
+        const mapped = mapProduct(product, categoryById, localDescription, dailyOfferByProductId.get(String(product.id)));
         const stock = Number(product.stock || 0);
         mapped.available = product.is_available !== false && stock > 0;
         mapped.stock = stock;
