@@ -991,3 +991,16 @@ html[data-theme="dark"] .order-included-note{color:#cbb9b9}
 .order-quick-btn:not(.is-active){background:#fff;color:var(--ink)}
 .order-delete-btn{border-color:#781b2b!important;color:#781b2b!important;background:#fff!important;font-weight:700}
 .order-delete-btn:hover{background:#781b2b!important;color:#fff!important}
+
+/* MV Bichota — herramientas locales de IA para el fondo de fotografías de producto */
+.product-ai-background{display:grid;gap:10px;padding:14px;margin:12px 0;border:1px solid var(--line);border-radius:12px;background:#fcf9fc}
+.product-ai-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.product-ai-heading span{font-size:11px;font-weight:700;color:#28734b;background:#e8f5ed;padding:5px 8px;border-radius:20px}
+.product-ai-actions{display:flex;gap:8px;flex-wrap:wrap}
+.product-ai-actions .btn{flex:1;min-width:145px}
+.product-ai-actions .btn:disabled{opacity:.45;cursor:not-allowed}
+.product-ai-background>small{color:var(--muted);font-size:11px;line-height:1.5}
+#productAiStatus{min-height:16px}
+html[data-theme="dark"] .product-ai-background{background:#1b1515;border-color:var(--line)}
+html[data-theme="dark"] .product-ai-heading span{background:#203b2c;color:#b7e4c6}
+@media(max-width:700px){.product-ai-actions{display:grid;grid-template-columns:1fr}.product-ai-actions .btn{width:100%;min-height:42px}}
