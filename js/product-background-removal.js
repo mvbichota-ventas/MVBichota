@@ -6,7 +6,7 @@
 (function(){
 'use strict';
 const MODEL='drodriguezgdu/pim-rmbg-isnet';
-const TRANSFORMERS_URL='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2/+esm';
+const TRANSFORMERS_URL='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';
 let runtimePromise=null,segmenterPromise=null;
 function report(callback,detail){if(typeof callback==='function')callback(detail||{});}
 async function getSegmenter(onProgress){
