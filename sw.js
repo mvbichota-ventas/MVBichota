@@ -3,6 +3,7 @@ self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', event => {
   event.waitUntil(self.clients.claim());
 });
-// No se cachean páginas, peticiones autenticadas ni respuestas de Supabase.
-// El navegador continúa resolviendo cada recurso con su comportamiento normal.
-self.addEventListener('fetch', () => {});
+// Paso de red sin almacenamiento: no cachea páginas privadas ni respuestas de Supabase.
+self.addEventListener('fetch', event => {
+  event.respondWith(fetch(event.request));
+});
