@@ -967,3 +967,64 @@ html[data-theme="dark"] .products__grid .product-card__image,
 html[data-theme="dark"] #catalogo .product-card__image {
   background: #302626 !important;
 }
+
+/* Fix: prevent the catalog cart action from overlapping prices on narrow phones
+   (including Honor X7c-sized CSS viewports). Keep the two-column product grid. */
+@media (max-width: 420px) {
+  #catalogo .products__grid > .product-card .product-card__footer,
+  .products__grid > .product-card .product-card__footer {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    gap: 8px !important;
+    min-height: 0 !important;
+    padding: 9px 9px 10px !important;
+  }
+
+  #catalogo .products__grid > .product-card .product-card__price,
+  .products__grid > .product-card .product-card__price {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    justify-content: center !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    gap: 3px !important;
+    white-space: normal !important;
+  }
+
+  #catalogo .products__grid > .product-card .product-card__price .price-current,
+  .products__grid > .product-card .product-card__price .price-current {
+    max-width: 100% !important;
+    font-size: .88rem !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+  }
+
+  #catalogo .products__grid > .product-card .product-card__price .price-cup,
+  .products__grid > .product-card .product-card__price .price-cup,
+  #catalogo .products__grid > .product-card .product-card__price .price-original,
+  .products__grid > .product-card .product-card__price .price-original {
+    max-width: 100% !important;
+    font-size: .68rem !important;
+    line-height: 1.2 !important;
+    white-space: normal !important;
+  }
+
+  #catalogo .products__grid > .product-card .product-card__cart-btn,
+  .products__grid > .product-card .product-card__cart-btn {
+    display: inline-flex !important;
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    min-height: 40px !important;
+    justify-content: center !important;
+    padding: 9px 6px !important;
+    font-size: .72rem !important;
+    white-space: nowrap !important;
+    box-sizing: border-box !important;
+  }
+}
