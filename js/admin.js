@@ -3,7 +3,7 @@
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
 const isLogin=location.pathname.endsWith('admin-login.html');
-let sb=null,user=null,products=[],categories=[],banners=[],orders=[],settings=[];
+let sb=null,user=null,products=[],categories=[],banners=[],orders=[],calendarOrders=[],settings=[];
 let calendarCursor=new Date(),selectedCalendarDate=localDateKey(new Date());
 const selectedBannerIds=new Set();
 // Se habilita únicamente después de aplicar y validar las migraciones de inventario en Supabase.
@@ -21,7 +21,25 @@ $('#togglePassword').onclick=()=>{const p=$('#password');p.type=p.type==='passwo
 form.onsubmit=async e=>{e.preventDefault();const b=form.querySelector('button[type=submit]');b.disabled=true;b.textContent='Verificando…';$('#loginMessage').textContent='';try{const {error}=await sb.auth.signInWithPassword({email:$('#email').value.trim(),password:$('#password').value});if(error)throw error;await adminProfile();location.replace('admin.html')}catch(err){$('#loginMessage').textContent=err.message;await sb.auth.signOut().catch(()=>{})}finally{b.disabled=false;b.textContent='Iniciar sesión'}};
 $('#forgotPassword').onclick=async()=>{const email=$('#email').value.trim();if(!email){$('#loginMessage').textContent='Escribe tu correo electrónico primero.';return}try{const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:new URL('admin-login.html',location.href).href});if(error)throw error;$('#loginMessage').textContent='Si el correo está registrado, recibirás instrucciones para restablecer la contraseña.'}catch(e){$('#loginMessage').textContent=e.message}}
 }
-async function loadAll(){const tasks=await Promise.all([sb.from('products').select('id,name,slug,unit,price,sale_price,stock,active,featured,category_id,image_url,sort_order,combo_order').order('sort_order'),sb.from('categories').select('*').order('sort_order'),sb.from('banners').select('*').order('sort_order'),sb.from('orders').select('*').order('created_at',{ascending:false}).limit(100),sb.from('store_settings').select('*').order('setting_key')]);for(const t of tasks)if(t.error)throw t.error;[products,categories,banners,orders,settings]=tasks.map(t=>t.data||[])}
+async function loadAll(){
+ const tasks=await Promise.all([
+  sb.from('products').select('id,name,slug,unit,price,sale_price,stock,active,featured,category_id,image_url,sort_order,combo_order').order('sort_order'),
+  sb.from('categories').select('*').order('sort_order'),
+  sb.from('banners').select('*').order('sort_order'),
+  sb.from('orders').select('*').order('created_at',{ascending:false}).limit(100),
+  sb.from('store_settings').select('*').order('setting_key')
+ ]);
+ for(const task of tasks)if(task.error)throw task.error;
+ [products,categories,banners,orders,settings]=tasks.map(task=>task.data||[]);
+ const allCalendarOrders=[];
+ for(let from=0;;from+=500){
+  const {data,error}=await sb.from('orders').select('id,order_number,customer_name,phone,total,status,notes').order('created_at',{ascending:false}).range(from,from+499);
+  if(error)throw error;
+  allCalendarOrders.push(...(data||[]));
+  if(!data||data.length<500)break;
+ }
+ calendarOrders=allCalendarOrders;
+}
 function stat(label,value,note,view=''){const tag=view?'button':'article',attrs=view?' type="button" data-go="'+view+'" aria-label="Abrir '+label+'"':'';return '<'+tag+' class="stat-card '+(view?'stat-card-link':'')+'"'+attrs+'><span class="stat-icon" aria-hidden="true">'+({Productos:'▦','Productos activos':'✓','Poco inventario':'⚠',Agotados:'▣'}[label]||'✦')+'</span><small>'+label+'</small><strong>'+value+'</strong><span>'+note+'</span>'+(view?'<span class="stat-link-hint">Ver catálogo →</span>':'')+'</'+tag+'>'}
 function dashboard(){
  const active=products.filter(x=>x.active).length;
@@ -86,7 +104,7 @@ function calendarView(){
  const year=calendarCursor.getFullYear(),month=calendarCursor.getMonth();
  const first=new Date(year,month,1),days=new Date(year,month+1,0).getDate();
  const offset=(first.getDay()+6)%7,monthLabel=first.toLocaleDateString('es-ES',{month:'long',year:'numeric'});
- const scheduled=orders.map(order=>({order,...orderDeliveryData(order)})).filter(x=>x.date);
+ const scheduled=calendarOrders.map(order=>({order,...orderDeliveryData(order)})).filter(x=>x.date);
  const counts=new Map();scheduled.forEach(x=>counts.set(x.date,(counts.get(x.date)||0)+1));
  const cells=Array.from({length:offset+days},(_,i)=>{
   if(i<offset)return '<span class="order-calendar-empty" aria-hidden="true"></span>';
