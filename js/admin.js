@@ -76,10 +76,10 @@ function bannerTable(rows){return '<table class="data-table"><thead><tr><th><inp
 function localDateKey(date){const y=date.getFullYear(),m=String(date.getMonth()+1).padStart(2,'0'),d=String(date.getDate()).padStart(2,'0');return y+'-'+m+'-'+d}
 function orderDeliveryData(order){
  const notes=String(order.notes||'');
- const dateMatch=notes.match(/(?:^|\\n)\\s*Fecha de entrega\\s*:\\s*(\\d{4}-\\d{2}-\\d{2})/i);
- const timeMatch=notes.match(/(?:^|\\n)\\s*Horario\\s*:\\s*([^\\n]+)/i);
+ const dateMatch=notes.match(/Fecha de entrega\s*:\s*(\d{4}-\d{2}-\d{2})/i);
+ const timeMatch=notes.match(/Horario\s*:\s*([^\r\n]+)/i);
  const date=dateMatch?.[1]||'';
- const validDate=date&&/^\\d{4}-\\d{2}-\\d{2}$/.test(date)&&!Number.isNaN(new Date(date+'T12:00:00').getTime());
+ const validDate=date&&/^\d{4}-\d{2}-\d{2}$/.test(date)&&!Number.isNaN(new Date(date+'T12:00:00').getTime());
  return {date:validDate?date:'',time:(timeMatch?.[1]||'').trim().replace(/^(No especificado|—)$/i,'')};
 }
 function calendarView(){
