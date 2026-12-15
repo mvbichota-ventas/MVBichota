@@ -9,9 +9,10 @@ const MODEL='drodriguezgdu/pim-rmbg-isnet';
 const TRANSFORMERS_URL='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';
 let runtimePromise=null,segmenterPromise=null;
 function report(callback,detail){if(typeof callback==='function')callback(detail||{});}
+function withTimeout(promise,milliseconds,message){let timer;return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(message)),milliseconds)})]).finally(()=>clearTimeout(timer));}
 async function getSegmenter(onProgress){
  if(!runtimePromise){
-  runtimePromise=import(TRANSFORMERS_URL).then(mod=>{
+  runtimePromise=withTimeout(import(TRANSFORMERS_URL),45000,'No se pudo cargar el motor de IA desde el CDN. Comprueba tu conexión e inténtalo de nuevo.').then(mod=>{
    if(!mod||typeof mod.pipeline!=='function')throw new Error('No se pudo cargar el motor de IA.');
    if(mod.env)mod.env.useBrowserCache=true;
    return mod;
@@ -19,7 +20,7 @@ async function getSegmenter(onProgress){
  }
  const runtime=await runtimePromise;
  if(!segmenterPromise){
-  segmenterPromise=runtime.pipeline('image-segmentation',MODEL,{dtype:'q8',progress_callback:event=>report(onProgress,event)})
+  segmenterPromise=withTimeout(runtime.pipeline('image-segmentation',MODEL,{dtype:'q8',progress_callback:event=>{const status=event&&event.status;const value=Number(event&&event.progress);if(status==='progress'&&Number.isFinite(value)){report(onProgress,{...event,message:'Descargando el modelo de IA: '+Math.round(value)+'%'})}else if(status==='done'){report(onProgress,{...event,message:'Modelo de IA preparado.'})}else{report(onProgress,event)}}}),180000,'La descarga del modelo de IA está tardando demasiado. Comprueba tu conexión, vuelve a intentarlo con Wi-Fi y mantén el editor abierto.')
    .catch(error=>{segmenterPromise=null;throw error});
  }
  return segmenterPromise;
@@ -31,7 +32,7 @@ async function remove(url,background,onProgress){
  report(onProgress,{status:'loading',message:'Preparando el modelo de IA…'});
  const segmenter=await getSegmenter(onProgress);
  report(onProgress,{status:'processing',message:'Analizando el producto…'});
- const [image,segments]=await Promise.all([loadImage(url),segmenter(url,{mask_threshold:0.35})]);
+ const [image,segments]=await Promise.all([loadImage(url),withTimeout(segmenter(url,{mask_threshold:0.35}),180000,'La IA tardó demasiado en analizar la fotografía. Prueba con una imagen más pequeña o con un dispositivo más potente.')]);
  const segment=Array.isArray(segments)?segments[0]:segments,mask=segment&&segment.mask;
  if(!mask||!mask.data||!mask.width||!mask.height)throw new Error('La IA no pudo generar una máscara para esta fotografía.');
  const scale=Math.min(1,2400/Math.max(image.naturalWidth,image.naturalHeight));
