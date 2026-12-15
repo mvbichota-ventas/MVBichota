@@ -1004,3 +1004,55 @@ html[data-theme="dark"] .order-included-note{color:#cbb9b9}
 html[data-theme="dark"] .product-ai-background{background:#1b1515;border-color:var(--line)}
 html[data-theme="dark"] .product-ai-heading span{background:#203b2c;color:#b7e4c6}
 @media(max-width:700px){.product-ai-actions{display:grid;grid-template-columns:1fr}.product-ai-actions .btn{width:100%;min-height:42px}}
+
+
+/* MV Bichota — calendario de pedidos y entregas */
+.order-calendar-panel{padding:clamp(14px,2.5vw,24px);margin-bottom:22px}
+.order-calendar-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.order-calendar-toolbar h3{margin:0;text-transform:capitalize;font-size:clamp(17px,2vw,21px)}
+.order-calendar-toolbar .small-btn{min-width:40px;min-height:40px;font-size:22px}
+.order-calendar-weekdays,.order-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+.order-calendar-weekdays{margin-bottom:8px}
+.order-calendar-weekdays span{text-align:center;font-size:11px;font-weight:800;color:var(--muted);padding:7px 0}
+.order-calendar-day{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;min-width:0;min-height:66px;padding:9px 3px;border:1px solid var(--line);border-radius:11px;background:var(--card,var(--surface));color:var(--text);cursor:pointer}
+.order-calendar-day>span{font-weight:750;font-size:14px}
+.order-calendar-day small{font-size:9px;line-height:1.15;color:#781b2b;font-weight:800;text-align:center}
+.order-calendar-day.has-orders{border-color:#c99b58;background:rgba(201,155,88,.09)}
+.order-calendar-day.is-selected{background:#781b2b;border-color:#781b2b;color:#fff}
+.order-calendar-day.is-selected small{color:#fff}
+.order-calendar-day.is-today:not(.is-selected)>span{color:#781b2b;text-decoration:underline;text-underline-offset:4px}
+.order-calendar-empty{min-height:66px}
+.order-calendar-legend{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:15px;color:var(--muted);font-size:11px}
+.order-calendar-legend span:first-child{display:flex;align-items:center;gap:7px}
+.order-calendar-legend i{width:9px;height:9px;border-radius:50%;background:#c99b58}
+.order-calendar-results{display:grid;gap:12px}
+.order-calendar-results-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.order-calendar-results-heading .eyebrow{margin:0 0 4px}
+.order-calendar-results-heading h3{margin:0;text-transform:capitalize;font-size:18px}
+.order-calendar-count{font-size:12px;font-weight:800;color:#781b2b;background:rgba(120,27,43,.09);padding:7px 10px;border-radius:20px;white-space:nowrap}
+.order-calendar-card{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 17px;border:1px solid var(--line);border-radius:13px;background:var(--card,var(--surface))}
+.order-calendar-card-main{display:grid;gap:5px;min-width:0}
+.order-calendar-card-title{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.order-calendar-card-title>strong{font-size:14px}
+.order-calendar-card-main>b{font-size:13px}
+.order-calendar-card-main>small{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.order-calendar-card-main .order-calendar-time{color:#781b2b;font-weight:700}
+.order-calendar-card-side{display:grid;justify-items:end;gap:9px;flex-shrink:0}
+.order-calendar-card-side>strong{font-size:15px}
+.order-calendar-empty{text-align:center;padding:24px}
+.order-calendar-empty p{margin:0 0 6px;font-weight:700}
+.order-calendar-empty small{color:var(--muted)}
+html[data-theme="dark"] .order-calendar-day.has-orders{background:rgba(201,155,88,.12)}
+html[data-theme="dark"] .order-calendar-count{background:rgba(201,155,88,.15);color:#e8c58f}
+@media(max-width:560px){
+ .order-calendar-weekdays,.order-calendar-grid{gap:4px}
+ .order-calendar-day{min-height:55px;border-radius:8px;padding:7px 1px}
+ .order-calendar-day>span{font-size:13px}
+ .order-calendar-day small{font-size:8px}
+ .order-calendar-empty{min-height:55px}
+ .order-calendar-legend{font-size:10px}
+ .order-calendar-card{align-items:flex-start;padding:12px;gap:8px}
+ .order-calendar-card-side>strong{font-size:13px}
+ .order-calendar-card-side .small-btn{font-size:11px;padding:7px 8px}
+ .order-calendar-card-title .pill{font-size:10px}
+}
