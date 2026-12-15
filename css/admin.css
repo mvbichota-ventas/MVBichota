@@ -1056,3 +1056,31 @@ html[data-theme="dark"] .order-calendar-count{background:rgba(201,155,88,.15);co
  .order-calendar-card-side .small-btn{font-size:11px;padding:7px 8px}
  .order-calendar-card-title .pill{font-size:10px}
 }
+
+
+/* Centro de notificaciones del administrador */
+.topbar .admin-notification-button{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:44px;height:44px;border:1px solid #e3d3b4;border-radius:50%;background:#650006;color:#fff;font-size:19px;box-shadow:0 4px 12px #6500061c}
+.topbar .admin-notification-button:hover{background:#85000a}
+.admin-notification-count{position:absolute;right:-5px;top:-5px;min-width:19px;height:19px;padding:0 4px;border:2px solid #fff;border-radius:20px;background:#c62828;color:#fff;font:700 10px/15px 'DM Sans',sans-serif;text-align:center}
+.admin-notification-count[hidden]{display:none}
+.admin-notification-panel{position:fixed;z-index:3000;top:88px;right:22px;width:min(440px,calc(100vw - 28px));max-height:min(76vh,720px);overflow:hidden;display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:17px;box-shadow:0 22px 70px #1c101f35;color:var(--ink)}
+.admin-notification-panel[hidden]{display:none}
+.admin-notification-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:19px 19px 13px;border-bottom:1px solid var(--line)}
+.admin-notification-head .eyebrow{margin-bottom:5px}.admin-notification-head h2{font:700 22px 'Playfair Display',serif;margin:0}.admin-notification-summary{margin:5px 0 0;color:var(--muted);font-size:12px}
+.admin-notification-close{width:34px;height:34px;border:0;border-radius:50%;background:#f4edf0;color:#650006;font-size:23px}
+.admin-notification-tools{display:flex;gap:8px;flex-wrap:wrap;padding:10px 15px;border-bottom:1px solid var(--line)}
+.admin-notification-tools button,.admin-notification-actions button{border:0;background:transparent;color:#78000a;font-size:11px;font-weight:700;padding:6px 4px}
+.admin-notification-list{overflow:auto;padding:8px 13px;min-height:100px}
+.admin-notification-item{display:flex;gap:11px;padding:13px 7px;border-bottom:1px solid var(--line);border-left:3px solid #c4a36b}
+.admin-notification-item.level-critical{border-left-color:#b4232e}.admin-notification-item.level-warning{border-left-color:#c18a22}.admin-notification-item.level-info{border-left-color:#74839b}.admin-notification-item.is-read{opacity:.66}
+.admin-notification-icon{font-size:20px;line-height:1.3}.admin-notification-copy{min-width:0;flex:1}.admin-notification-title-row{display:flex;align-items:center;gap:8px}.admin-notification-title-row strong{font-size:13px}
+.admin-notification-unread{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#b4232e}.admin-notification-copy p{margin:5px 0;color:var(--muted);font-size:12px;line-height:1.45;overflow-wrap:anywhere}.admin-notification-copy small{font-size:10px;color:#a12632}
+.admin-notification-actions{display:flex;gap:11px;flex-wrap:wrap;margin-top:5px}.admin-notification-actions button{padding:4px 0}
+.admin-notification-empty{display:grid;justify-items:center;gap:6px;padding:28px 12px;text-align:center;color:var(--muted);font-size:13px}.admin-notification-empty span{font-size:27px;color:#26734d}.admin-notification-empty strong{color:var(--ink);font-size:15px}.admin-notification-empty p{margin:0}
+.admin-notification-foot{margin:0;padding:10px 16px;border-top:1px solid var(--line);color:var(--muted);font-size:10px;line-height:1.4}
+html[data-theme="dark"] .admin-notification-panel{background:#211a1a;color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] .admin-notification-head,html[data-theme="dark"] .admin-notification-tools,html[data-theme="dark"] .admin-notification-item,html[data-theme="dark"] .admin-notification-foot{border-color:var(--line)}
+html[data-theme="dark"] .admin-notification-close{background:#3b2024;color:#f3d9dc}
+html[data-theme="dark"] .admin-notification-tools button,html[data-theme="dark"] .admin-notification-actions button{color:#f0b7bd}
+html[data-theme="dark"] .topbar .admin-notification-button{background:#650006;border-color:#a77a48}
+@media(max-width:700px){.admin-notification-panel{top:76px;right:10px;width:calc(100vw - 20px);max-height:calc(100dvh - 92px)}.topbar{gap:9px}.topbar .admin-notification-button{width:40px;height:40px}.user-pill{margin-left:auto}.admin-page .topbar .theme-toggle{margin-left:0}}
