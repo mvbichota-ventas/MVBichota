@@ -226,7 +226,8 @@ BEGIN
         NULLIF(trim(p_order->>'notes'), ''),
         '--- CÁLCULO VALIDADO POR SUPABASE ---',
         'Subtotal de mercancía: $' || to_char(v_subtotal, 'FM999999990.00'),
-        'Descuento de ofertas: -
+        'Descuento de ofertas: -$' || to_char(v_discount, 'FM999999990.00'),
+        'Entrega: $' || to_char(v_delivery_fee, 'FM999999990.00'),
         'Cargo por servicio: $' || to_char(v_service_fee, 'FM999999990.00'),
         'Recargo de pago: $' || to_char(v_surcharge, 'FM999999990.00'),
         'Total validado: $' || to_char(v_total, 'FM999999990.00')
