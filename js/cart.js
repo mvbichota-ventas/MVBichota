@@ -226,7 +226,11 @@ class MVCart {
 
     getComboDiscount(combo) {
         if (!Array.isArray(combo?.items)) return 0;
-        return combo.items.reduce((sum, item) => sum + this.getItemOfferDiscount(item) * (Number(item.quantity) || 0), 0);
+        // En los combos solo se aplican descuentos de ofertas vigentes de cada producto.
+        return combo.items.reduce(
+            (sum, item) => sum + this.getItemOfferDiscount(item) * (Number(item.quantity) || 0),
+            0
+        );
     }
 
     getComboTotal(combo) {
