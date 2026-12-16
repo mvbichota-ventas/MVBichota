@@ -226,54 +226,7 @@ BEGIN
         NULLIF(trim(p_order->>'notes'), ''),
         '--- CÁLCULO VALIDADO POR SUPABASE ---',
         'Subtotal de mercancía: $' || to_char(v_subtotal, 'FM999999990.00'),
-        'Descuentos (ofertas y combos): -
-        'Entrega: $' || to_char(v_delivery_fee, 'FM999999990.00'),
-        'Cargo por servicio: $' || to_char(v_service_fee, 'FM999999990.00'),
-        'Recargo de pago: $' || to_char(v_surcharge, 'FM999999990.00'),
-        'Total validado: $' || to_char(v_total, 'FM999999990.00')
-    );
-
-    INSERT INTO public.orders (
-        customer_name, phone, email, address, notes, subtotal, total, status
-    )
-    VALUES (
-        trim(p_order->>'customer_name'), trim(p_order->>'phone'),
-        NULLIF(trim(p_order->>'email'), ''), NULLIF(trim(p_order->>'address'), ''),
-        v_server_notes, v_subtotal, v_total, 'pending'
-    )
-    RETURNING id, order_number INTO v_order_id, v_order_number;
-
-    FOR v_line IN SELECT value FROM jsonb_array_elements(v_lines)
-    LOOP
-        INSERT INTO public.order_items (
-            order_id, product_id, product_name, product_image,
-            quantity, unit_price, total, line_total, item_type
-        )
-        VALUES (
-            v_order_id, NULLIF(v_line->>'product_id', '')::uuid,
-            v_line->>'product_name', NULLIF(v_line->>'product_image', ''),
-            (v_line->>'quantity')::integer, (v_line->>'unit_price')::numeric,
-            (v_line->>'line_total')::numeric, (v_line->>'line_total')::numeric,
-            v_line->>'item_type'
-        );
-        v_items_saved := v_items_saved + 1;
-    END LOOP;
-
-    RETURN jsonb_build_object(
-        'success', true, 'order_id', v_order_id, 'order_number', v_order_number,
-        'items_saved', v_items_saved, 'items', v_lines,
-        'subtotal', v_subtotal, 'discount', v_discount,
-        'delivery_fee', v_delivery_fee, 'service_fee', v_service_fee,
-        'surcharge', v_surcharge, 'total', v_total
-    );
-END;
-$function$;
-
-REVOKE ALL ON FUNCTION public.create_public_order(jsonb, jsonb) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.create_public_order(jsonb, jsonb)
-    TO anon, authenticated, service_role;
- || to_char(v_discount, 'FM999999990.00'),
-        'Entrega: $' || to_char(v_delivery_fee, 'FM999999990.00'),
+        'Descuento de ofertas: -
         'Cargo por servicio: $' || to_char(v_service_fee, 'FM999999990.00'),
         'Recargo de pago: $' || to_char(v_surcharge, 'FM999999990.00'),
         'Total validado: $' || to_char(v_total, 'FM999999990.00')
