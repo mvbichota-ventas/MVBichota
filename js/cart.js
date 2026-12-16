@@ -226,14 +226,11 @@ class MVCart {
 
     getComboDiscount(combo) {
         if (!Array.isArray(combo?.items)) return 0;
-        const offerDiscount = combo.items.reduce(
+        // En los combos solo se aplican descuentos de ofertas vigentes de cada producto.
+        return combo.items.reduce(
             (sum, item) => sum + this.getItemOfferDiscount(item) * (Number(item.quantity) || 0),
             0
         );
-        const comboSubtotal = this.getComboSubtotal(combo);
-        // Descuento adicional del 5% por combo cuando sus componentes suman USD 100 o más.
-        const thresholdDiscount = comboSubtotal >= 100 ? Math.round(comboSubtotal * 0.05 * 100) / 100 : 0;
-        return offerDiscount + thresholdDiscount;
     }
 
     getComboTotal(combo) {
