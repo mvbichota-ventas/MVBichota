@@ -23,7 +23,7 @@ $('#forgotPassword').onclick=async()=>{const email=$('#email').value.trim();if(!
 }
 async function loadAll(){
  const tasks=await Promise.all([
-  sb.from('products').select('id,name,slug,unit,price,sale_price,stock,active,featured,category_id,image_url,sort_order,combo_order').order('sort_order'),
+  sb.from('products').select('id,name,slug,description,unit,price,sale_price,stock,active,featured,category_id,image_url,sort_order,combo_order').order('sort_order'),
   sb.from('categories').select('*').order('sort_order'),
   sb.from('banners').select('*').order('sort_order'),
   sb.from('orders').select('*').order('created_at',{ascending:false}).limit(100),
