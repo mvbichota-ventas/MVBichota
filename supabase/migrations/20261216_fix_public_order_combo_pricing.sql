@@ -35,7 +35,6 @@ DECLARE
     v_billable_count integer := 0;
     v_combo_pending boolean := false;
     v_combo_component_count integer := 0;
-    v_combo_subtotal numeric := 0;
     v_subtotal numeric := 0;
     v_discount numeric := 0;
     v_delivery_fee numeric := 0;
@@ -116,15 +115,11 @@ BEGIN
             IF v_combo_pending AND v_combo_component_count = 0 THEN
                 RAISE EXCEPTION 'Un combo debe contener al menos un componente.';
             END IF;
-            IF v_combo_pending AND v_combo_subtotal >= 100 THEN
-                v_discount := v_discount + round(v_combo_subtotal * 0.05, 2);
-            END IF;
             IF v_quantity <> 1 OR NULLIF(trim(v_item->>'product_name'), '') IS NULL THEN
                 RAISE EXCEPTION 'La línea informativa del combo no es válida.';
             END IF;
             v_combo_pending := true;
             v_combo_component_count := 0;
-            v_combo_subtotal := 0;
             v_lines := v_lines || jsonb_build_array(jsonb_build_object(
                 'product_id', NULL, 'product_name', trim(v_item->>'product_name'),
                 'product_image', NULL, 'quantity', 1, 'unit_price', 0,
@@ -140,12 +135,8 @@ BEGIN
             IF v_combo_component_count = 0 THEN
                 RAISE EXCEPTION 'Un combo debe contener al menos un componente.';
             END IF;
-            IF v_combo_subtotal >= 100 THEN
-                v_discount := v_discount + round(v_combo_subtotal * 0.05, 2);
-            END IF;
             v_combo_pending := false;
             v_combo_component_count := 0;
-            v_combo_subtotal := 0;
         END IF;
 
         v_product_id_text := NULLIF(trim(v_item->>'product_id'), '');
@@ -214,15 +205,11 @@ BEGIN
         ));
         IF v_item_type = 'combo_item' THEN
             v_combo_component_count := v_combo_component_count + 1;
-            v_combo_subtotal := v_combo_subtotal + round(v_base_price * v_quantity, 2);
         END IF;
     END LOOP;
 
     IF v_combo_pending AND v_combo_component_count = 0 THEN
         RAISE EXCEPTION 'Un combo debe contener al menos un componente.';
-    END IF;
-    IF v_combo_pending AND v_combo_subtotal >= 100 THEN
-        v_discount := v_discount + round(v_combo_subtotal * 0.05, 2);
     END IF;
     IF v_billable_count = 0 THEN
         RAISE EXCEPTION 'El pedido no contiene productos facturables.';
