@@ -152,3 +152,138 @@ body > footer > .container {
   .contact-showcase > .container,
   body > footer > .container { width: calc(100% - 32px); }
 }
+
+
+/* Auditoría de proporciones home — escala visual coordinada */
+:root {
+  --mv-home-content: 1200px;
+  --mv-home-gutter: clamp(16px, 2.4vw, 28px);
+  --mv-section-space: clamp(24px, 3.2vw, 44px);
+}
+html, body { overflow-x: hidden; }
+img { max-width: 100%; height: auto; display: block; }
+
+/* Hero: conservar el arte completo y limitar su escala en escritorio. */
+main > .hero {
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+  background: #650000;
+  padding: 0 var(--mv-home-gutter);
+}
+.hero__visual {
+  width: min(100%, var(--mv-home-content));
+  max-width: var(--mv-home-content);
+  margin-inline: auto;
+  border-radius: clamp(0px, 1.3vw, 18px);
+  overflow: hidden;
+  background: #650000;
+}
+.hero__visual img {
+  width: 100%;
+  height: auto;
+  max-height: none;
+  aspect-ratio: 1672 / 941;
+  object-fit: contain;
+  object-position: center;
+}
+.hero__secondary-action {
+  width: min(100%, var(--mv-home-content));
+  margin: 0 auto;
+  padding: 18px 16px 22px;
+  justify-content: center;
+  background: transparent;
+}
+.hero__secondary-action .btn {
+  min-height: 48px;
+  padding: 12px 28px;
+  border-radius: 999px;
+  font-size: .95rem;
+  font-weight: 700;
+  box-shadow: 0 6px 18px rgba(0,0,0,.18);
+}
+
+/* Carrusel promocional de Supabase: mismo eje que el hero, sin recorte. */
+.managed-banners {
+  width: 100%;
+  padding: var(--mv-section-space) var(--mv-home-gutter);
+  background: var(--color-bg);
+}
+.managed-banners > .container {
+  width: min(100%, var(--mv-home-content));
+  max-width: var(--mv-home-content);
+  margin-inline: auto;
+  padding: 0;
+}
+.managed-banners__slide { width: 100%; min-width: 0; }
+.managed-banner {
+  width: 100%;
+  max-width: var(--mv-home-content);
+  min-width: 0;
+  border-radius: 18px;
+}
+.managed-banner--image-only {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: auto;
+  background: transparent;
+  box-shadow: 0 10px 28px rgba(30,10,10,.12);
+}
+.managed-banner--image-only .managed-banner__image {
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  aspect-ratio: auto;
+  background: transparent;
+}
+.managed-banner--image-only .managed-banner__image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  aspect-ratio: auto;
+  object-fit: contain;
+  object-position: center;
+}
+.managed-banners__controls { padding-top: 16px; }
+
+/* Ritmo vertical coherente entre secciones visibles de la home. */
+.featured-section { padding-block: var(--mv-section-space); }
+.featured-section > .container,
+.managed-banners > .container {
+  width: min(100% - (2 * var(--mv-home-gutter)), var(--mv-home-content));
+}
+.featured-section__header { margin-bottom: clamp(18px, 2.4vw, 30px); }
+
+/* Acciones flotantes: columna vertical con separación estable. */
+.back-to-top { right: 24px; bottom: 104px; width: 46px; height: 46px; }
+.whatsapp-float { right: 24px; bottom: 24px; width: 58px; height: 58px; }
+.combo-fab { right: 24px; bottom: 174px; max-width: calc(100vw - 48px); }
+
+@media (max-width: 768px) {
+  main > .hero { padding-inline: 0; }
+  .hero__visual { width: 100%; border-radius: 0; }
+  .hero__visual img { object-fit: contain; }
+  .hero__secondary-action { padding: 14px 16px 18px; }
+  .managed-banners { padding: 24px 16px; }
+  .managed-banners > .container,
+  .featured-section > .container { width: 100%; }
+  .managed-banner--image-only { border-radius: 14px; }
+  .back-to-top { right: 14px; bottom: 170px; width: 42px; height: 42px; }
+  .whatsapp-float {
+    right: 12px;
+    bottom: calc(var(--mobile-bottom-nav-height, 64px) + env(safe-area-inset-bottom, 0px) + 132px);
+    width: 50px;
+    height: 50px;
+  }
+  .combo-fab { right: 12px; bottom: calc(var(--mobile-bottom-nav-height, 64px) + env(safe-area-inset-bottom, 0px) + 190px); }
+}
+@media (max-width: 420px) {
+  .hero__secondary-action .btn { min-height: 44px; padding: 10px 22px; font-size: .9rem; }
+  .managed-banners { padding: 20px 12px; }
+  .managed-banners__controls { padding-top: 12px; }
+}
