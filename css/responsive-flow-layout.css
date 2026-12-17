@@ -1181,3 +1181,71 @@ main > .hero {
     min-height: 40px !important;
   }
 }
+
+
+/* Ajuste solicitado: restaurar el FAB de combo y dar mayor presencia a WhatsApp. */
+@media (max-width: 768px) {
+  .combo-fab {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 9px !important;
+    right: 16px !important;
+    bottom: calc(var(--mobile-bottom-nav-height, 68px) + var(--mv-mobile-safe-bottom, 0px) + 142px) !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: calc(100vw - 32px) !important;
+    height: 54px !important;
+    min-height: 54px !important;
+    padding: 0 16px !important;
+    border-radius: 999px !important;
+    z-index: 10003 !important;
+    box-sizing: border-box !important;
+  }
+  .combo-fab .combo-brand-icon {
+    width: 30px !important;
+    height: 30px !important;
+    flex: 0 0 30px !important;
+  }
+  .combo-fab__copy {
+    display: flex !important;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+  }
+  .combo-fab__text {
+    display: block !important;
+    font-size: 13px !important;
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+  .combo-fab__status {
+    display: block !important;
+    font-size: 10px !important;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  .whatsapp-float {
+    right: 16px !important;
+    bottom: calc(var(--mobile-bottom-nav-height, 68px) + var(--mv-mobile-safe-bottom, 0px) + 70px) !important;
+    width: 60px !important;
+    height: 60px !important;
+    z-index: 10002 !important;
+  }
+}
+@media (max-width: 390px) {
+  .combo-fab {
+    right: 12px !important;
+    bottom: calc(var(--mobile-bottom-nav-height, 68px) + var(--mv-mobile-safe-bottom, 0px) + 140px) !important;
+    height: 50px !important;
+    min-height: 50px !important;
+    padding-inline: 13px !important;
+  }
+  .combo-fab .combo-brand-icon { width: 27px !important; height: 27px !important; }
+  .combo-fab__text { font-size: 12px !important; }
+  .whatsapp-float {
+    right: 12px !important;
+    width: 58px !important;
+    height: 58px !important;
+  }
+}
