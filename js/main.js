@@ -34,18 +34,42 @@
         const collage = document.getElementById('comboCtaProductCollage');
         if (!collage) return;
 
-        const products = [...allProducts]
-            .filter(product => product && product.active !== false && product.image)
-            .sort((a, b) => (Number(b.featured) - Number(a.featured)) ||
-                (Number(a.sortOrder || 0) - Number(b.sortOrder || 0)) ||
-                String(a.name || '').localeCompare(String(b.name || ''), 'es'))
-            .slice(0, 4);
+        const normalizeProductName = value => String(value || '')
+            .normalize('NFD')
+            .replace(/[\\u0300-\\u036f]/g, '')
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, ' ')
+            .trim();
 
-        if (!products.length) return;
+        const availableProducts = allProducts.filter(product =>
+            product && product.active !== false && product.image
+        );
 
-        const cards = products.map((product, index) => {
+        // Productos solicitados, en el orden exacto indicado para el mosaico.
+        const requestedProducts = [
+            { name: 'Aceite caja', match: name => name.includes('aceite') && name.includes('caja') },
+            { name: 'Cerdo', match: name => name.includes('cerdo') && !name.includes('lomo') },
+            { name: 'Lomo de cerdo deshuesado', match: name => name.includes('lomo') && name.includes('cerdo') && name.includes('deshuesado') },
+            { name: 'Arroz', match: name => name.includes('arroz') }
+        ];
+
+        const selectedProducts = [];
+        requestedProducts.forEach(request => {
+            const exactName = normalizeProductName(request.name);
+            const isUnused = product => !selectedProducts.includes(product);
+            const match = availableProducts.find(product =>
+                isUnused(product) && normalizeProductName(product.name) === exactName
+            ) || availableProducts.find(product =>
+                isUnused(product) && request.match(normalizeProductName(product.name))
+            );
+            if (match) selectedProducts.push(match);
+        });
+
+        if (!selectedProducts.length) return;
+
+        const cards = selectedProducts.map((product, index) => {
             const rawImage = String(product.image || '').trim();
-            const safeImage = /^(https?:\/\/|\/|\.\.\/|\.\/)/i.test(rawImage)
+            const safeImage = /^(https?:\\/\\/|\\/|\\.\\.\\/|\\.\\/)/i.test(rawImage)
                 ? escapeCatalogText(rawImage)
                 : '';
             if (!safeImage) return '';
