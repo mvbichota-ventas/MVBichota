@@ -29,7 +29,7 @@
 .hero__visual {
     position: relative;
     width: 100%;
-    max-width: 1672px;
+    max-width: none;
     margin: 0 auto;
     overflow: hidden;
     background: #650000;
