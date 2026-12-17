@@ -1,0 +1,104 @@
+/* MV Bichota — consistent header action cluster */
+.header .header__content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-width: 0;
+}
+
+.header .header__logo {
+    flex: 0 0 auto;
+}
+
+.header .header__nav {
+    flex: 0 1 auto;
+    min-width: 0;
+    white-space: nowrap;
+}
+
+.header .header__actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-left: auto;
+    flex: 0 0 auto;
+    min-width: 0;
+    white-space: nowrap;
+}
+
+.header .header__actions > .icon-btn,
+.header .header__actions > .theme-toggle,
+.header .header__actions > .header__hamburger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 40px;
+    width: 40px;
+    min-width: 40px;
+    height: 40px;
+    min-height: 40px;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+.header .header__actions > .icon-btn i,
+.header .header__actions > .icon-btn svg {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
+}
+
+.header .header__actions > .theme-toggle {
+    gap: 0;
+    border-radius: 50%;
+}
+
+.header .header__actions > .theme-toggle .theme-toggle__label {
+    display: none;
+}
+
+.header .header__actions > .header__hamburger {
+    flex-direction: column;
+    gap: 5px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+}
+
+.header .header__actions > .header__hamburger:hover {
+    background: rgba(255,255,255,.12);
+}
+
+.header .header__actions > .header__hamburger span {
+    display: block;
+    width: 20px;
+    height: 1.5px;
+    flex: 0 0 1.5px;
+}
+
+/* The navigation links give way to the compact action cluster below 992px. */
+@media (max-width: 991px) {
+    .header .header__nav {
+        display: none !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .header .header__actions {
+        gap: 8px;
+    }
+
+    .header .header__logo .logo-img {
+        width: 48px;
+        height: 48px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .header .header__actions > * {
+        transition-duration: .01ms !important;
+    }
+}
