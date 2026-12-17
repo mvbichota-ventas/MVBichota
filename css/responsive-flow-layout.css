@@ -1053,7 +1053,7 @@ main > .hero {
     right: 0 !important;
     bottom: 0 !important;
     display: block !important;
-    height: calc(var(--mobile-bottom-nav-height) + var(--mv-mobile-safe-bottom)) !important;
+    height: var(--mobile-bottom-nav-height) !important;
     padding: 0 0 var(--mv-mobile-safe-bottom) !important;
     box-sizing: content-box;
     z-index: 11000 !important;
