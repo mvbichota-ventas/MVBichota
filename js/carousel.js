@@ -281,13 +281,11 @@ class ProductCarousel {
         const wrapper = document.querySelector('.carousel__wrapper');
         const width = wrapper?.clientWidth || window.innerWidth;
 
-        if (width <= 344) {
+        if (width <= 600) {
             this.itemsPerView = 1;
-        } else if (width <= 600) {
-            this.itemsPerView = 2;
         } else if (width <= 900) {
             this.itemsPerView = 2;
-        } else if (width <= 1200) {
+        } else if (width <= 1199) {
             this.itemsPerView = 3;
         } else {
             this.itemsPerView = 4;
