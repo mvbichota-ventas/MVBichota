@@ -1,27 +1,11 @@
-/* MV Bichota — full-bleed hero, trust bar y composición responsive.
-   Se carga al final para corregir restricciones heredadas sin alterar JS. */
-:root { --mv-layout-gutter: clamp(16px, 3vw, 48px); }
-
-/* Full-width page grid: shared .container was the main source of the
-   narrow visual column on desktop and laptop screens. */
-body > main,
-body > main > section,
-body > main > section > .container,
-body > main > section > .container > *,
-body > .contact-showcase,
-body > .contact-showcase > .container,
-body > footer,
-body > footer > .container {
-  width: 100%;
-  max-width: none;
+/* MV Bichota — sistema de layout auditado.
+   Las secciones mantienen fondo full-bleed; el contenido se alinea a 1320px.
+   No se sobrescriben globalmente los .container de modales/paneles. */
+:root {
+  --mv-content-max: 1320px;
+  --mv-page-gutter: clamp(16px, 3vw, 28px);
 }
-.container {
-  width: 100%;
-  max-width: none !important;
-  margin-inline: auto;
-  padding-inline: var(--mv-layout-gutter);
-}
-
+*, *::before, *::after { box-sizing: border-box; }
 html, body {
   width: 100%;
   max-width: 100%;
@@ -29,197 +13,142 @@ html, body {
   padding: 0;
   overflow-x: clip;
 }
-*, *::before, *::after { box-sizing: border-box; }
+body { min-width: 320px; }
 img, svg, video, canvas { max-width: 100%; }
 img { height: auto; }
-
-/* Header: barra a todo el ancho; contenido alineado y flexible. */
-.header { width: 100%; max-width: 100%; }
-.header > .container {
-  width: 100%;
-  max-width: none;
-  padding-inline: var(--mv-layout-gutter);
-}
-.header__content { min-width: 0; gap: clamp(10px, 2vw, 28px); }
-.header__nav { min-width: 0; flex-wrap: wrap; justify-content: center; gap: clamp(12px, 2vw, 28px); }
-.header__actions { flex: 0 0 auto; }
-
-/* Hero gráfico estático: elimina el límite de 1672px y el fondo lateral. */
-main { width: 100%; max-width: 100%; min-width: 0; }
-.hero {
+main { display: block; width: 100%; max-width: 100%; min-width: 0; }
+main > section, .contact-showcase, body > footer {
   width: 100%;
   max-width: 100%;
-  margin-inline: 0;
-  padding: 0;
-  background: #650000;
-  overflow: hidden;
+  min-width: 0;
 }
+.container,
+.header > .container,
+main > section:not(.hero) > .container,
+.contact-showcase > .container,
+body > footer > .container {
+  width: min(100% - (2 * var(--mv-page-gutter)), var(--mv-content-max));
+  max-width: var(--mv-content-max);
+  margin-inline: auto;
+  padding-inline: 0;
+}
+.header { width: 100%; max-width: 100%; }
+.header > .container { width: min(100% - 32px, var(--mv-content-max)); }
+.header__content { min-width: 0; }
+.header__nav { min-width: 0; }
+
+/* Hero: full-bleed real, sin max-height ni max-width intrínsecos.
+   Se conserva la proporción original para no cortar texto ni beneficios incrustados. */
+.hero {
+  position: relative;
+  inset: auto;
+  z-index: 0;
+  display: block;
+  width: 100vw;
+  max-width: 100vw;
+  margin-top: var(--header-height);
+  margin-right: 0;
+  margin-bottom: 0;
+  margin-left: calc(50% - 50vw);
+  padding: 0;
+  height: auto;
+  min-height: 0;
+  overflow: hidden;
+  background: #650000;
+}
+.hero::before, .hero::after { content: none !important; display: none !important; }
 .hero__visual {
+  position: relative;
+  display: block;
   width: 100%;
   max-width: none;
   margin: 0;
+  overflow: hidden;
   background: #650000;
 }
 .hero__visual img {
   display: block;
   width: 100%;
-  max-width: 100%;
+  max-width: none;
   height: auto;
-  max-height: min(600px, 56.25vw);
+  max-height: none;
   aspect-ratio: 1672 / 941;
-  object-fit: contain;
+  object-fit: cover;
   object-position: center;
 }
 .hero__secondary-action { width: 100%; }
 
-/* Una sola barra de confianza real en HTML: 4 / 2 / 1 columnas. */
-.trust-bar {
+/* Managed banners de Supabase: contenido centrado y sin columna vacía. */
+.managed-banners { width: 100%; }
+.managed-banners > .container { width: min(100% - (2 * var(--mv-page-gutter)), var(--mv-content-max)); }
+.managed-banner {
   width: 100%;
-  max-width: none;
-  padding: clamp(16px, 2.2vw, 26px) var(--mv-layout-gutter);
-  background: linear-gradient(110deg, #650c16 0%, #811b27 52%, #650c16 100%);
-  border-block: 1px solid rgba(211, 177, 112, .42);
-}
-.trust-bar__inner {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  width: 100%;
-  max-width: none;
+  max-width: var(--mv-content-max);
   margin-inline: auto;
-  gap: clamp(10px, 2vw, 28px);
-}
-.trust-bar__item {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  min-width: 0;
-  padding: 10px 8px;
-  color: #fff;
-  text-align: center;
-}
-.trust-bar__icon {
-  display: inline-flex;
-  flex: 0 0 42px;
-  width: 42px;
-  height: 42px;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid rgba(226, 194, 133, .7);
-  border-radius: 50%;
-  color: #e5c58b;
-  background: rgba(255,255,255,.07);
-}
-.trust-bar__icon svg { width: 21px; height: 21px; }
-.trust-bar__label { min-width: 0; font-size: clamp(.78rem, 1.1vw, .94rem); font-weight: 750; line-height: 1.35; }
-
-/* Secciones de contenido: ancho coherente, sin columnas que desborden. */
-main > section:not(.hero):not(.trust-bar) > .container,
-main > section:not(.hero):not(.trust-bar) .daily-offers__inner {
-  width: 100%;
-  max-width: none;
-  margin-inline: auto;
-  padding-inline: var(--mv-layout-gutter);
-}
-.featured-section, .managed-banners, .categories, .catalog, .promotions,
-.about, .testimonials, .combo-cta, .promo-banner {
-  width: 100%;
-  max-width: 100%;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   min-width: 0;
 }
-.carousel, .carousel__wrapper, .carousel__track { min-width: 0; max-width: 100%; }
+.managed-banner__image { min-width: 0; overflow: hidden; }
+.managed-banner__image img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.managed-banner--image-only { display: block; min-height: 0; }
+.managed-banner--image-only .managed-banner__image,
+.managed-banner--image-only .managed-banner__image img {
+  width: 100%;
+  min-height: 0;
+  height: auto;
+  max-height: none;
+  aspect-ratio: 16 / 5;
+  object-fit: cover;
+}
+.managed-banner--content-only { display: block; min-height: 0; }
 
-/* Combo CTA: conserva la imagen en escritorio/tablet y apila en móvil. */
+/* CTA combos: contenido real en ambas columnas, nunca un panel de fondo vacío. */
+.combo-cta { width: 100%; min-width: 0; }
+.combo-cta > .container { width: min(100% - (2 * var(--mv-page-gutter)), var(--mv-content-max)); }
 .combo-cta__container {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 48px);
   align-items: center;
-  gap: clamp(20px, 4vw, 52px);
   width: 100%;
   max-width: none;
   margin-inline: auto;
 }
 .combo-cta__content, .combo-cta__image { min-width: 0; width: 100%; }
-.combo-cta__content { max-width: none; }
-.combo-cta__image { display: flex; }
-.combo-cta__image-main {
-  width: 100%;
-  max-width: 560px;
-  min-width: 0;
-  aspect-ratio: 5 / 4;
-  margin-inline: auto;
-  overflow: hidden;
-  border: 1px solid rgba(212, 180, 121, .28);
-  border-radius: 18px;
-  background: linear-gradient(135deg, #f7f2ed, #e8dfd8);
-}
-.combo-cta__image-main img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-}
-.promo-banner__container { width: 100%; max-width: none; padding-inline: var(--mv-layout-gutter); text-align: center; }
+.combo-cta__content { max-width: 560px; }
+.combo-cta__image-main { width: 100%; max-width: 560px; margin-inline: auto; overflow: hidden; }
+.combo-cta__image-main img { display: block; width: 100%; height: auto; object-fit: cover; }
 
-/* Evita anchos intrínsecos de hijos y carruseles en pantallas estrechas. */
-main > section, main > section > *, main .container,
-main .carousel, main .carousel__wrapper { min-width: 0; }
+/* Carruseles y secciones mantienen gutters compartidos sin ensanchar overlays. */
+.featured-section > .container,
+.categories > .container,
+.catalog > .container,
+.about > .container,
+.testimonials > .container,
+.promotions > .container,
+.promo-banner > .container {
+  width: min(100% - (2 * var(--mv-page-gutter)), var(--mv-content-max));
+}
+.carousel, .carousel__wrapper { min-width: 0; max-width: 100%; }
+.promo-banner__container { max-width: 760px; margin-inline: auto; }
+
 @media (max-width: 900px) {
-  .trust-bar__inner { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .header > .container { padding-inline: 16px; }
+  .header > .container { width: calc(100% - 24px); }
   .header__content { gap: 10px; }
-  .header__actions { gap: 8px; }
-  .combo-cta__container { gap: 22px; }
+  .header__nav { gap: 12px; }
 }
 @media (max-width: 768px) {
-  .hero__visual img {
-    width: 100%;
-    height: auto;
-    max-height: none;
-    aspect-ratio: 1672 / 941;
-    object-fit: contain;
-  }
-  .trust-bar { padding: 12px; }
-  .trust-bar__inner { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-  .trust-bar__item { justify-content: flex-start; gap: 9px; padding: 9px 6px; text-align: left; }
-  .trust-bar__icon { flex-basis: 36px; width: 36px; height: 36px; }
-  .trust-bar__icon svg { width: 18px; height: 18px; }
-  .trust-bar__label { font-size: .78rem; }
-  .combo-cta__container { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  .combo-cta__content { text-align: left; }
-  .combo-cta__image { display: flex; }
-  .combo-cta__image-main { max-width: none; aspect-ratio: 16 / 9; }
+  .hero__visual img { width: 100%; height: auto; max-height: none; aspect-ratio: 1672 / 941; object-fit: contain; }
+  .combo-cta__container { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .combo-cta__content { max-width: none; }
+  .combo-cta__image-main { max-width: none; }
+  .managed-banner { grid-template-columns: minmax(0, 1fr); }
+  .managed-banner--image-only .managed-banner__image img { aspect-ratio: 16 / 7; }
 }
 @media (max-width: 420px) {
-  .trust-bar__inner { grid-template-columns: minmax(0, 1fr); }
-  .trust-bar__item { justify-content: flex-start; padding-inline: 8px; }
   .hero__secondary-action { padding-inline: 12px; }
-}
-
-
-/* Desktop/laptop: all major visual sections use the available viewport width. */
-@media (min-width: 1101px) {
-  .header > .container,
-  main > section > .container,
-  main > section .daily-offers__inner,
+  .container, .header > .container,
+  main > section:not(.hero) > .container,
   .contact-showcase > .container,
-  footer > .container {
-    width: 100%;
-    max-width: none !important;
-    padding-inline: clamp(24px, 3vw, 56px);
-  }
-  .featured-section .carousel {
-    width: 100%;
-    max-width: none;
-    padding-inline: clamp(36px, 3vw, 56px);
-  }
-  .featured-section .carousel__item {
-    flex: 0 0 25%;
-    min-width: 0;
-  }
-  .categories__grid { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
-  .promotions__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .combo-cta__container { width: 100%; max-width: none; }
-  .combo-cta__image-main { max-width: none; }
+  body > footer > .container { width: calc(100% - 32px); }
 }
