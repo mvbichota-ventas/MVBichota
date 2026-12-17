@@ -1,0 +1,34 @@
+/* MV Bichota — puntos de contacto social coherentes en tienda y checkout */
+.mv-social-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:18px}
+.mv-social-link{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:11px 17px;border:1px solid rgba(201,162,39,.42);border-radius:12px;background:#fff;color:#5b1728;text-decoration:none;font:700 14px/1.2 Inter,Arial,sans-serif;box-shadow:0 5px 16px rgba(52,12,22,.07);transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
+.mv-social-link:hover{transform:translateY(-2px);box-shadow:0 9px 22px rgba(52,12,22,.13)}
+.mv-social-link:focus-visible{outline:3px solid #d7b45a;outline-offset:3px}
+.mv-social-link svg{width:19px;height:19px;flex:0 0 19px}
+.mv-social-link--facebook{background:#1877F2;border-color:#1877F2;color:#fff}
+.mv-social-link--whatsapp{background:#16A34A;border-color:#16A34A;color:#fff}
+.contact-showcase .mv-social-actions{margin-top:16px}
+.footer__brand .mv-footer-social{margin-top:18px}
+.footer__brand .mv-footer-social .mv-social-link{min-height:40px;padding:9px 12px;border-color:rgba(255,255,255,.18);font-size:12px;box-shadow:none}
+.footer__brand .mv-footer-social .mv-social-link--facebook{background:#1877F2;border-color:#1877F2;color:#fff}
+.footer__brand .mv-footer-social .mv-social-link--whatsapp{background:#16A34A;border-color:#16A34A;color:#fff}
+.mv-product-help{display:flex;align-items:flex-start;gap:10px;margin-top:16px;padding:13px 14px;border:1px solid rgba(201,162,39,.4);border-radius:12px;background:#fffaf0;color:#5b1728;font:500 13px/1.5 Inter,Arial,sans-serif}
+.mv-product-help>svg{width:20px;height:20px;flex:0 0 20px;color:#8b0015}
+.mv-product-help a{color:#087b3d;font-weight:800;text-decoration:underline;text-underline-offset:2px}
+.mv-checkout-help{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px;margin:24px 0 0;padding:22px 24px;border:1px solid rgba(201,162,39,.48);border-radius:18px;background:linear-gradient(135deg,#fff 0%,#fff9f1 100%);box-shadow:0 10px 28px rgba(58,14,25,.07)}
+.mv-checkout-help__copy{min-width:220px;flex:1}
+.mv-checkout-help__eyebrow{display:block;margin-bottom:5px;color:#9a762b;font:800 11px Inter,Arial,sans-serif;letter-spacing:.12em}
+.mv-checkout-help h2{margin:0 0 5px;color:#641d30;font:700 clamp(18px,2vw,22px)/1.25 Inter,Arial,sans-serif}
+.mv-checkout-help p{margin:0;color:#65575a;font:400 13px/1.55 Inter,Arial,sans-serif}
+.mv-checkout-help .mv-social-actions{margin:0}
+@media(max-width:767px){
+ .mv-social-actions{display:grid;grid-template-columns:1fr;gap:10px}
+ .mv-social-link{width:100%;min-height:48px}
+ .mv-checkout-help{align-items:stretch;margin-top:18px;padding:18px}
+ .mv-checkout-help__copy{min-width:0}
+ .mv-checkout-help .mv-social-actions{width:100%}
+}
+@media(prefers-reduced-motion:reduce){.mv-social-link{transition:none}}
+html[data-theme="dark"] .mv-product-help{background:#30252a;border-color:#765b37;color:#f8eeee}
+html[data-theme="dark"] .mv-checkout-help{background:linear-gradient(135deg,#241b1e,#302329);border-color:#765b37}
+html[data-theme="dark"] .mv-checkout-help h2{color:#f4dce1}
+html[data-theme="dark"] .mv-checkout-help p{color:#d7c6ca}
