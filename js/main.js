@@ -53,14 +53,17 @@
             { name: 'Arroz', match: name => name.includes('arroz') }
         ];
 
-        const selectedProducts = requestedProducts.map(request => {
+        const selectedProducts = [];
+        requestedProducts.forEach(request => {
             const exactName = normalizeProductName(request.name);
-            return availableProducts.find(product =>
-                normalizeProductName(product.name) === exactName
+            const isUnused = product => !selectedProducts.includes(product);
+            const match = availableProducts.find(product =>
+                isUnused(product) && normalizeProductName(product.name) === exactName
             ) || availableProducts.find(product =>
-                request.match(normalizeProductName(product.name))
+                isUnused(product) && request.match(normalizeProductName(product.name))
             );
-        }).filter(Boolean);
+            if (match) selectedProducts.push(match);
+        });
 
         if (!selectedProducts.length) return;
 
