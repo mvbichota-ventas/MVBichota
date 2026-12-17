@@ -615,3 +615,11 @@ html[data-theme="dark"] .carousel-card__cart-btn--disabled {
     width: 28px;
     background: var(--color-primary, #8b0000);
 }
+
+
+/* Desktop wide layout: featured products should span the section, not a
+   fixed 1400px carousel with undersized cards. */
+@media (min-width: 1101px) {
+  .carousel { width: 100%; max-width: none; margin-inline: auto; }
+  .carousel__item { flex: 0 0 25%; min-width: 0; }
+}
