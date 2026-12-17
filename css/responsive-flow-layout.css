@@ -1310,7 +1310,7 @@ main > .hero {
   .combo-fab:not(.has-items) {
     left: auto !important;
     right: 12px !important;
-    bottom: calc(var(--mobile-bottom-nav-height, 68px) + var(--mv-mobile-safe-bottom, env(safe-area-inset-bottom, 0px)) + 70px) !important;
+    bottom: calc(var(--mobile-bottom-nav-height, 68px) + var(--mv-mobile-safe-bottom, env(safe-area-inset-bottom, 0px)) + 10px) !important;
     width: auto !important;
     max-width: calc(100vw - 100px) !important;
     min-width: 0 !important;
@@ -1331,7 +1331,7 @@ main > .hero {
     left: auto !important;
     right: 10px !important;
     max-width: calc(100vw - 88px) !important;
-    bottom: calc(var(--mobile-bottom-nav-height, 68px) + var(--mv-mobile-safe-bottom, env(safe-area-inset-bottom, 0px)) + 70px) !important;
+    bottom: calc(var(--mobile-bottom-nav-height, 68px) + var(--mv-mobile-safe-bottom, env(safe-area-inset-bottom, 0px)) + 10px) !important;
   }
 
   .whatsapp-float {
