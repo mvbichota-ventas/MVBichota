@@ -65,7 +65,7 @@ main { width: 100%; max-width: 100%; min-width: 0; }
   width: 100%;
   max-width: 100%;
   height: auto;
-  max-height: min(600px, 56.25vw);
+  max-height: none;
   aspect-ratio: 1672 / 941;
   object-fit: contain;
   object-position: center;
