@@ -1059,3 +1059,85 @@ html[data-theme="dark"] .catalog-category-section__all:hover { background: #a91e
 }
 
 #productsGrid[hidden], #catalogSections[hidden] { display: none !important; }
+
+
+/* ==========================================================
+   MV BICHOTA — catálogo de ancho completo
+   Usa el espacio disponible sin ampliar las tarjetas de forma
+   desproporcionada; mantiene 2 columnas en móviles.
+   ========================================================== */
+#catalogo,
+.catalog {
+  width: 100% !important;
+  max-width: none !important;
+}
+#catalogo > .container,
+.catalog > .container {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin-inline: 0 !important;
+  padding-inline: clamp(10px, 1.5vw, 28px) !important;
+}
+#catalogo .products__grid,
+#catalogo .catalog-category__grid,
+#catalogo .catalog-section__grid {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: none !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: clamp(12px, 1.15vw, 20px) !important;
+}
+@media (min-width: 1600px) {
+  #catalogo .products__grid,
+  #catalogo .catalog-category__grid,
+  #catalogo .catalog-section__grid {
+    grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+  }
+}
+@media (min-width: 1400px) and (max-width: 1599px) {
+  #catalogo .products__grid,
+  #catalogo .catalog-category__grid,
+  #catalogo .catalog-section__grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  }
+}
+@media (min-width: 1101px) and (max-width: 1399px) {
+  #catalogo .products__grid,
+  #catalogo .catalog-category__grid,
+  #catalogo .catalog-section__grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  }
+}
+@media (min-width: 701px) and (max-width: 1100px) {
+  #catalogo > .container,
+  .catalog > .container {
+    padding-inline: 16px !important;
+  }
+  #catalogo .products__grid,
+  #catalogo .catalog-category__grid,
+  #catalogo .catalog-section__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 14px !important;
+  }
+}
+@media (max-width: 700px) {
+  #catalogo > .container,
+  .catalog > .container {
+    width: 100% !important;
+    padding-inline: 12px !important;
+  }
+  #catalogo .products__grid,
+  #catalogo .catalog-category__grid,
+  #catalogo .catalog-section__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+}
+@media (max-width: 360px) {
+  #catalogo .products__grid,
+  #catalogo .catalog-category__grid,
+  #catalogo .catalog-section__grid {
+    gap: 8px !important;
+  }
+}
