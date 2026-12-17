@@ -51,17 +51,25 @@
     const image = safeUrl(banner.image_url, '');
     const buttonText = String(banner.button_text || '').trim();
     const buttonUrl = safeUrl(banner.button_url, '#catalogo');
+    const hasTextContent = Boolean(
+      String(banner.title || '').trim() ||
+      String(banner.subtitle || '').trim() ||
+      buttonText
+    );
+    const bannerLayout = image && hasTextContent
+      ? 'managed-banner'
+      : image
+        ? 'managed-banner managed-banner--image-only'
+        : 'managed-banner managed-banner--content-only';
 
     slide.innerHTML = `
-      <div class="managed-banner">
-        <div class="managed-banner__image">
-          ${image ? `<img src="${escapeHTML(image)}" alt="" loading="lazy" decoding="async">` : ''}
-        </div>
-        <div class="managed-banner__content">
+      <div class="${bannerLayout}">
+        ${image ? `<div class="managed-banner__image"><img src="${escapeHTML(image)}" alt="${escapeHTML(banner.title || 'Promoción de MV Bichota')}" loading="lazy" decoding="async"></div>` : ''}
+        ${hasTextContent ? `<div class="managed-banner__content">
           ${banner.title ? `<h2>${escapeHTML(banner.title)}</h2>` : ''}
           ${banner.subtitle ? `<p>${escapeHTML(banner.subtitle)}</p>` : ''}
           ${buttonText ? `<a class="managed-banner__button" href="${escapeHTML(buttonUrl)}">${escapeHTML(buttonText)}</a>` : ''}
-        </div>
+        </div>` : ''}
       </div>
     `;
     section.hidden = false;
