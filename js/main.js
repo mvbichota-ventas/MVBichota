@@ -787,19 +787,41 @@
         return names[String(raw).toLowerCase()] || (isUuid ? '' : raw);
     }
     function getCategoryImage(catId) {
-        // Fotografías temáticas propias de cada categoría; se prioriza una imagen
-        // configurada en Supabase y se usa esta selección como respaldo.
+        // Prioriza siempre la imagen configurada en Supabase. Si falta,
+        // normaliza slug/nombre para que tildes, espacios o UUID no dejen
+        // una categoría sin fotografía temática.
         const images = {
             alimentos: 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=900&h=1100&fit=crop&auto=format&q=85',
             aseo: 'https://images.unsplash.com/photo-1556228578-0d85b1a4d571?w=900&h=1100&fit=crop&auto=format&q=85',
+            'aseo-personal': 'https://images.unsplash.com/photo-1556228578-0d85b1a4d571?w=900&h=1100&fit=crop&auto=format&q=85',
             confituras: 'https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=900&h=1100&fit=crop&auto=format&q=85',
+            confiteria: 'https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=900&h=1100&fit=crop&auto=format&q=85',
             bebidas: 'https://images.unsplash.com/photo-1544145945-f90425340c7e?w=900&h=1100&fit=crop&auto=format&q=85',
             bufet: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=900&h=1100&fit=crop&auto=format&q=85',
+            'bufet-cumpleanos': 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=900&h=1100&fit=crop&auto=format&q=85',
             electrodomesticos: 'https://images.unsplash.com/photo-1556911220-e15b29be8c8f?w=900&h=1100&fit=crop&auto=format&q=85'
         };
-        const category = (storeCategories || []).find(item => String(item.id) === String(catId));
-        const configuredImage = category && (category.image_url || category.image);
-        return configuredImage || images[catId] || images.alimentos;
+        const category = (storeCategories || []).find(item =>
+            String(item.id) === String(catId) || String(item.dbId) === String(catId)
+        );
+        const configuredImage = category && (category.image || category.image_url);
+        if (configuredImage) return configuredImage;
+
+        const normalize = value => String(value || '')
+            .normalize('NFD')
+            .replace(/[\\u0300-\\u036f]/g, '')
+            .toLowerCase()
+            .trim()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-|-$/g, '');
+        const key = normalize(category?.slug || category?.name || catId);
+        if (images[key]) return images[key];
+        if (key.includes('aseo')) return images.aseo;
+        if (key.includes('confit') || key.includes('dulce')) return images.confituras;
+        if (key.includes('bebida')) return images.bebidas;
+        if (key.includes('electro')) return images.electrodomesticos;
+        if (key.includes('bufet') || key.includes('cumple')) return images.bufet;
+        return images.alimentos;
     }
 
     // ================================================
