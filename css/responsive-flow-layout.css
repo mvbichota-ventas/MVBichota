@@ -919,3 +919,39 @@ main > .hero {
     max-height: 180px !important;
   }
 }
+
+
+/* Corrección móvil: WhatsApp fuera del botón inferior de Contacto
+   y botón Carrito con fondo sólido, sin sombra visual. */
+@media (max-width: 768px) {
+  .whatsapp-float {
+    left: 12px !important;
+    right: auto !important;
+    bottom: calc(var(--mobile-bottom-nav-height, 68px) + env(safe-area-inset-bottom, 0px) + 16px) !important;
+    width: 50px;
+    height: 50px;
+  }
+
+  .mobile-bottom-nav .mobile-nav-item--cart {
+    background: #7b263a !important;
+    background-color: #7b263a !important;
+    background-image: none !important;
+    color: #fff !important;
+    border: 1px solid rgba(214, 173, 66, .72) !important;
+    border-radius: 12px;
+    box-shadow: none !important;
+    filter: none !important;
+    opacity: 1 !important;
+  }
+
+  .mobile-bottom-nav .mobile-nav-item--cart:active {
+    background: #641d30 !important;
+    background-color: #641d30 !important;
+    box-shadow: none !important;
+  }
+
+  .mobile-bottom-nav .mobile-nav-item--cart:focus-visible {
+    outline: 2px solid #d6ad42;
+    outline-offset: 2px;
+  }
+}
