@@ -257,7 +257,7 @@
             grid.hidden = hasSections;
             if (!hasSections) grid.innerHTML = products.map(product => createProductCard(product)).join('');
             if (emptyEl) emptyEl.style.display = products.length ? 'none' : 'flex';
-            if (countEl) countEl.textContent = products.length ? `${products.length} productos disponibles` : '';
+            if (countEl) countEl.textContent = products.length ? `${products.length} productos en el catálogo` : '';
             sections.querySelectorAll('[data-view-category]').forEach(button => {
                 button.addEventListener('click', () => {
                     setCatalogCategory(button.dataset.viewCategory || 'all');
