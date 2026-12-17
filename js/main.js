@@ -66,11 +66,9 @@
 
         const cards = selectedProducts.map((product, index) => {
             const rawImage = String(product.image || '').trim();
-            const safeImage = /^(https?:\\/\\/|\\/|\\.\\.\\/|\\.\\/)$/i.test(rawImage)
-                ? ''
-                : /^(https?:\\/\\/|\\/|\\.\\.\\/|\\.\\/)/i.test(rawImage)
-                    ? escapeCatalogText(rawImage)
-                    : '';
+            const safeImage = /^(https?:\\/\\/|\\/|\\.\\.\\/|\\.\\/)/i.test(rawImage)
+                ? escapeCatalogText(rawImage)
+                : '';
             if (!safeImage) return '';
             return `<div class="combo-cta__product-tile combo-cta__product-tile--${index + 1}">
                 <img src="${safeImage}" alt="${escapeCatalogText(product.name || 'Producto de MV Bichota')}" loading="lazy" decoding="async">
