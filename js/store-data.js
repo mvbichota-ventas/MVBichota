@@ -44,7 +44,7 @@
       .map(value => String(value).trim().toLocaleLowerCase());
   }
 
-  function mapProduct(product, categoryById, localDescription, dailyOffer) {
+  function mapProduct(product, categoryById, localDescription, dailyOffer, popularityByProductId) {
     const category = product.categories || product.category || categoryById.get(product.category_id) || {};
     const regularPrice = Number(product.price || 0);
     const salePrice = product.sale_price == null ? null : Number(product.sale_price);
@@ -77,6 +77,8 @@
       featured: product.featured === true,
       featuredOrder: Number(product.featured_order || 0),
       comboOrder: Number(product.combo_order || product.sort_order || 0),
+      sortOrder: Number(product.sort_order ?? 0),
+      unitsSold: Number(popularityByProductId.get(String(product.id)) || 0),
       allowInCombo: product.allow_in_combo !== false && product.is_available !== false && Number(product.stock || 0) > 0
     };
   }
@@ -138,7 +140,7 @@
 
       // El buscador funciona como una lista de resultados debajo del campo,
       // sin ocultar ni desordenar las tarjetas del catálogo.
-      grid.querySelectorAll('.product-card').forEach(card => { card.hidden = false; });
+      document.querySelectorAll('#catalogo .product-card').forEach(card => { card.hidden = false; });
       const empty = document.getElementById('catalogEmpty');
       if (empty) empty.style.display = 'none';
     }
@@ -169,7 +171,7 @@
         search.value = '';
         applyCatalogFilters();
         window.requestAnimationFrame(() => {
-          const card = Array.from(grid.querySelectorAll('.product-card')).find(item =>
+          const card = Array.from(document.querySelectorAll('#catalogo .product-card')).find(item =>
             String(item.dataset.id || item.querySelector('[data-product-id]')?.dataset.productId || '') === String(productId)
           );
           if (card) {
@@ -182,7 +184,7 @@
     }
     function decorateCards() {
       const products = window.MV_PUBLIC_PRODUCTS || [];
-      grid.querySelectorAll('.product-card').forEach(card => {
+      document.querySelectorAll('#catalogo .product-card').forEach(card => {
         const id = card.dataset.id || card.querySelector('[data-product-id]')?.dataset.productId;
         const product = products.find(item => String(item.id) === String(id));
         if (!product || product.available !== false) return;
@@ -209,7 +211,7 @@
       applyCatalogFilters();
     }
 
-    new MutationObserver(decorateCards).observe(grid, { childList: true, subtree: true });
+    new MutationObserver(decorateCards).observe(grid.parentNode || grid, { childList: true, subtree: true });
     grid.addEventListener('click', event => {
       if (event.target.closest('.product-card__cart-btn:disabled')) {
         event.preventDefault();
@@ -242,10 +244,24 @@
           .eq('active', true);
       };
 
+      const popularityRequest = client.rpc('get_public_product_sales_popularity')
+        .then(result => {
+          if (result.error) {
+            console.warn('[MV Bichota] No se pudo cargar la popularidad; se usará el orden manual:', result.error.message);
+            return [];
+          }
+          return Array.isArray(result.data) ? result.data : [];
+        })
+        .catch(error => {
+          console.warn('[MV Bichota] RPC de popularidad no disponible; se usará el orden manual:', error.message);
+          return [];
+        });
+
       const request = Promise.all([
         loadProducts(),
         client.from('categories').select('*').eq('active', true),
-        client.from('store_settings').select('setting_value').eq('setting_key', 'daily_offers').maybeSingle()
+        client.from('store_settings').select('setting_value').eq('setting_key', 'daily_offers').maybeSingle(),
+        popularityRequest
       ]);
       const timeout = new Promise((_, reject) => {
         timeoutId = setTimeout(
@@ -257,8 +273,9 @@
       let productResult;
       let categoryResult;
       let dailyOfferResult;
+      let popularityRows = [];
       try {
-        [productResult, categoryResult, dailyOfferResult] = await Promise.race([request, timeout]);
+        [productResult, categoryResult, dailyOfferResult, popularityRows] = await Promise.race([request, timeout]);
       } finally {
         clearTimeout(timeoutId);
       }
@@ -288,6 +305,7 @@
         });
       }
 
+      const popularityByProductId = new Map((popularityRows || []).map(row => [String(row.product_id), Number(row.units_sold || 0)]));
       const localDescriptions = new Map();
 
       const categories = categoryRows.map(mapCategory);
@@ -300,7 +318,7 @@
         const localDescription = productLookupKeys(product)
           .map(key => localDescriptions.get(key))
           .find(description => typeof description === 'string' && description.trim()) || '';
-        const mapped = mapProduct(product, categoryById, localDescription, dailyOfferByProductId.get(String(product.id)));
+        const mapped = mapProduct(product, categoryById, localDescription, dailyOfferByProductId.get(String(product.id)), popularityByProductId);
         const stock = Number(product.stock || 0);
         mapped.available = product.is_available !== false && stock > 0;
         mapped.stock = stock;

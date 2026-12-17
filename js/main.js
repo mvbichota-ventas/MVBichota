@@ -137,11 +137,64 @@
                 products.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
                 break;
             default:
-                // Keep original order (comboOrder)
-                products.sort((a, b) => a.comboOrder - b.comboOrder);
+                // Prioridad manual; los empates se resuelven por ventas históricas y nombre estable.
+                products.sort((a, b) =>
+                    (Number(a.sortOrder || 0) - Number(b.sortOrder || 0)) ||
+                    (Number(b.unitsSold || 0) - Number(a.unitsSold || 0)) ||
+                    String(a.name || '').localeCompare(String(b.name || ''), 'es') ||
+                    String(a.dbId || a.id || '').localeCompare(String(b.dbId || b.id || ''))
+                );
         }
 
         return products;
+    }
+
+    function ensureCatalogSections() {
+        let sections = document.getElementById('catalogSections');
+        const grid = document.getElementById('productsGrid');
+        if (!sections && grid?.parentNode) {
+            sections = document.createElement('div');
+            sections.id = 'catalogSections';
+            sections.className = 'catalog-sections';
+            grid.parentNode.insertBefore(sections, grid);
+        }
+        return sections;
+    }
+
+    function getProductsForRootCategory(rootCategory, products) {
+        const aliases = new Map();
+        (storeCategories || []).forEach(category => {
+            [category.id, category.dbId, category.slug].forEach(alias => {
+                if (alias != null && String(alias)) aliases.set(String(alias), category);
+            });
+        });
+        const rootId = String(rootCategory.id);
+        const categoryIds = new Set([rootId]);
+        let changed = true;
+        while (changed) {
+            changed = false;
+            (storeCategories || []).forEach(category => {
+                if (category.parentId != null && categoryIds.has(String(category.parentId)) && !categoryIds.has(String(category.id))) {
+                    categoryIds.add(String(category.id));
+                    changed = true;
+                }
+            });
+        }
+        return products.filter(product => {
+            const keys = [product.category, product.categoryId, product.category_id]
+                .filter(value => value != null && String(value));
+            return keys.some(key => {
+                let category = aliases.get(String(key));
+                const visited = new Set();
+                while (category && !visited.has(String(category.id))) {
+                    const id = String(category.id);
+                    if (categoryIds.has(id)) return true;
+                    visited.add(id);
+                    category = category.parentId == null ? null : aliases.get(String(category.parentId));
+                }
+                return categoryIds.has(String(key));
+            });
+        });
     }
 
     function renderProducts() {
@@ -149,36 +202,98 @@
         const countEl = document.getElementById('catalogCount');
         const emptyEl = document.getElementById('catalogEmpty');
         const loadingEl = document.getElementById('catalogLoading');
-
+        const sections = ensureCatalogSections();
         if (!grid) return;
-
-        // Hide loading
         if (loadingEl) loadingEl.style.display = 'none';
 
         const products = getFilteredProducts();
+        const catalogSearch = document.getElementById('catalogSearch');
+        const hasInlineSearch = Boolean(catalogSearch && catalogSearch.value.trim());
+        const showCategorySections = currentCategory === 'all' && !currentSearchQuery && !hasInlineSearch;
 
-        if (products.length === 0) {
+        if (showCategorySections && sections) {
+            const roots = (storeCategories || [])
+                .filter(category => category && category.active !== false && !category.parentId)
+                .sort((a, b) => (Number(a.sortOrder || 0) - Number(b.sortOrder || 0)) ||
+                    String(a.name || '').localeCompare(String(b.name || ''), 'es'));
+            const sectionMarkup = roots.map(category => {
+                const categoryProducts = getProductsForRootCategory(category, products);
+                if (!categoryProducts.length) return '';
+                const visibleProducts = categoryProducts.slice(0, 8);
+                return `
+                    <section class="catalog-category-section" aria-labelledby="catalog-category-${String(category.id).replace(/[^a-zA-Z0-9_-]/g, '')}">
+                        <div class="catalog-category-section__heading">
+                            <div>
+                                <span class="catalog-category-section__eyebrow">EXPLORA POR CATEGORÍA</span>
+                                <h3 id="catalog-category-${String(category.id).replace(/[^a-zA-Z0-9_-]/g, '')}">${escapeCatalogText(category.name || 'Categoría')}</h3>
+                                <p>${categoryProducts.length} producto${categoryProducts.length === 1 ? '' : 's'}</p>
+                            </div>
+                            <button type="button" class="catalog-category-section__all" data-view-category="${escapeCatalogText(category.id)}">Ver todos <span aria-hidden="true">→</span></button>
+                        </div>
+                        <div class="products__grid catalog-category-section__grid">${visibleProducts.map(product => createProductCard(product)).join('')}</div>
+                    </section>`;
+            }).join('');
+            const coveredProductIds = new Set(roots.flatMap(category =>
+                getProductsForRootCategory(category, products)
+            ).map(product => String(product.dbId || product.id)));
+            const uncategorizedProducts = products.filter(product =>
+                !coveredProductIds.has(String(product.dbId || product.id))
+            );
+            const otherMarkup = uncategorizedProducts.length ? `
+                <section class="catalog-category-section" aria-labelledby="catalog-category-other">
+                    <div class="catalog-category-section__heading">
+                        <div>
+                            <span class="catalog-category-section__eyebrow">MÁS PARA DESCUBRIR</span>
+                            <h3 id="catalog-category-other">Otros productos</h3>
+                            <p>${uncategorizedProducts.length} producto${uncategorizedProducts.length === 1 ? '' : 's'}</p>
+                        </div>
+                    </div>
+                    <div class="products__grid catalog-category-section__grid">${uncategorizedProducts.slice(0, 8).map(product => createProductCard(product)).join('')}</div>
+                </section>` : '';
+            const completeSectionMarkup = sectionMarkup + otherMarkup;
+            sections.innerHTML = completeSectionMarkup;
+            const hasSections = Boolean(completeSectionMarkup);
+            sections.hidden = !hasSections;
+            grid.hidden = hasSections;
+            if (!hasSections) grid.innerHTML = products.map(product => createProductCard(product)).join('');
+            if (emptyEl) emptyEl.style.display = products.length ? 'none' : 'flex';
+            if (countEl) countEl.textContent = products.length ? `${products.length} productos en el catálogo` : '';
+            sections.querySelectorAll('[data-view-category]').forEach(button => {
+                button.addEventListener('click', () => {
+                    setCatalogCategory(button.dataset.viewCategory || 'all');
+                    document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                });
+            });
+            attachProductCardListeners();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+            return;
+        }
+
+        if (sections) {
+            sections.hidden = true;
+            sections.innerHTML = '';
+        }
+        grid.hidden = false;
+        if (!products.length) {
             grid.innerHTML = '';
             if (emptyEl) emptyEl.style.display = 'flex';
             if (countEl) countEl.textContent = '';
             return;
         }
-
         if (emptyEl) emptyEl.style.display = 'none';
         if (countEl) {
             const catName = currentCategory === 'all' ? '' : ` en ${getCategoryName(currentCategory)}`;
             countEl.textContent = `${products.length} producto${products.length !== 1 ? 's' : ''}${catName}`;
         }
-
-        grid.innerHTML = products.map(p => createProductCard(p)).join('');
-
-        // Re-init Lucide icons for new elements
-        if (typeof lucide !== 'undefined') {
-            lucide.createIcons();
-        }
-
-        // Attach event listeners to new cards
+        grid.innerHTML = products.map(product => createProductCard(product)).join('');
+        if (typeof lucide !== 'undefined') lucide.createIcons();
         attachProductCardListeners();
+    }
+
+    function escapeCatalogText(value) {
+        return String(value ?? '').replace(/[&<>"']/g, char => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        })[char]);
     }
 
     function createProductCard(product) {

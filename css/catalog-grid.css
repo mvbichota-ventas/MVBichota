@@ -1028,3 +1028,34 @@ html[data-theme="dark"] #catalogo .product-card__image {
     box-sizing: border-box !important;
   }
 }
+
+
+/* Catálogo combinado: secciones por categoría con tarjetas reutilizadas. */
+.catalog-sections { display: grid; gap: clamp(28px, 4vw, 48px); margin-top: 18px; }
+.catalog-category-section { min-width: 0; }
+.catalog-category-section__heading {
+  display: flex; align-items: end; justify-content: space-between; gap: 16px;
+  margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid rgba(139, 16, 32, .16);
+}
+.catalog-category-section__eyebrow {
+  display: block; margin-bottom: 5px; color: #9a6a32; font-size: .66rem;
+  font-weight: 800; letter-spacing: .12em;
+}
+.catalog-category-section__heading h3 { margin: 0; color: var(--color-text, #251d1d); font-size: clamp(1.2rem, 2vw, 1.65rem); }
+.catalog-category-section__heading p { margin: 4px 0 0; color: var(--color-muted, #777); font-size: .82rem; }
+.catalog-category-section__all {
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 7px;
+  padding: 9px 13px; border: 1px solid rgba(139, 16, 32, .3); border-radius: 999px;
+  background: #fff; color: #8b1020; font: inherit; font-size: .8rem; font-weight: 750; cursor: pointer;
+}
+.catalog-category-section__all:hover { background: #8b1020; color: #fff; }
+.catalog-category-section__grid { margin: 0; }
+html[data-theme="dark"] .catalog-category-section__heading h3 { color: #fff7f5; }
+html[data-theme="dark"] .catalog-category-section__all { background: #302626; color: #ffd9dc; border-color: #80545a; }
+html[data-theme="dark"] .catalog-category-section__all:hover { background: #a91e2b; color: #fff; }
+@media (max-width: 520px) {
+  .catalog-category-section__heading { align-items: center; gap: 8px; }
+  .catalog-category-section__all { padding: 8px 10px; font-size: .72rem; }
+}
+
+#productsGrid[hidden], #catalogSections[hidden] { display: none !important; }
