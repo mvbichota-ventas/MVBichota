@@ -1057,3 +1057,5 @@ html[data-theme="dark"] .catalog-category-section__all:hover { background: #a91e
   .catalog-category-section__heading { align-items: center; gap: 8px; }
   .catalog-category-section__all { padding: 8px 10px; font-size: .72rem; }
 }
+
+#productsGrid[hidden], #catalogSections[hidden] { display: none !important; }
