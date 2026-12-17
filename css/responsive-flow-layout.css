@@ -1250,3 +1250,55 @@ main > .hero {
     height: 58px !important;
   }
 }
+
+
+/* Barra Mi combo activa: elimina duplicidad del FAB y apila los flotantes
+   por encima de la barra, nunca sobre su CTA. El chevron es #backToTop. */
+@media (max-width: 768px) {
+  :root {
+    --mv-combo-bar-height: 72px;
+    --mv-combo-bar-gap: 16px;
+    --mv-combo-float-gap: 12px;
+    --mv-whatsapp-size: 58px;
+    --mv-backtop-size: 42px;
+  }
+
+  .combo-fab.has-items {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+
+  .combo-bar {
+    bottom: calc(var(--mobile-bottom-nav-height, 68px) + var(--mv-mobile-safe-bottom, env(safe-area-inset-bottom, 0px)) + 8px) !important;
+    z-index: 10000 !important;
+  }
+
+  .whatsapp-float {
+    left: auto !important;
+    right: 12px !important;
+    bottom: calc(var(--mobile-bottom-nav-height, 68px) + var(--mv-mobile-safe-bottom, env(safe-area-inset-bottom, 0px)) + 8px + var(--mv-combo-bar-height) + var(--mv-combo-bar-gap)) !important;
+    width: var(--mv-whatsapp-size) !important;
+    height: var(--mv-whatsapp-size) !important;
+    z-index: 10002 !important;
+  }
+
+  .back-to-top {
+    right: 16px !important;
+    bottom: calc(var(--mobile-bottom-nav-height, 68px) + var(--mv-mobile-safe-bottom, env(safe-area-inset-bottom, 0px)) + 8px + var(--mv-combo-bar-height) + var(--mv-combo-bar-gap) + var(--mv-whatsapp-size) + var(--mv-combo-float-gap)) !important;
+    width: var(--mv-backtop-size) !important;
+    height: var(--mv-backtop-size) !important;
+    min-width: var(--mv-backtop-size) !important;
+    min-height: var(--mv-backtop-size) !important;
+    z-index: 10001 !important;
+  }
+}
+@media (max-width: 390px) {
+  :root {
+    --mv-whatsapp-size: 54px;
+    --mv-combo-float-gap: 10px;
+    --mv-backtop-size: 40px;
+  }
+  .whatsapp-float { right: 12px !important; }
+  .back-to-top { right: 16px !important; }
+}

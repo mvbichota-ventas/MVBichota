@@ -2697,3 +2697,73 @@ html[data-theme="dark"] .combo-selector :focus-visible { outline:3px solid #f2ce
     left: 42px;
     right: auto;
 }
+
+
+/* Barra inferior del combo: distribución compacta y sin controles superpuestos. */
+@media (max-width: 768px) {
+    .combo-bar {
+        left: 8px;
+        right: 8px;
+        overflow: hidden;
+    }
+    .combo-bar__content {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        min-height: 72px;
+        padding: 10px 12px;
+    }
+    .combo-bar__info {
+        flex: 1 1 auto;
+        min-width: 0;
+        gap: 8px;
+    }
+    .combo-bar__icon {
+        flex: 0 0 36px;
+        width: 36px;
+        height: 36px;
+    }
+    .combo-bar__text {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+    .combo-bar__title {
+        font-size: .82rem;
+        line-height: 1.15;
+    }
+    .combo-bar__count {
+        font-size: .68rem;
+        line-height: 1.2;
+        white-space: nowrap;
+    }
+    .combo-bar__total {
+        flex: 0 0 auto;
+        font-size: .96rem;
+        white-space: nowrap;
+    }
+    .combo-bar__actions {
+        flex: 0 0 auto;
+        min-width: 0;
+        gap: 0;
+    }
+    .combo-bar__view-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+        min-height: 44px;
+        padding: 0 12px;
+        font-size: .76rem;
+        line-height: 1;
+        white-space: nowrap;
+    }
+}
+@media (max-width: 390px) {
+    .combo-bar__content { gap: 6px; padding-inline: 10px; }
+    .combo-bar__icon { flex-basis: 32px; width: 32px; height: 32px; }
+    .combo-bar__info { gap: 6px; }
+    .combo-bar__count { font-size: .64rem; }
+    .combo-bar__total { font-size: .9rem; }
+    .combo-bar__view-btn { padding-inline: 10px; font-size: .72rem; }
+}
