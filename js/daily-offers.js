@@ -35,10 +35,12 @@
     const section = $('#dailyOffers');
     const grid = $('#dailyOffersGrid');
     if (!section || !grid) return;
-    section.hidden = false;
+    // La sección permanece oculta hasta confirmar que existen ofertas válidas y vigentes.
+    section.hidden = true;
+    if (window.MV_DAILY_OFFERS_TIMER) clearInterval(window.MV_DAILY_OFFERS_TIMER);
 
     if (!window.MV_getSupabaseClient) {
-      grid.innerHTML = '<p class="daily-offers__empty">No se pudo conectar con el catálogo. Recarga la página.</p>';
+      console.error('[MV Bichota] No está disponible la conexión con Supabase para cargar Ofertas del Día.');
       return;
     }
 
@@ -53,7 +55,6 @@
 
       if (settingResult.error) throw settingResult.error;
       if (!settingResult.data) {
-        grid.innerHTML = '<p class="daily-offers__empty">No se pudo leer la configuración pública de ofertas. Revisa los permisos de lectura de Supabase.</p>';
         console.error('[MV Bichota] Supabase no devolvió la fila daily_offers. Comprueba la política RLS para el rol anon.');
         return;
       }
@@ -66,14 +67,12 @@
       const selectedOffers = Array.isArray(config?.products) ? config.products : [];
 
       if (!active || !selectedOffers.length) {
-        grid.innerHTML = '<p class="daily-offers__empty">Próximamente encontrarás aquí nuestras ofertas especiales.</p>';
         return;
       }
 
       const fallbackEnd = config.startsAt && config.durationHours ? Date.parse(config.startsAt) + Number(config.durationHours) * 3600000 : NaN;
       const endTime = Date.parse(config.endsAt || '') || fallbackEnd;
       if (!Number.isFinite(endTime) || endTime <= Date.now()) {
-        grid.innerHTML = '<p class="daily-offers__empty">Las ofertas publicadas han finalizado. Muy pronto tendremos nuevas promociones.</p>';
         return;
       }
 
@@ -81,7 +80,6 @@
       // Consultamos esos UUID directamente, sin depender de la caché del catálogo.
       const productIds = [...new Set(selectedOffers.map(item => String(item.productId || item.product_id || item.id || '')).filter(Boolean))];
       if (!productIds.length) {
-        grid.innerHTML = '<p class="daily-offers__empty">No se encontraron productos vinculados a estas ofertas.</p>';
         return;
       }
 
@@ -116,7 +114,6 @@
       }).filter(Boolean);
 
       if (!offers.length) {
-        grid.innerHTML = '<p class="daily-offers__empty">Los productos seleccionados no están disponibles o ya no tienen existencias en el catálogo.</p>';
         return;
       }
 
@@ -160,7 +157,7 @@
       window.MV_DAILY_OFFERS_TIMER = setInterval(() => renderTimer(endTime), 1000);
     } catch (error) {
       console.error('[MV Bichota] Error cargando Ofertas del Día desde Supabase:', error);
-      grid.innerHTML = '<p class="daily-offers__empty">No se pudieron cargar las ofertas desde Supabase. Comprueba la conexión y los permisos de lectura.</p>';
+      section.hidden = true;
     }
   }
 
