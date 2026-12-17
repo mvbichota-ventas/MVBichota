@@ -422,6 +422,7 @@
               <div class="mv-detail-price">${oldPrice > price ? '<del>USD ' + oldPrice.toFixed(2) + '</del>' : ''}<strong>USD ${price.toFixed(2)}</strong>${product.priceCup != null ? '<span>CUP ' + Number(product.priceCup).toFixed(2) + '</span>' : ''}</div>
               <p class="mv-detail-availability ${available ? 'is-available' : 'is-unavailable'}"><span aria-hidden="true"></span>${available ? 'Disponible' : 'Agotado / No disponible'}</p>
               <p class="mv-detail-unit">Presentación: <strong>${unit}</strong>${available && Number(product.stock) > 0 ? ' · Existencias: ' + Number(product.stock) : ''}</p>
+              <div class="mv-product-help"><span aria-hidden="true">💬</span><span>¿Tienes dudas sobre este producto? <a href="https://wa.me/5354658602?text=${encodeURIComponent('Hola, MV Bichota. Quisiera información sobre: ' + String(product.name || 'este producto'))}" target="_blank" rel="noopener noreferrer">Consúltanos por WhatsApp</a>.</span></div>
               <div class="mv-detail-buy">
                 <div class="mv-detail-quantity" aria-label="Cantidad">
                   <button type="button" data-detail-qty="-1" aria-label="Disminuir cantidad">−</button>
