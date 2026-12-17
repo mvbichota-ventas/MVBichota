@@ -1308,8 +1308,8 @@ main > .hero {
    se distribuyen en una fila, cada uno en un extremo de la pantalla. */
 @media (max-width: 430px) {
   .combo-fab:not(.has-items) {
-    left: 12px !important;
-    right: auto !important;
+    left: auto !important;
+    right: 12px !important;
     bottom: calc(var(--mobile-bottom-nav-height, 68px) + var(--mv-mobile-safe-bottom, env(safe-area-inset-bottom, 0px)) + 70px) !important;
     width: auto !important;
     max-width: calc(100vw - 100px) !important;
@@ -1320,7 +1320,7 @@ main > .hero {
   .whatsapp-float {
     left: auto !important;
     right: 12px !important;
-    bottom: calc(var(--mobile-bottom-nav-height, 68px) + var(--mv-mobile-safe-bottom, env(safe-area-inset-bottom, 0px)) + 67px) !important;
+    bottom: calc(var(--mobile-bottom-nav-height, 68px) + var(--mv-mobile-safe-bottom, env(safe-area-inset-bottom, 0px)) + 85px) !important;
     width: 60px !important;
     height: 60px !important;
   }
@@ -1328,14 +1328,15 @@ main > .hero {
 
 @media (max-width: 390px) {
   .combo-fab:not(.has-items) {
-    left: 10px !important;
+    left: auto !important;
+    right: 10px !important;
     max-width: calc(100vw - 88px) !important;
     bottom: calc(var(--mobile-bottom-nav-height, 68px) + var(--mv-mobile-safe-bottom, env(safe-area-inset-bottom, 0px)) + 70px) !important;
   }
 
   .whatsapp-float {
     right: 10px !important;
-    bottom: calc(var(--mobile-bottom-nav-height, 68px) + var(--mv-mobile-safe-bottom, env(safe-area-inset-bottom, 0px)) + 66px) !important;
+    bottom: calc(var(--mobile-bottom-nav-height, 68px) + var(--mv-mobile-safe-bottom, env(safe-area-inset-bottom, 0px)) + 84px) !important;
     width: 58px !important;
     height: 58px !important;
   }
