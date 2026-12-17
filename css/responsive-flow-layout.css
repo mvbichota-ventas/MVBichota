@@ -867,3 +867,80 @@ main > .hero {
   #ofertas .promo-card__content { padding: 14px; }
   #ofertas .promo-card__title { font-size: clamp(1.2rem, 6vw, 1.7rem); }
 }
+
+
+/* Responsiveness audit follow-up: enforce one predictable grid system. */
+:root {
+  --container-max: 1280px;
+  --container-gutter: clamp(12px, 2vw, 24px);
+}
+html, body {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow-x: clip;
+}
+*, *::before, *::after { box-sizing: border-box; }
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+.header > .container,
+main > section > .container,
+body > footer > .container,
+main > .hero > .hero__visual,
+main > .hero > .hero__secondary-action {
+  width: min(calc(100% - 2 * var(--container-gutter)), var(--container-max)) !important;
+  max-width: var(--container-max) !important;
+  margin-inline: auto !important;
+  min-width: 0 !important;
+}
+main > section { min-width: 0; }
+main > section :where(.container, .carousel, .products__grid, .categories__grid) {
+  min-width: 0;
+  max-width: 100%;
+}
+#catalogo .products__grid,
+#catalogo .catalog-category-section__grid,
+.products__grid {
+  display: grid !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+}
+#categorias .categories__grid {
+  display: grid !important;
+  width: 100% !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+}
+#catalogo .products__grid > *,
+#catalogo .catalog-category-section__grid > *,
+#categorias .categories__grid > * {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+@media (max-width: 900px) {
+  #catalogo .products__grid,
+  #catalogo .catalog-category-section__grid,
+  .products__grid,
+  #categorias .categories__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+@media (max-width: 600px) {
+  :root { --container-gutter: 12px; }
+  #catalogo .products__grid,
+  #catalogo .catalog-category-section__grid,
+  .products__grid,
+  #categorias .categories__grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+/* Fixed dimensions are allowed only for small UI controls/icons, never sections. */
+main > section, main > section > .container,
+#catalogo, #categorias, #ofertas, #destacados {
+  max-width: 100%;
+}
