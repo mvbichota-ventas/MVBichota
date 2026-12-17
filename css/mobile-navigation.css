@@ -578,3 +578,54 @@ html[data-theme="dark"] .mobile-nav__category-toggle.is-open { background:#b52b4
     transform: translateX(0);
   }
 }
+
+
+/* Fix definitivo de iconos sociales del drawer: evita reglas duplicadas anteriores */
+.mobile-nav .mobile-nav__social-links {
+  display: flex !important;
+  align-items: center !important;
+  gap: 14px !important;
+}
+.mobile-nav .mobile-nav__social-links a[aria-label="Facebook"],
+.mobile-nav .mobile-nav__social-links a[aria-label="WhatsApp"] {
+  box-sizing: border-box !important;
+  display: inline-flex !important;
+  flex: 0 0 48px !important;
+  width: 48px !important;
+  min-width: 48px !important;
+  height: 48px !important;
+  min-height: 48px !important;
+  padding: 0 !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border: 2px solid rgba(255,255,255,.92) !important;
+  border-radius: 50% !important;
+  color: #fff !important;
+  text-decoration: none !important;
+  line-height: 1 !important;
+  overflow: visible !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,.18) !important;
+}
+.mobile-nav .mobile-nav__social-links a[aria-label="Facebook"] { background: #1877F2 !important; }
+.mobile-nav .mobile-nav__social-links a[aria-label="WhatsApp"] { background: #16A34A !important; }
+.mobile-nav .mobile-nav__social-links a .mobile-nav__brand-icon {
+  display: block !important;
+  flex: 0 0 27px !important;
+  width: 27px !important;
+  min-width: 27px !important;
+  height: 27px !important;
+  min-height: 27px !important;
+  margin: 0 !important;
+  color: #fff !important;
+  fill: currentColor !important;
+  stroke: none !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+.mobile-nav .mobile-nav__social-links a:hover { transform: translateY(-2px); filter: brightness(1.08); }
+.mobile-nav .mobile-nav__social-links a:focus-visible { outline: 3px solid #D7B45A !important; outline-offset: 4px !important; }
+html[data-theme="dark"] .mobile-nav .mobile-nav__social-links a[aria-label="Facebook"],
+html[data-theme="dark"] .mobile-nav .mobile-nav__social-links a[aria-label="WhatsApp"] { color: #fff !important; }
+@media (prefers-reduced-motion: reduce) {
+  .mobile-nav .mobile-nav__social-links a { transition: none !important; }
+}
