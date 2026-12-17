@@ -233,8 +233,26 @@
                         <div class="products__grid catalog-category-section__grid">${visibleProducts.map(product => createProductCard(product)).join('')}</div>
                     </section>`;
             }).join('');
-            sections.innerHTML = sectionMarkup;
-            const hasSections = Boolean(sectionMarkup);
+            const coveredProductIds = new Set(roots.flatMap(category =>
+                getProductsForRootCategory(category, products)
+            ).map(product => String(product.dbId || product.id)));
+            const uncategorizedProducts = products.filter(product =>
+                !coveredProductIds.has(String(product.dbId || product.id))
+            );
+            const otherMarkup = uncategorizedProducts.length ? `
+                <section class="catalog-category-section" aria-labelledby="catalog-category-other">
+                    <div class="catalog-category-section__heading">
+                        <div>
+                            <span class="catalog-category-section__eyebrow">MÁS PARA DESCUBRIR</span>
+                            <h3 id="catalog-category-other">Otros productos</h3>
+                            <p>${uncategorizedProducts.length} producto${uncategorizedProducts.length === 1 ? '' : 's'}</p>
+                        </div>
+                    </div>
+                    <div class="products__grid catalog-category-section__grid">${uncategorizedProducts.slice(0, 8).map(product => createProductCard(product)).join('')}</div>
+                </section>` : '';
+            const completeSectionMarkup = sectionMarkup + otherMarkup;
+            sections.innerHTML = completeSectionMarkup;
+            const hasSections = Boolean(completeSectionMarkup);
             sections.hidden = !hasSections;
             grid.hidden = hasSections;
             if (!hasSections) grid.innerHTML = products.map(product => createProductCard(product)).join('');
