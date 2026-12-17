@@ -1191,7 +1191,7 @@ main > .hero {
     justify-content: center !important;
     gap: 9px !important;
     right: 16px !important;
-    bottom: calc(var(--mobile-bottom-nav-height, 68px) + var(--mv-mobile-safe-bottom, 0px) + 142px) !important;
+    bottom: calc(var(--mobile-bottom-nav-height, 68px) + var(--mv-mobile-safe-bottom, 0px) + 70px) !important;
     width: auto !important;
     min-width: 0 !important;
     max-width: calc(100vw - 32px) !important;
@@ -1227,7 +1227,7 @@ main > .hero {
   }
   .whatsapp-float {
     right: 16px !important;
-    bottom: calc(var(--mobile-bottom-nav-height, 68px) + var(--mv-mobile-safe-bottom, 0px) + 70px) !important;
+    bottom: calc(var(--mobile-bottom-nav-height, 68px) + var(--mv-mobile-safe-bottom, 0px) + 142px) !important;
     width: 60px !important;
     height: 60px !important;
     z-index: 10002 !important;
@@ -1236,7 +1236,7 @@ main > .hero {
 @media (max-width: 390px) {
   .combo-fab {
     right: 12px !important;
-    bottom: calc(var(--mobile-bottom-nav-height, 68px) + var(--mv-mobile-safe-bottom, 0px) + 140px) !important;
+    bottom: calc(var(--mobile-bottom-nav-height, 68px) + var(--mv-mobile-safe-bottom, 0px) + 70px) !important;
     height: 50px !important;
     min-height: 50px !important;
     padding-inline: 13px !important;
@@ -1245,6 +1245,7 @@ main > .hero {
   .combo-fab__text { font-size: 12px !important; }
   .whatsapp-float {
     right: 12px !important;
+    bottom: calc(var(--mobile-bottom-nav-height, 68px) + var(--mv-mobile-safe-bottom, 0px) + 140px) !important;
     width: 58px !important;
     height: 58px !important;
   }
