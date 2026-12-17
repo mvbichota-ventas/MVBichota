@@ -1,0 +1,112 @@
+/* MV Bichota — layout global de ancho completo
+   Amplía los contenedores de todas las secciones sin alterar
+   el ancho máximo de los elementos internos que sí lo necesitan. */
+
+:root {
+  --mv-page-gutter: clamp(14px, 2.1vw, 36px);
+}
+
+/* Contenedores compartidos: header, destacados, categorías,
+   beneficios, promociones, nosotros, contacto y footer. */
+body > main .container,
+body > header.header .container,
+body > footer .container,
+body > .managed-banners .container {
+  box-sizing: border-box;
+  width: 100% !important;
+  max-width: none !important;
+  margin-inline: auto !important;
+  padding-inline: var(--mv-page-gutter) !important;
+}
+
+/* Hero gráfico: utilizar todo el ancho del viewport. */
+.hero,
+.hero__visual {
+  width: 100% !important;
+  max-width: none !important;
+}
+.hero__visual {
+  margin-inline: 0 !important;
+}
+.hero__visual img {
+  display: block;
+  width: 100% !important;
+  max-width: none !important;
+  height: auto !important;
+}
+
+/* Destacados: el carrusel ocupa el ancho de su sección,
+   manteniendo el tamaño y la navegación de sus tarjetas. */
+.featured-section,
+.featured-section > .container {
+  width: 100%;
+  max-width: none !important;
+}
+.featured-section .carousel,
+.featured-section .carousel__wrapper {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+}
+
+/* Ofertas y banners administrables tenían límites independientes. */
+#dailyOffers,
+#dailyOffers .daily-offers__inner {
+  width: 100% !important;
+  max-width: none !important;
+}
+#dailyOffers {
+  box-sizing: border-box;
+  margin-inline: 0 !important;
+}
+#dailyOffers .daily-offers__inner {
+  box-sizing: border-box;
+}
+.managed-banners,
+.managed-banners > .container,
+.managed-banners .managed-banner {
+  max-width: none;
+}
+
+/* Aprovechar el ancho extra en las secciones de tarjetas. */
+.categories__grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+}
+.benefits__grid {
+  width: 100%;
+}
+.promotions__grid {
+  width: 100%;
+}
+.about__content,
+.about__features {
+  width: 100%;
+}
+
+/* Evitar que secciones y grids provoquen desbordamiento lateral. */
+body > main,
+body > main > section {
+  min-width: 0;
+  max-width: 100%;
+}
+body > main > section:not(.hero) {
+  box-sizing: border-box;
+}
+body > main > section .container > * {
+  min-width: 0;
+}
+
+@media (min-width: 1600px) {
+  :root { --mv-page-gutter: clamp(28px, 2.4vw, 48px); }
+}
+@media (max-width: 768px) {
+  :root { --mv-page-gutter: 14px; }
+  .hero__visual img {
+    width: 100% !important;
+    height: auto !important;
+    object-fit: contain;
+  }
+}
+@media (max-width: 380px) {
+  :root { --mv-page-gutter: 10px; }
+}
