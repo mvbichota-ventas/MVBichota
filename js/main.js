@@ -234,8 +234,10 @@
                     </section>`;
             }).join('');
             sections.innerHTML = sectionMarkup;
-            sections.hidden = !sectionMarkup;
-            grid.hidden = true;
+            const hasSections = Boolean(sectionMarkup);
+            sections.hidden = !hasSections;
+            grid.hidden = hasSections;
+            if (!hasSections) grid.innerHTML = products.map(product => createProductCard(product)).join('');
             if (emptyEl) emptyEl.style.display = products.length ? 'none' : 'flex';
             if (countEl) countEl.textContent = products.length ? `${products.length} productos disponibles` : '';
             sections.querySelectorAll('[data-view-category]').forEach(button => {
