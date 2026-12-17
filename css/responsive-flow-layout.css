@@ -1,0 +1,178 @@
+/* MV Bichota — full-bleed hero, trust bar y composición responsive.
+   Se carga al final para corregir restricciones heredadas sin alterar JS. */
+:root { --mv-layout-gutter: clamp(14px, 2.2vw, 32px); }
+
+html, body {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow-x: clip;
+}
+*, *::before, *::after { box-sizing: border-box; }
+img, svg, video, canvas { max-width: 100%; }
+img { height: auto; }
+
+/* Header: barra a todo el ancho; contenido alineado y flexible. */
+.header { width: 100%; max-width: 100%; }
+.header > .container {
+  width: 100%;
+  max-width: 1440px;
+  padding-inline: var(--mv-layout-gutter);
+}
+.header__content { min-width: 0; gap: clamp(10px, 2vw, 28px); }
+.header__nav { min-width: 0; flex-wrap: wrap; justify-content: center; gap: clamp(12px, 2vw, 28px); }
+.header__actions { flex: 0 0 auto; }
+
+/* Hero gráfico estático: elimina el límite de 1672px y el fondo lateral. */
+main { width: 100%; max-width: 100%; min-width: 0; }
+.hero {
+  width: 100%;
+  max-width: 100%;
+  margin-inline: 0;
+  padding: 0;
+  background: #650000;
+  overflow: hidden;
+}
+.hero__visual {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  background: #650000;
+}
+.hero__visual img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  max-height: min(600px, 56.25vw);
+  aspect-ratio: 1672 / 941;
+  object-fit: contain;
+  object-position: center;
+}
+.hero__secondary-action { width: 100%; }
+
+/* Una sola barra de confianza real en HTML: 4 / 2 / 1 columnas. */
+.trust-bar {
+  width: 100%;
+  max-width: none;
+  padding: clamp(16px, 2.2vw, 26px) var(--mv-layout-gutter);
+  background: linear-gradient(110deg, #650c16 0%, #811b27 52%, #650c16 100%);
+  border-block: 1px solid rgba(211, 177, 112, .42);
+}
+.trust-bar__inner {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  gap: clamp(10px, 2vw, 28px);
+}
+.trust-bar__item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 10px 8px;
+  color: #fff;
+  text-align: center;
+}
+.trust-bar__icon {
+  display: inline-flex;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(226, 194, 133, .7);
+  border-radius: 50%;
+  color: #e5c58b;
+  background: rgba(255,255,255,.07);
+}
+.trust-bar__icon svg { width: 21px; height: 21px; }
+.trust-bar__label { min-width: 0; font-size: clamp(.78rem, 1.1vw, .94rem); font-weight: 750; line-height: 1.35; }
+
+/* Secciones de contenido: ancho coherente, sin columnas que desborden. */
+main > section:not(.hero):not(.trust-bar) > .container,
+main > section:not(.hero):not(.trust-bar) .daily-offers__inner {
+  width: 100%;
+  max-width: 1320px;
+  margin-inline: auto;
+  padding-inline: var(--mv-layout-gutter);
+}
+.featured-section, .managed-banners, .categories, .catalog, .promotions,
+.about, .testimonials, .combo-cta, .promo-banner {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+.carousel, .carousel__wrapper, .carousel__track { min-width: 0; max-width: 100%; }
+
+/* Combo CTA: conserva la imagen en escritorio/tablet y apila en móvil. */
+.combo-cta__container {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(20px, 4vw, 52px);
+  width: 100%;
+  max-width: 1320px;
+  margin-inline: auto;
+}
+.combo-cta__content, .combo-cta__image { min-width: 0; width: 100%; }
+.combo-cta__content { max-width: none; }
+.combo-cta__image { display: flex; }
+.combo-cta__image-main {
+  width: 100%;
+  max-width: 560px;
+  min-width: 0;
+  aspect-ratio: 5 / 4;
+  margin-inline: auto;
+  overflow: hidden;
+  border: 1px solid rgba(212, 180, 121, .28);
+  border-radius: 18px;
+  background: linear-gradient(135deg, #f7f2ed, #e8dfd8);
+}
+.combo-cta__image-main img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+.promo-banner__container { width: 100%; max-width: 820px; padding-inline: var(--mv-layout-gutter); }
+
+/* Evita anchos intrínsecos de hijos y carruseles en pantallas estrechas. */
+main > section, main > section > *, main .container,
+main .carousel, main .carousel__wrapper { min-width: 0; }
+@media (max-width: 900px) {
+  .trust-bar__inner { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .header > .container { padding-inline: 16px; }
+  .header__content { gap: 10px; }
+  .header__actions { gap: 8px; }
+  .combo-cta__container { gap: 22px; }
+}
+@media (max-width: 768px) {
+  .hero__visual img {
+    width: 100%;
+    height: auto;
+    max-height: none;
+    aspect-ratio: 1672 / 941;
+    object-fit: contain;
+  }
+  .trust-bar { padding: 12px; }
+  .trust-bar__inner { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .trust-bar__item { justify-content: flex-start; gap: 9px; padding: 9px 6px; text-align: left; }
+  .trust-bar__icon { flex-basis: 36px; width: 36px; height: 36px; }
+  .trust-bar__icon svg { width: 18px; height: 18px; }
+  .trust-bar__label { font-size: .78rem; }
+  .combo-cta__container { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .combo-cta__content { text-align: left; }
+  .combo-cta__image { display: flex; }
+  .combo-cta__image-main { max-width: none; aspect-ratio: 16 / 9; }
+}
+@media (max-width: 420px) {
+  .trust-bar__inner { grid-template-columns: minmax(0, 1fr); }
+  .trust-bar__item { justify-content: flex-start; padding-inline: 8px; }
+  .hero__secondary-action { padding-inline: 12px; }
+}
