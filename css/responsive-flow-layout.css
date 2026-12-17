@@ -297,6 +297,7 @@ main > .hero {
    ========================================================== */
 :root {
   --mv-store-max: 1240px;
+  --header-height: 68px;
   --mv-store-gutter: clamp(14px, 2.2vw, 28px);
   --mv-store-section-gap: clamp(28px, 3.2vw, 44px);
 }
@@ -328,8 +329,8 @@ main > .hero {
   background: linear-gradient(180deg, #650000 0%, #7b1018 100%);
 }
 .hero__visual {
-  width: min(100%, 1120px);
-  max-width: 1120px;
+  width: min(100%, 1040px);
+  max-width: 1040px;
   margin-inline: auto;
   border-radius: 14px;
   overflow: hidden;
@@ -346,7 +347,7 @@ main > .hero {
   object-position: center;
 }
 .hero__secondary-action {
-  width: min(100%, 1120px);
+  width: min(100%, 1040px);
   margin: 0 auto;
   padding: 16px 0 20px;
   background: transparent;
@@ -482,6 +483,7 @@ main > .hero {
 }
 @media (max-width: 768px) {
   :root { --mv-store-section-gap: 26px; }
+  :root { --header-height: 60px; }
   .header__content { height: 60px; }
   .header__logo .logo-img { width: 44px; height: 44px; }
   main > .hero {
