@@ -67,6 +67,7 @@
     <link rel="stylesheet" href="css/daily-offers.css?v=dark-aa3">
     <link rel="stylesheet" href="css/product-detail.css?v=20261212-mobile-quantity-pill1">
     <link rel="stylesheet" href="css/responsive-flow-layout.css?v=20261217-combo-fab-lower1">
+    <link rel="stylesheet" href="css/header-actions-alignment.css?v=20261217-header-actions1">
     <script defer src="js/theme.js"></script>
     <script>
     /* Reintenta una sola vez las imágenes locales interrumpidas por la conexión. */
@@ -100,12 +101,12 @@
                     <a href="#nosotros" class="nav-link">Nosotros</a>
                     <a href="#contacto" class="nav-link">Contacto</a>
                 </nav>
-                <div class="header__actions">
+                <div class="header__actions" aria-label="Acciones de la tienda">
                     <button class="icon-btn search-toggle" type="button" id="searchToggle" aria-label="Buscar productos" title="Buscar productos"><i data-lucide="search"></i></button>
-                    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Activar modo oscuro"><span aria-hidden="true">☾</span><span class="theme-toggle__label">Modo oscuro</span></button>
+                    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Activar modo oscuro" title="Cambiar tema"><span aria-hidden="true">☾</span><span class="theme-toggle__label">Modo oscuro</span></button>
                     <button class="icon-btn cart-btn" aria-label="Carrito de compras" id="cartBtn"><i data-lucide="shopping-cart"></i><span class="cart-count" id="cartCount">0</span></button>
+                    <button class="header__hamburger" id="hamburgerBtn" type="button" aria-label="Abrir menú" aria-expanded="false"><span></span><span></span><span></span></button>
                 </div>
-                <button class="header__hamburger" id="hamburgerBtn" aria-label="Abrir menú" aria-expanded="false"><span></span><span></span><span></span></button>
             </div>
         </div>
     </header>
