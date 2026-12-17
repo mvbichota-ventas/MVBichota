@@ -287,3 +287,238 @@ main > .hero {
   .managed-banners { padding: 20px 12px; }
   .managed-banners__controls { padding-top: 12px; }
 }
+
+
+/* ==========================================================
+   Home layout v2 — referencia de jerarquía e-commerce
+   Inspiración estructural: Supermarket23.
+   Objetivo: banner contenido, secciones alineadas y catálogo
+   con protagonismo visual equivalente.
+   ========================================================== */
+:root {
+  --mv-store-max: 1240px;
+  --header-height: 68px;
+  --mv-store-gutter: clamp(14px, 2.2vw, 28px);
+  --mv-store-section-gap: clamp(28px, 3.2vw, 44px);
+}
+
+/* Retícula común de tienda: header y secciones comparten eje. */
+.header > .container,
+main > section:not(.hero) > .container,
+body > footer > .container {
+  width: min(calc(100% - (2 * var(--mv-store-gutter))), var(--mv-store-max));
+  max-width: var(--mv-store-max);
+  margin-inline: auto;
+}
+.header__content {
+  height: 68px;
+  gap: clamp(12px, 2vw, 28px);
+}
+.header.scrolled .header__content { height: 62px; }
+.header__logo .logo-img { width: 48px; height: 48px; }
+.header__nav { gap: clamp(14px, 2vw, 26px); }
+.header__actions { gap: 12px; }
+
+/* Hero: pieza promocional destacada pero no dominante.
+   La imagen tiene textos y CTA incrustados: se muestra completa. */
+main > .hero {
+  width: 100%;
+  max-width: 100%;
+  margin: var(--header-height) 0 0;
+  padding: clamp(16px, 2vw, 24px) var(--mv-store-gutter) 0;
+  background: linear-gradient(180deg, #650000 0%, #7b1018 100%);
+}
+.hero__visual {
+  width: min(100%, 1040px);
+  max-width: 1040px;
+  margin-inline: auto;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #650000;
+  box-shadow: 0 10px 28px rgba(35, 0, 0, .18);
+}
+.hero__visual img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: none;
+  aspect-ratio: 1672 / 941;
+  object-fit: contain;
+  object-position: center;
+}
+.hero__secondary-action {
+  width: min(100%, 1040px);
+  margin: 0 auto;
+  padding: 16px 0 20px;
+  background: transparent;
+}
+.hero__secondary-action .btn {
+  min-height: 44px;
+  padding: 10px 24px;
+  border-radius: 8px;
+  font-size: .86rem;
+  letter-spacing: .025em;
+  box-shadow: 0 3px 10px rgba(0,0,0,.14);
+}
+
+/* Banners editoriales: mismo ancho útil que la tienda.
+   En banners solo-imagen, altura intrínseca: nunca recorte 16:5. */
+.managed-banners {
+  padding: var(--mv-store-section-gap) 0;
+  background: var(--color-bg-alt);
+}
+.managed-banners > .container {
+  width: min(calc(100% - (2 * var(--mv-store-gutter))), var(--mv-store-max));
+  max-width: var(--mv-store-max);
+  padding: 0;
+}
+.managed-banners__slide { width: 100%; max-width: 100%; }
+.managed-banner {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.managed-banner--image-only {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: auto;
+  background: transparent;
+}
+.managed-banner--image-only .managed-banner__image,
+.managed-banner--image-only .managed-banner__image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  aspect-ratio: auto;
+  object-fit: contain;
+  object-position: center;
+}
+.managed-banner__content { min-width: 0; }
+.managed-banners__controls { padding-top: 14px; }
+
+/* Promociones y catálogo: no encajonar carruseles a una miniatura. */
+.featured-section,
+.categories,
+.catalog,
+.daily-offers {
+  width: 100%;
+}
+.featured-section {
+  padding-block: var(--mv-store-section-gap);
+  background: var(--color-bg-alt);
+}
+.featured-section > .container,
+.categories > .container,
+.catalog > .container {
+  width: min(calc(100% - (2 * var(--mv-store-gutter))), var(--mv-store-max));
+  max-width: var(--mv-store-max);
+}
+.featured-section__header {
+  margin-bottom: 22px;
+}
+.featured-section__title,
+.categories .section-title,
+.catalog .section-title {
+  font-size: clamp(1.45rem, 2vw, 1.9rem);
+  line-height: 1.2;
+}
+.featured-section__subtitle,
+.categories .section-subtitle,
+.catalog .section-subtitle {
+  font-size: .94rem;
+  margin-bottom: 12px;
+}
+.featured-section .carousel {
+  width: 100%;
+  max-width: 100%;
+  margin-inline: 0;
+}
+.featured-section .carousel__wrapper { width: 100%; }
+.featured-section .carousel__track { align-items: stretch; }
+.featured-section .carousel__item { min-width: 0; }
+.product-card, .carousel-card {
+  border: 1px solid var(--color-border-light);
+  box-shadow: 0 2px 10px rgba(20, 10, 10, .055);
+}
+
+/* Bloque Arma tu combo de la página: dos columnas reales y contenido visible. */
+.combo-cta { padding-block: var(--mv-store-section-gap); }
+.combo-cta > .container {
+  width: min(calc(100% - (2 * var(--mv-store-gutter))), var(--mv-store-max));
+  max-width: var(--mv-store-max);
+}
+.combo-cta__container {
+  grid-template-columns: minmax(0, 1fr) minmax(0, .9fr);
+  gap: clamp(24px, 3vw, 40px);
+  border-radius: 16px;
+}
+.combo-cta__image-main { max-width: 460px; }
+.combo-cta__image-main img { aspect-ratio: 1 / 1; object-fit: cover; }
+
+/* Separación consistente entre secciones principales. */
+.categories, .catalog { padding-block: var(--mv-store-section-gap); }
+.daily-offers { padding-block: 24px; }
+.daily-offers__inner {
+  width: min(calc(100% - (2 * var(--mv-store-gutter))), var(--mv-store-max));
+  max-width: var(--mv-store-max);
+  margin-inline: auto;
+}
+
+/* Flotantes compactos, sin competir con CTA ni tarjetas. */
+.whatsapp-float { width: 52px; height: 52px; right: 20px; bottom: 20px; }
+.back-to-top { width: 42px; height: 42px; right: 24px; bottom: 84px; }
+.combo-fab { right: 20px; bottom: 146px; max-width: min(190px, calc(100vw - 40px)); }
+
+@media (max-width: 900px) {
+  .header__content { height: 64px; }
+  .header__nav { gap: 12px; }
+  .hero__visual { width: min(100%, 900px); }
+  .combo-cta__container { grid-template-columns: minmax(0, 1fr) minmax(0, .85fr); }
+}
+@media (max-width: 768px) {
+  :root { --mv-store-section-gap: 26px; }
+  :root { --header-height: 60px; }
+  .header__content { height: 60px; }
+  .header__logo .logo-img { width: 44px; height: 44px; }
+  main > .hero {
+    margin-top: var(--header-height);
+    padding: 12px 0 0;
+  }
+  .hero__visual { width: 100%; border-radius: 0; box-shadow: none; }
+  .hero__visual img { width: 100%; height: auto; object-fit: contain; }
+  .hero__secondary-action { padding: 12px 16px 16px; }
+  .managed-banners { padding-block: 22px; }
+  .managed-banners > .container,
+  .featured-section > .container,
+  .categories > .container,
+  .catalog > .container,
+  .combo-cta > .container,
+  .daily-offers__inner {
+    width: calc(100% - 28px);
+  }
+  .managed-banner { grid-template-columns: minmax(0, 1fr); }
+  .managed-banner--image-only .managed-banner__image img { height: auto; max-height: none; }
+  .combo-cta__container { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .combo-cta__image-main { max-width: 100%; }
+  .whatsapp-float { width: 48px; height: 48px; right: 12px; }
+  .back-to-top { width: 40px; height: 40px; right: 16px; bottom: 78px; }
+  .combo-fab { right: 12px; bottom: 136px; }
+}
+@media (max-width: 420px) {
+  .hero__secondary-action .btn { min-height: 42px; padding: 9px 20px; font-size: .82rem; }
+  .featured-section__title,
+  .categories .section-title,
+  .catalog .section-title { font-size: 1.4rem; }
+  .managed-banners > .container,
+  .featured-section > .container,
+  .categories > .container,
+  .catalog > .container,
+  .combo-cta > .container,
+  .daily-offers__inner { width: calc(100% - 24px); }
+}
