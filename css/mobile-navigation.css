@@ -415,7 +415,10 @@
   .mobile-nav__social > strong { display:block; margin-bottom:13px; color:#4b373b; font-size:14px; }
   .mobile-nav__social-links { display:flex; align-items:center; gap:14px; }
   .mobile-nav__social-links a, .mobile-nav__social-soon { width:42px; height:42px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; border-radius:50%; background:#850013; color:#fff; text-decoration:none; }
-  .mobile-nav__social-links svg { width:19px; height:19px; }
+  .mobile-nav__social-links a[aria-label="Facebook"] { background:#1877F2; color:#fff; }
+  .mobile-nav__social-links a[aria-label="WhatsApp"] { background:#16A34A; color:#fff; }
+  .mobile-nav__social-links a:focus-visible { outline:3px solid #d7b45a; outline-offset:3px; }
+  .mobile-nav__social-links a svg { width:24px; height:24px; stroke:currentColor; stroke-width:2.5; }
   .mobile-nav__social-soon { width:58px; height:48px; border-radius:10px; background:#f4eeee; color:#8a7479; }
   .mobile-nav__social-soon small { font-size:8px; white-space:nowrap; }
   html[data-theme="dark"] .mobile-nav__panel { background:#21191b; color:#f7eeee; }
