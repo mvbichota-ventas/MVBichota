@@ -140,7 +140,7 @@
 
       // El buscador funciona como una lista de resultados debajo del campo,
       // sin ocultar ni desordenar las tarjetas del catálogo.
-      grid.querySelectorAll('.product-card').forEach(card => { card.hidden = false; });
+      document.querySelectorAll('#catalogo .product-card').forEach(card => { card.hidden = false; });
       const empty = document.getElementById('catalogEmpty');
       if (empty) empty.style.display = 'none';
     }
@@ -171,7 +171,7 @@
         search.value = '';
         applyCatalogFilters();
         window.requestAnimationFrame(() => {
-          const card = Array.from(grid.querySelectorAll('.product-card')).find(item =>
+          const card = Array.from(document.querySelectorAll('#catalogo .product-card')).find(item =>
             String(item.dataset.id || item.querySelector('[data-product-id]')?.dataset.productId || '') === String(productId)
           );
           if (card) {
@@ -184,7 +184,7 @@
     }
     function decorateCards() {
       const products = window.MV_PUBLIC_PRODUCTS || [];
-      grid.querySelectorAll('.product-card').forEach(card => {
+      document.querySelectorAll('#catalogo .product-card').forEach(card => {
         const id = card.dataset.id || card.querySelector('[data-product-id]')?.dataset.productId;
         const product = products.find(item => String(item.id) === String(id));
         if (!product || product.available !== false) return;
@@ -211,7 +211,7 @@
       applyCatalogFilters();
     }
 
-    new MutationObserver(decorateCards).observe(grid, { childList: true, subtree: true });
+    new MutationObserver(decorateCards).observe(grid.parentNode || grid, { childList: true, subtree: true });
     grid.addEventListener('click', event => {
       if (event.target.closest('.product-card__cart-btn:disabled')) {
         event.preventDefault();
