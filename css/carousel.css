@@ -567,3 +567,51 @@ html[data-theme="dark"] .carousel-card__cart-btn--disabled {
     background: #514247 !important;
     color: #e8dfe2 !important;
 }
+
+
+/* MV Bichota — indicadores del carrusel: mayor objetivo táctil sin alterar
+   el estado activo ni la lógica JavaScript existente. */
+.carousel__dots {
+    align-items: center;
+    gap: 4px;
+}
+.carousel__dot {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex: 0 0 36px;
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    min-height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    touch-action: manipulation;
+}
+.carousel__dot::before {
+    content: "";
+    display: block;
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background: #9ca3af;
+    transition: width .18s ease, background-color .18s ease, box-shadow .18s ease;
+}
+.carousel__dot:hover::before,
+.carousel__dot:focus-visible::before {
+    background: var(--color-primary, #8b0000);
+}
+.carousel__dot:focus-visible {
+    outline: 2px solid rgba(139,0,0,.65);
+    outline-offset: 1px;
+}
+.carousel__dot.active {
+    width: 36px;
+    background: transparent;
+}
+.carousel__dot.active::before {
+    width: 28px;
+    background: var(--color-primary, #8b0000);
+}
