@@ -44,7 +44,7 @@
       .map(value => String(value).trim().toLocaleLowerCase());
   }
 
-  function mapProduct(product, categoryById, localDescription, dailyOffer) {
+  function mapProduct(product, categoryById, localDescription, dailyOffer, popularityByProductId) {
     const category = product.categories || product.category || categoryById.get(product.category_id) || {};
     const regularPrice = Number(product.price || 0);
     const salePrice = product.sale_price == null ? null : Number(product.sale_price);
@@ -77,6 +77,8 @@
       featured: product.featured === true,
       featuredOrder: Number(product.featured_order || 0),
       comboOrder: Number(product.combo_order || product.sort_order || 0),
+      sortOrder: Number(product.sort_order ?? 0),
+      unitsSold: Number(popularityByProductId.get(String(product.id)) || 0),
       allowInCombo: product.allow_in_combo !== false && product.is_available !== false && Number(product.stock || 0) > 0
     };
   }
@@ -242,10 +244,24 @@
           .eq('active', true);
       };
 
+      const popularityRequest = client.rpc('get_public_product_sales_popularity')
+        .then(result => {
+          if (result.error) {
+            console.warn('[MV Bichota] No se pudo cargar la popularidad; se usará el orden manual:', result.error.message);
+            return [];
+          }
+          return Array.isArray(result.data) ? result.data : [];
+        })
+        .catch(error => {
+          console.warn('[MV Bichota] RPC de popularidad no disponible; se usará el orden manual:', error.message);
+          return [];
+        });
+
       const request = Promise.all([
         loadProducts(),
         client.from('categories').select('*').eq('active', true),
-        client.from('store_settings').select('setting_value').eq('setting_key', 'daily_offers').maybeSingle()
+        client.from('store_settings').select('setting_value').eq('setting_key', 'daily_offers').maybeSingle(),
+        popularityRequest
       ]);
       const timeout = new Promise((_, reject) => {
         timeoutId = setTimeout(
@@ -257,8 +273,9 @@
       let productResult;
       let categoryResult;
       let dailyOfferResult;
+      let popularityRows = [];
       try {
-        [productResult, categoryResult, dailyOfferResult] = await Promise.race([request, timeout]);
+        [productResult, categoryResult, dailyOfferResult, popularityRows] = await Promise.race([request, timeout]);
       } finally {
         clearTimeout(timeoutId);
       }
@@ -288,6 +305,7 @@
         });
       }
 
+      const popularityByProductId = new Map((popularityRows || []).map(row => [String(row.product_id), Number(row.units_sold || 0)]));
       const localDescriptions = new Map();
 
       const categories = categoryRows.map(mapCategory);
@@ -300,7 +318,7 @@
         const localDescription = productLookupKeys(product)
           .map(key => localDescriptions.get(key))
           .find(description => typeof description === 'string' && description.trim()) || '';
-        const mapped = mapProduct(product, categoryById, localDescription, dailyOfferByProductId.get(String(product.id)));
+        const mapped = mapProduct(product, categoryById, localDescription, dailyOfferByProductId.get(String(product.id)), popularityByProductId);
         const stock = Number(product.stock || 0);
         mapped.available = product.is_available !== false && stock > 0;
         mapped.stock = stock;
