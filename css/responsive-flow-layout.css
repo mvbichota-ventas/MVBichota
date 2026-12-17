@@ -867,3 +867,55 @@ main > .hero {
   #ofertas .promo-card__content { padding: 14px; }
   #ofertas .promo-card__title { font-size: clamp(1.2rem, 6vw, 1.7rem); }
 }
+
+
+/* Ajuste focal: tarjetas de categoría y banner promocional Supabase. */
+#categorias .category-card {
+  aspect-ratio: 4 / 3 !important;
+}
+#categorias .category-card__overlay {
+  padding: clamp(10px, 1.2vw, 16px) !important;
+}
+#categorias .category-card__name {
+  font-size: clamp(.88rem, 1.15vw, 1.08rem) !important;
+  line-height: 1.2;
+}
+#categorias .category-card__count {
+  font-size: .76rem !important;
+}
+
+/* El banner conserva su proporción; se limita su altura máxima.
+   object-fit: contain evita cortar texto/logotipo dentro de la creatividad. */
+.managed-banner--image-only,
+.managed-banner--image-only .managed-banner__image {
+  max-height: 280px !important;
+  overflow: hidden;
+}
+.managed-banner--image-only .managed-banner__image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 280px !important;
+  object-fit: contain !important;
+  object-position: center;
+}
+
+@media (max-width: 900px) {
+  #categorias .category-card { aspect-ratio: 4 / 3 !important; }
+  .managed-banner--image-only,
+  .managed-banner--image-only .managed-banner__image,
+  .managed-banner--image-only .managed-banner__image img {
+    max-height: 220px !important;
+  }
+}
+@media (max-width: 600px) {
+  #categorias .category-card { aspect-ratio: 5 / 4 !important; }
+  #categorias .category-card__overlay { padding: 9px !important; }
+  #categorias .category-card__name { font-size: .86rem !important; }
+  #categorias .category-card__count { font-size: .7rem !important; }
+  .managed-banner--image-only,
+  .managed-banner--image-only .managed-banner__image,
+  .managed-banner--image-only .managed-banner__image img {
+    max-height: 180px !important;
+  }
+}
