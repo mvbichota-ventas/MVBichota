@@ -28,6 +28,38 @@
     };
 
     // ================================================
+    // Combo CTA - real catalog product showcase
+    // ================================================
+    function renderComboCtaProductShowcase() {
+        const collage = document.getElementById('comboCtaProductCollage');
+        if (!collage) return;
+
+        const products = [...allProducts]
+            .filter(product => product && product.active !== false && product.image)
+            .sort((a, b) => (Number(b.featured) - Number(a.featured)) ||
+                (Number(a.sortOrder || 0) - Number(b.sortOrder || 0)) ||
+                String(a.name || '').localeCompare(String(b.name || ''), 'es'))
+            .slice(0, 4);
+
+        if (!products.length) return;
+
+        const cards = products.map((product, index) => {
+            const rawImage = String(product.image || '').trim();
+            const safeImage = /^(https?:\/\/|\/|\.\.\/|\.\/)/i.test(rawImage)
+                ? escapeCatalogText(rawImage)
+                : '';
+            if (!safeImage) return '';
+            return `<div class="combo-cta__product-tile combo-cta__product-tile--${index + 1}">
+                <img src="${safeImage}" alt="${escapeCatalogText(product.name || 'Producto de MV Bichota')}" loading="lazy" decoding="async">
+            </div>`;
+        }).filter(Boolean);
+
+        if (!cards.length) return;
+        collage.innerHTML = cards.join('');
+        collage.dataset.productsRendered = 'true';
+    }
+
+    // ================================================
     // Load Data
     // ================================================
     async function loadData(options = {}) {
@@ -49,6 +81,7 @@
             window.MV_STORE_CATALOG_SOURCE = 'unavailable';
         }
         allProducts = allProducts.filter(p => p.active !== false);
+        renderComboCtaProductShowcase();
         updateCategoryAvailabilityCounts();
         initCatalog();
         initCategories();
