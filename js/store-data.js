@@ -66,6 +66,7 @@
       offerOriginalPrice: hasDailyOffer ? catalogPrice : null,
       offerPercent: hasDailyOffer ? offerPercent : null,
       unit: product.unit || 'unidad',
+      unitsPerSale: Math.max(1, Math.floor(Number(product.units_per_sale) || 1)),
       category: category.slug || '',
       categoryId: product.category_id || null,
       image: product.image_url || (Array.isArray(product.images) ? product.images[0] : null) || '',

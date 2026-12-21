@@ -373,7 +373,8 @@
                 <div class="product-card__header">
                     ${badgeHtml}
                     <span class="product-card__category">${categoryName}</span>
-                    <h3 class="product-card__title">${product.name}</h3>
+                    <h3 class="product-card__title">${escapeCatalogText(product.name)}</h3>
+                    <p class="product-card__presentation">${escapeCatalogText(product.unit || 'unidad')}${Number(product.unitsPerSale || 1)>1 ? ' · '+Number(product.unitsPerSale)+' unidades' : ''}</p>
                 </div>
                 <div class="product-card__image">
                     <img src="${product.image}" alt="${product.name}" loading="lazy" decoding="async" width="300" height="300">
@@ -439,7 +440,7 @@
                 window.mvCart.addItem({
                     id: product.id, dbId: product.dbId, name: product.name, price: product.price, priceCup: product.priceCup,
                     offerOriginalPrice: product.offerOriginalPrice, offerPercent: product.offerPercent,
-                    image: product.image, category: getCategoryName(product.category), unit: product.unit || 'unidad'
+                    image: product.image, category: getCategoryName(product.category), unit: product.unit || 'unidad', unitsPerSale: product.unitsPerSale || 1
                 }, quantity);
                 if (typeof dialog.close === 'function' && dialog.open) dialog.close();
                 else {
@@ -462,6 +463,7 @@
         const name = escapeDetailHTML(product.name);
         const image = escapeDetailHTML(product.image || '');
         const unit = escapeDetailHTML(product.unit || 'unidad');
+        const unitsPerSale = Math.max(1, Math.floor(Number(product.unitsPerSale) || 1));
         const category = escapeDetailHTML(getCategoryName(product.category) || 'Producto');
         const price = Number(product.price || 0);
         const oldPrice = Number(product.originalPrice || 0);
@@ -478,7 +480,7 @@
               <h2 id="mvDetailTitle">${name}</h2>
               <div class="mv-detail-price">${oldPrice > price ? '<del>USD ' + oldPrice.toFixed(2) + '</del>' : ''}<strong>USD ${price.toFixed(2)}</strong>${product.priceCup != null ? '<span>CUP ' + Number(product.priceCup).toFixed(2) + '</span>' : ''}</div>
               <p class="mv-detail-availability ${available ? 'is-available' : 'is-unavailable'}"><span aria-hidden="true"></span>${available ? 'Disponible' : 'Agotado / No disponible'}</p>
-              <p class="mv-detail-unit">Presentación: <strong>${unit}</strong>${available && Number(product.stock) > 0 ? ' · Existencias: ' + Number(product.stock) : ''}</p>
+              <p class="mv-detail-unit">Presentación: <strong>${unit}</strong>${unitsPerSale>1 ? ' · Contiene '+unitsPerSale+' unidades' : ''}${available && Number(product.stock) > 0 ? ' · Existencias: ' + Number(product.stock) : ''}</p>
               <div class="mv-product-help"><span aria-hidden="true">💬</span><span>¿Tienes dudas sobre este producto? <a href="https://wa.me/5354658602?text=${encodeURIComponent('Hola, MV Bichota. Quisiera información sobre: ' + String(product.name || 'este producto'))}" target="_blank" rel="noopener noreferrer">Consúltanos por WhatsApp</a>.</span></div>
               <div class="mv-detail-buy">
                 <div class="mv-detail-quantity" aria-label="Cantidad">
@@ -573,7 +575,8 @@
                 offerPercent: product.offerPercent,
                 image: product.image,
                 category: getCategoryName(product.category),
-                unit: product.unit || 'unidad'
+                unit: product.unit || 'unidad',
+                unitsPerSale: product.unitsPerSale || 1
             });
         }
 

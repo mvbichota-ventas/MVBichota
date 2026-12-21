@@ -2,12 +2,14 @@
  * MV Bichota - Checkout System
  */
 
-function checkoutQuantityWithUnit(quantity, unit) {
+function checkoutQuantityWithUnit(quantity, unit, unitsPerSale=1) {
     const value = String(unit || 'unidad').trim().toLowerCase();
     const count = Number(quantity) || 0;
     const names = { unidad:['unidad','unidades'], libra:['libra','libras'], lb:['libra','libras'], lbs:['libra','libras'], kg:['kilogramo','kilogramos'], kilogramo:['kilogramo','kilogramos'], gramo:['gramo','gramos'], g:['gramo','gramos'], gr:['gramo','gramos'], litro:['litro','litros'], l:['litro','litros'], ml:['mililitro','mililitros'], pieza:['pieza','piezas'], paquete:['paquete','paquetes'], caja:['caja','cajas'], botella:['botella','botellas'], cubeta:['cubeta','cubetas'], saco:['saco','sacos'], bolsa:['bolsa','bolsas'], docena:['docena','docenas'], galón:['galón','galones'], galon:['galón','galones'], metro:['metro','metros'], par:['par','pares'] };
     const pair = names[value] || [value, value.endsWith('s') ? value : value + 's'];
-    return count + ' ' + (count === 1 ? pair[0] : pair[1]);
+    const presentation=count + ' ' + (count === 1 ? pair[0] : pair[1]);
+    const contents=Math.max(1,Math.floor(Number(unitsPerSale)||1));
+    return contents>1 ? presentation+' ('+(count*contents)+' unidades)' : presentation;
 }
 
 class Checkout {
@@ -126,7 +128,7 @@ class Checkout {
                 <img src="${item.image}" alt="${item.name}" class="order-item__image">
                 <div class="order-item__info">
                     <h4 class="order-item__name">${item.name}</h4>
-                    <p class="order-item__quantity">Cantidad: ${checkoutQuantityWithUnit(item.quantity, item.unit)}</p>
+                    <p class="order-item__quantity">Cantidad: ${checkoutQuantityWithUnit(item.quantity, item.unit, item.unitsPerSale)}</p>
                 </div>
                 <span class="order-item__price">$${(item.price * item.quantity).toFixed(2)}</span>
             `;
