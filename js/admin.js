@@ -29,6 +29,10 @@ async function loadAll(){
   sb.from('orders').select('*').order('created_at',{ascending:false}).limit(100),
   sb.from('store_settings').select('*').order('setting_key')
  ]);
+ if(tasks[0].error && /units_per_sale|column .* does not exist|schema cache/i.test(tasks[0].error.message||'')){
+  // Backward compatibility while the additive Supabase migration is pending.
+  tasks[0]=await sb.from('products').select('id,name,slug,description,unit,price,sale_price,stock,active,featured,category_id,image_url,sort_order,combo_order').order('sort_order');
+ }
  for(const task of tasks)if(task.error)throw task.error;
  [products,categories,banners,orders,settings]=tasks.map(task=>task.data||[]);
  const allCalendarOrders=[];
