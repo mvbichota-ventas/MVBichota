@@ -36,7 +36,7 @@
 
         const normalizeProductName = value => String(value || '')
             .normalize('NFD')
-            .replace(/[\\u0300-\\u036f]/g, '')
+            .replace(/[\u0300-\u036f]/g, '')
             .toLowerCase()
             .replace(/[^a-z0-9]+/g, ' ')
             .trim();
@@ -69,7 +69,7 @@
 
         const cards = selectedProducts.map((product, index) => {
             const rawImage = String(product.image || '').trim();
-            const safeImage = /^(https?:\\/\\/|\\/|\\.\\.\\/|\\.\\/)/i.test(rawImage)
+            const safeImage = /^(https?:\/\/|\/|\.\.\/|\.\/)/i.test(rawImage)
                 ? escapeCatalogText(rawImage)
                 : '';
             if (!safeImage) return '';
@@ -867,7 +867,7 @@
 
         const normalize = value => String(value || '')
             .normalize('NFD')
-            .replace(/[\\u0300-\\u036f]/g, '')
+            .replace(/[\u0300-\u036f]/g, '')
             .toLowerCase()
             .trim()
             .replace(/[^a-z0-9]+/g, '-')
