@@ -70,6 +70,7 @@ class MVCart {
             if (product.dbId) existing.dbId = String(product.dbId);
             if (product.priceCup != null) existing.priceCup = Number(product.priceCup);
             if (product.unit) existing.unit = product.unit;
+            if (product.unitsPerSale != null) existing.unitsPerSale = Math.max(1, Number(product.unitsPerSale) || 1);
             if (product.image) existing.image = product.image;
         } else {
             this.cart.items.push({
@@ -81,6 +82,7 @@ class MVCart {
                 offerPercent: product.offerPercent == null ? null : Number(product.offerPercent),
                 priceCup: product.priceCup == null ? null : Number(product.priceCup),
                 unit: product.unit || 'unidad',
+                unitsPerSale: Math.max(1, Number(product.unitsPerSale) || 1),
                 image: product.image,
                 quantity: quantity,
                 category: product.category
@@ -135,6 +137,7 @@ class MVCart {
             if (product.name) item.name = product.name;
             if (product.image) item.image = product.image;
             if (product.unit) item.unit = product.unit;
+            if (product.unitsPerSale != null) item.unitsPerSale = Math.max(1, Number(product.unitsPerSale) || 1);
         };
         this.cart.items.forEach(sync);
         this.cart.combos.forEach(combo => (Array.isArray(combo.items) ? combo.items : []).forEach(sync));
@@ -557,7 +560,7 @@ class MVCart {
             <img src="${item.image}" alt="${item.name}" class="cart-item__image" onerror="this.src='https://via.placeholder.com/60?text=Producto'">
             <div class="cart-item__info">
                 <h4 class="cart-item__name">${item.name}</h4>
-                <p class="cart-item__price">USD ${Number(item.price || 0).toFixed(2)} / ${item.unit}${item.priceCup != null ? `<span class=\"cart-item__cup-price\">CUP ${Number(item.priceCup).toFixed(2)}</span>` : ''}</p>
+                <p class="cart-item__price">USD ${Number(item.price || 0).toFixed(2)} / ${item.unit}${Number(item.unitsPerSale||1)>1 ? ' · '+Number(item.unitsPerSale)+' unidades por '+item.unit : ''}${item.priceCup != null ? `<span class=\"cart-item__cup-price\">CUP ${Number(item.priceCup).toFixed(2)}</span>` : ''}</p>
                 <div class="cart-item__quantity">
                     <button type="button" class="qty-btn qty-minus" data-id="${item.id}" aria-label="Disminuir cantidad de ${item.name}">−</button>
                     <span class="qty-value" aria-live="polite">${item.quantity}</span>
