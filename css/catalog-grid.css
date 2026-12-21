@@ -1141,3 +1141,16 @@ html[data-theme="dark"] .catalog-category-section__all:hover { background: #a91e
     gap: 8px !important;
   }
 }
+
+/* Presentation contents per sellable unit. */
+#catalogo .product-card__presentation,
+.products__grid .product-card__presentation {
+  margin: .15rem 0 0;
+  color: var(--text-muted, #76666a);
+  font-size: .72rem;
+  line-height: 1.25;
+}
+html[data-theme="dark"] #catalogo .product-card__presentation,
+html[data-theme="dark"] .products__grid .product-card__presentation {
+  color: #d4c3c7;
+}
