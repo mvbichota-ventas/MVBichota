@@ -629,3 +629,41 @@ html[data-theme="dark"] .mobile-nav .mobile-nav__social-links a[aria-label="What
 @media (prefers-reduced-motion: reduce) {
   .mobile-nav .mobile-nav__social-links a { transition: none !important; }
 }
+
+
+/* Mobile bottom navigation: subtle scale feedback for touch and current section. */
+@media (max-width: 768px) {
+  .mobile-nav-item {
+    transform: scale(1);
+    transform-origin: center;
+    transition: transform 220ms cubic-bezier(.2,.8,.2,1),
+                color 180ms ease,
+                background-color 180ms ease,
+                box-shadow 220ms ease;
+    will-change: transform;
+  }
+
+  .mobile-nav-item:active {
+    transform: scale(1.13);
+  }
+
+  .mobile-nav-item.active {
+    transform: scale(1.09);
+    z-index: 1;
+  }
+
+  .mobile-nav-item.active:active {
+    transform: scale(1.16);
+  }
+
+  .mobile-nav-item--cart.active {
+    box-shadow: 0 4px 14px rgba(55, 8, 22, .34);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mobile-nav-item {
+      transition: none;
+      will-change: auto;
+    }
+  }
+}

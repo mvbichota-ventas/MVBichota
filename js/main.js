@@ -1196,13 +1196,14 @@
     // Mobile Bottom Nav
     // ================================================
     function initMobileBottomNav() {
-        // Active state on scroll
-        const navItems = document.querySelectorAll('.mobile-nav-item');
+        const nav = document.querySelector('.mobile-bottom-nav');
+        const navItems = nav ? nav.querySelectorAll('.mobile-nav-item') : [];
         const sections = document.querySelectorAll('section[id]');
 
-        window.addEventListener('scroll', function() {
+        function updateActiveItem() {
             const scrollPos = window.scrollY + 200;
             let currentId = 'inicio';
+
             sections.forEach(section => {
                 if (scrollPos >= section.offsetTop) {
                     currentId = section.getAttribute('id');
@@ -1211,11 +1212,34 @@
 
             navItems.forEach(item => {
                 const href = item.getAttribute('href');
-                if (href) {
-                    item.classList.toggle('active', href === `#${currentId}`);
-                }
+                const isCombo = item.id === 'comboNavBtn';
+                const isCart = item.id === 'mobileCartBtn';
+                const isContact = item.getAttribute('aria-label') === 'Contactar por WhatsApp';
+
+                const isActive = isCart
+                    ? document.body.classList.contains('cart-open')
+                    : isCombo
+                        ? currentId === 'combos'
+                        : isContact
+                            ? currentId === 'contacto'
+                            : href === `#${currentId}`;
+
+                item.classList.toggle('active', isActive);
+                if (isActive) item.setAttribute('aria-current', 'location');
+                else item.removeAttribute('aria-current');
             });
-        }, { passive: true });
+        }
+
+        window.addEventListener('scroll', updateActiveItem, { passive: true });
+        window.addEventListener('resize', updateActiveItem);
+        document.addEventListener('click', event => {
+            if (event.target.closest('#mobileCartBtn, #cartBtn')) {
+                window.requestAnimationFrame(updateActiveItem);
+            }
+        });
+        const cartObserver = new MutationObserver(updateActiveItem);
+        cartObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+        updateActiveItem();
     }
 
     // ================================================
