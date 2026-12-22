@@ -5612,3 +5612,40 @@ html[data-theme="dark"] .catalog__search-inline-wrap {
 @media (prefers-reduced-motion: reduce) {
     .benefit__icon { transition: none; }
 }
+
+
+/* Mobile cart actions: prevent the continue-shopping control from overflowing. */
+@media (max-width: 768px) {
+    #cartSidebar .cart-summary {
+        box-sizing: border-box;
+        width: 100%;
+        max-width: 100%;
+    }
+
+    #cartSidebar .cart-summary__actions {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        width: 100%;
+        min-width: 0;
+        gap: 8px;
+    }
+
+    #cartSidebar .cart-summary__actions .cart-checkout-btn,
+    #cartSidebar .cart-summary__actions .cart-continue-shopping {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        min-height: 48px;
+        margin: 0;
+        box-sizing: border-box;
+    }
+
+    #cartSidebar .cart-summary__actions .cart-clear-link {
+        align-self: center;
+        margin: 0;
+    }
+}
