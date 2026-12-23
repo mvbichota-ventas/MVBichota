@@ -157,7 +157,7 @@ function orderDetailMarkup(order,items){
  '<section class="order-items-section"><div class="order-items-heading"><div><h3>Artículos del pedido</h3><p>'+((items||[]).length)+' artículo(s) registrados</p></div></div><div class="order-detail-items">'+(itemsHtml||'<p class="empty">Este pedido no tiene artículos registrados.</p>')+'</div></section>';
 }
 
-function normalizeSearch(value){return String(value??'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('es').trim()}
+function normalizeSearch(value){return String(value??'').normalize('NFD').replace(/\\p{Diacritic}/gu,'').toLocaleLowerCase('es').trim()}
 function globalSearchMarkup(query){
  const q=normalizeSearch(query);if(q.length<2)return '<div class="admin-global-search-empty">Escribe al menos 2 caracteres para buscar.</div>';
  const results=[];
