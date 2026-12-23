@@ -1148,10 +1148,9 @@ html[data-theme="dark"] .product-category-tab.is-active span{background:rgba(255
   .product-category-tab{min-height:39px;padding:8px 13px;font-size:12px}
 }
 
-/* Buscador general del panel de administración */
-.topbar{position:relative}
+/* Buscador general del panel: barra independiente debajo del encabezado */
 .topbar-heading{min-width:130px;flex:0 0 auto}
-.admin-global-search{position:relative;display:flex;align-items:center;gap:9px;width:min(440px,38vw);min-width:210px;margin:0 auto;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--white);color:var(--ink);box-shadow:0 2px 8px rgba(40,20,20,.04)}
+.admin-global-search{position:relative;display:flex;align-items:center;gap:9px;width:calc(100% - 72px);max-width:1428px;margin:18px auto 0;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--white);color:var(--ink);box-shadow:0 2px 8px rgba(40,20,20,.04)}
 .admin-global-search-icon{font-size:22px;color:#781b2b;line-height:1}
 .admin-global-search input{width:100%;min-width:0;height:42px;border:0;outline:0;background:transparent;color:var(--ink);font:inherit;font-size:13px}
 .admin-global-search kbd{flex:0 0 auto;padding:3px 6px;border:1px solid var(--line);border-radius:5px;color:var(--muted);font-size:10px;font-family:inherit;white-space:nowrap}
@@ -1171,8 +1170,8 @@ html[data-theme="dark"] .product-category-tab.is-active span{background:rgba(255
 html[data-theme="dark"] .admin-global-search{background:#241d1d;border-color:var(--line)}
 html[data-theme="dark"] .admin-global-search-results{background:#211a1a}
 html[data-theme="dark"] .admin-global-search-result:hover,html[data-theme="dark"] .admin-global-search-result:focus-visible{background:#392629}
-@media(max-width:900px){.admin-global-search{width:min(360px,34vw);min-width:170px}.topbar-heading{min-width:105px}}
-@media(max-width:700px){.topbar{flex-wrap:wrap}.topbar-heading{flex:1;min-width:0}.admin-global-search{order:5;flex:1 0 100%;width:100%;min-width:0;margin:4px 0 0}.admin-global-search input{height:40px}.admin-global-search-results{max-height:55vh}.topbar .user-pill{margin-left:auto}}
+@media(max-width:900px){.topbar-heading{min-width:105px}}
+@media(max-width:700px){.admin-global-search{width:calc(100% - 28px);margin:14px 14px 0}.admin-global-search input{height:40px}.admin-global-search-results{max-height:55vh}}
 
 /* MFA del acceso administrativo */
 .admin-mfa-step{margin-top:22px}.admin-mfa-step h2{font:700 23px 'Playfair Display',serif;margin:8px 0}.admin-mfa-step>p{font-size:13px;line-height:1.55}.admin-mfa-step form{display:grid;gap:12px;margin-top:18px}.admin-mfa-step label{font-size:13px;font-weight:700}.admin-mfa-step input{width:100%;border:1px solid var(--line);border-radius:10px;padding:13px;background:#fff;color:var(--ink);font-size:20px;letter-spacing:5px;text-align:center}.admin-mfa-qr{display:block;width:190px;height:190px;object-fit:contain;margin:18px auto;border:1px solid var(--line);border-radius:12px;padding:8px;background:#fff}.admin-mfa-secret-label{font-weight:700;margin-bottom:5px}.admin-mfa-secret{display:block;overflow-wrap:anywhere;padding:10px;background:#f7f6f9;border-radius:8px;font-size:12px;user-select:all}.admin-mfa-step [hidden]{display:none!important}
