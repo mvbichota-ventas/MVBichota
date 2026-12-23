@@ -209,10 +209,16 @@
           card.querySelector('.product-card__image')?.appendChild(badge);
         }
       });
-      applyCatalogFilters();
     }
 
-    new MutationObserver(decorateCards).observe(grid.parentNode || grid, { childList: true, subtree: true });
+    // Solo observar las tarjetas del grid. El buscador y su lista de resultados
+    // viven fuera del grid: observar todo el contenedor del catálogo hacía que
+    // cada innerHTML de resultados disparara decorateCards(), que volvía a
+    // ejecutar applyCatalogFilters() y generaba un ciclo de mutaciones.
+    const cardsObserver = new MutationObserver(() => decorateCards());
+    cardsObserver.observe(grid, { childList: true, subtree: true });
+    decorateCards();
+
     grid.addEventListener('click', event => {
       if (event.target.closest('.product-card__cart-btn:disabled')) {
         event.preventDefault();
