@@ -1111,7 +1111,10 @@ html[data-theme="dark"] .topbar .admin-notification-button{background:#650006;bo
   border-radius:999px;
   background:var(--white);
   color:var(--ink);
-  font:600 13px/1.2 inherit;
+  font-family:inherit;
+  font-size:13px;
+  font-weight:600;
+  line-height:1.2;
   cursor:pointer;
   transition:background .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease,transform .18s ease;
 }
