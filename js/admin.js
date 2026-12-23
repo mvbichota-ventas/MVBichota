@@ -21,8 +21,8 @@ function showAdminMfaStep(mode,details={}){
  let panel=$('#adminMfaStep');
  if(!panel){panel=document.createElement('section');panel.id='adminMfaStep';panel.className='admin-mfa-step';form.insertAdjacentElement('afterend',panel);}
  form.hidden=true;forgot.hidden=true;message.textContent='';
- const enrolling=mode==='enroll';
- panel.innerHTML='<p class="eyebrow">VERIFICACIÓN DE SEGURIDAD</p><h2>'+(enrolling?'Configura tu autenticador':'Confirma tu identidad')+'</h2><p class="muted">'+(enrolling?'Escanea el código QR con una aplicación autenticadora, como Google Authenticator, Microsoft Authenticator o 1Password.':'Abre tu aplicación autenticadora e introduce el código de seis dígitos.')+'</p>'+(enrolling?'<img class="admin-mfa-qr" alt="Código QR para configurar el autenticador"><p class="admin-mfa-secret-label">Clave de configuración manual</p><code class="admin-mfa-secret"></code>':'')+'<form id="adminMfaForm"><label for="adminMfaCode">Código de verificación</label><input id="adminMfaCode" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" minlength="6" required placeholder="000000"><button class="btn primary full" type="submit">'+(enrolling?'Verificar y activar MFA':'Verificar y entrar')+'</button></form><p id="adminMfaMessage" class="notice" role="status"></p><button type="button" id="adminMfaCancel" class="text-button">Volver al inicio de sesión</button>';
+ const enrolling=mode==='enroll',resuming=mode==='resume';
+ panel.innerHTML='<p class="eyebrow">VERIFICACIÓN DE SEGURIDAD</p><h2>'+(enrolling?'Configura tu autenticador':resuming?'Completa la activación del autenticador':'Confirma tu identidad')+'</h2><p class="muted">'+(enrolling?'Escanea el código QR con una aplicación autenticadora, como Google Authenticator, Microsoft Authenticator o 1Password.':'Abre tu aplicación autenticadora e introduce el código de seis dígitos.')+'</p>'+(enrolling?'<img class="admin-mfa-qr" alt="Código QR para configurar el autenticador"><p class="admin-mfa-secret-label">Clave de configuración manual</p><code class="admin-mfa-secret"></code>':'')+'<form id="adminMfaForm"><label for="adminMfaCode">Código de verificación</label><input id="adminMfaCode" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" minlength="6" required placeholder="000000"><button class="btn primary full" type="submit">'+(enrolling?'Verificar y activar MFA':resuming?'Verificar y activar MFA':'Verificar y entrar')+'</button></form><p id="adminMfaMessage" class="notice" role="status"></p><button type="button" id="adminMfaCancel" class="text-button">Volver al inicio de sesión</button>';
  if(enrolling){panel.querySelector('.admin-mfa-qr').src=details.qrCode;panel.querySelector('.admin-mfa-secret').textContent=details.secret;}
  panel.querySelector('#adminMfaCancel').onclick=async()=>{await sb.auth.signOut();location.reload();};
  panel.querySelector('#adminMfaForm').onsubmit=async e=>{
@@ -38,8 +38,15 @@ async function ensureAdminMfa(){
  const {data:assurance,error:assuranceError}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();if(assuranceError)throw assuranceError;
  if(assurance?.currentLevel==='aal2')return true;
  const {data:factors,error}=await sb.auth.mfa.listFactors();if(error)throw error;
- const verified=(factors?.totp||[]).filter(f=>f.status==='verified');
+ const totp=factors?.totp||[];
+ const verified=totp.filter(f=>f.status==='verified');
  if(verified.length){showAdminMfaStep('verify',{factorId:verified[0].id});return false;}
+ // Reutiliza un enrolamiento pendiente: Supabase no permite registrar otro factor con el mismo nombre.
+ const pending=totp.filter(f=>f.status==='unverified');
+ if(pending.length){
+  const existing=pending.find(f=>f.friendly_name==='MV Bichota - Administrador')||pending[0];
+  showAdminMfaStep('resume',{factorId:existing.id});return false;
+ }
  const {data:enrollment,error:enrollError}=await sb.auth.mfa.enroll({factorType:'totp',friendlyName:'MV Bichota - Administrador'});if(enrollError)throw enrollError;
  showAdminMfaStep('enroll',{factorId:enrollment.id,qrCode:enrollment.totp.qr_code,secret:enrollment.totp.secret});return false;
 }
