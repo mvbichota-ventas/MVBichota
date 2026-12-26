@@ -105,7 +105,7 @@ window.MV_OPEN_PRODUCT_EDITOR=async function(product){
  renderProductVariantRows();
  if(!productVariantMediaSupported)$('#productVariantRows')?.querySelectorAll('[data-v-description],[data-v-image-url],[data-v-image-file],[data-v-featured]').forEach(input=>{input.disabled=true;input.title='Aplica la migración complementaria de presentaciones para habilitar este campo.';});
  const variantToggle=$('#productHasVariants');if(variantToggle)variantToggle.addEventListener('change',syncProductVariantMode);
- const multiplierToggle=$('#productVariantMultiplierMode');if(multiplierToggle)multiplierToggle.addEventListener('change',()=>{variantMultiplierMode=multiplierToggle.checked;renderProductVariantRows();});
+ const multiplierToggle=$('#productVariantMultiplierMode');if(multiplierToggle)multiplierToggle.addEventListener('change',()=>{variantMultiplierMode=multiplierToggle.checked;if(variantMultiplierMode&&!productVariants.length){const productUnit=fields.querySelector('[name=unit]')?.value||'unidad';productVariants=[1,6,12,24].map((n,index)=>({id:createVariantUuid(),name:n===1?'1 unidad':n+' unidades',unit:productUnit,price:Number(fields.querySelector('[name=price]')?.value||0)*n,price_cup:null,sale_price:null,stock:0,sku:null,description:null,image_url:null,is_featured:n===1,active:true,is_available:true,sort_order:index,quantity_multiplier:n}));}renderProductVariantRows();});
  $('#editorFields [name=price]')?.addEventListener('input',refreshVariantCalculatedPrices);
  $('#addProductVariant')?.addEventListener('click',()=>{productVariants.push({id:createVariantUuid(),name:'',unit:fields.querySelector('[name=unit]')?.value||'unidad',price:'',sale_price:null,stock:0,active:true,is_available:true,sort_order:productVariants.length,is_featured:!productVariants.some(v=>v.is_featured),quantity_multiplier:variantMultiplierMode?1:null});renderProductVariantRows();});
  syncProductVariantMode();
@@ -316,11 +316,12 @@ async function uploadVariantImage(file,productId,index){
 }
 async function save(e){e.preventDefault();const form=e.target;if(form.dataset.saving==='1')return;form.dataset.saving='1';const submit=form.querySelector('[type=submit]');submit.disabled=true;let productId=editing?.id;try{const fd=new FormData(form),v=n=>fd.get(n),checked=n=>form.elements[n].checked,name=String(v('name')||'').trim(),price=Number(v('price'));if(!name||!Number.isFinite(price)||price<0)throw Error('Indica un nombre y un precio válido.');const sale=v('sale_price')===''?null:Number(v('sale_price'));if(sale!==null&&(!Number.isFinite(sale)||sale<0))throw Error('El precio promocional no es válido.');const slug=editing?.slug||await uniqueSlug(name,productId);const cupValue=v('price_cup')===''?null:Number(v('price_cup'));if(cupPriceSupported&&cupValue!==null&&(!Number.isFinite(cupValue)||cupValue<0))throw Error('El precio CUP debe ser un número válido.');const unitValue=v('unit')==='__custom__'?String(v('unit_custom')||'').trim():String(v('unit')||'unidad');if(!unitValue)throw Error('Especifica la unidad personalizada del producto.');const unitsPerSale=Number(v('units_per_sale')||1);if(unitsPerSaleSupported&&(!Number.isInteger(unitsPerSale)||unitsPerSale<1||unitsPerSale>100000))throw Error('La cantidad por unidad de venta debe ser un entero mayor que cero.');const hasVariants=!!form.querySelector('#productHasVariants')?.checked;
  const variantRows=hasVariants?Array.from(form.querySelectorAll('[data-variant-row]')).map((row,index)=>({
-  id:row.dataset.id||null,name:String(row.querySelector('[data-v-name]')?.value||'').trim(),
+  id:row.dataset.id||createVariantUuid(),name:String(row.querySelector('[data-v-name]')?.value||'').trim(),
   unit:String(row.querySelector('[data-v-unit]')?.value||'').trim(),
   price:Number(row.querySelector('[data-v-price]')?.value),
   price_cup:row.querySelector('[data-v-cup]')?.value===''?null:Number(row.querySelector('[data-v-cup]')?.value),
-  sale_price:row.querySelector('[data-v-sale]')?.value===''?null:Number(row.querySelector('[data-v-sale]')?.value),
+  sale_price:variantMultiplierMode?null:(!row.querySelector('[data-v-sale]')||row.querySelector('[data-v-sale]').value==='')?null:Number(row.querySelector('[data-v-sale]').value),
+  quantity_multiplier:variantMultiplierMode?Number(row.querySelector('[data-v-multiplier]')?.value):null,
   stock:Number(row.querySelector('[data-v-stock]')?.value||0),
   sku:String(row.querySelector('[data-v-sku]')?.value||'').trim()||null,
   description:String(row.querySelector('[data-v-description]')?.value||'').trim()||null,
@@ -334,6 +335,7 @@ async function save(e){e.preventDefault();const form=e.target;if(form.dataset.sa
  if(hasVariants&&!variantRows.length)throw Error('Agrega al menos una presentación o desactiva la opción de varias presentaciones.');
  if(hasVariants){
   const names=new Set(),skus=new Set();
+  const multipliers=new Set();
   for(const variant of variantRows){
    const key=variant.name.toLocaleLowerCase('es');
    const skuKey=String(variant.sku||'').trim().toLocaleLowerCase('es');
@@ -342,12 +344,14 @@ async function save(e){e.preventDefault();const form=e.target;if(form.dataset.sa
    if(variant.active)names.add(key);
    if(variant.active&&skuKey&&skus.has(skuKey))throw Error('No repitas el SKU entre presentaciones activas.');
    if(variant.active&&skuKey)skus.add(skuKey);
+   if(variantMultiplierMode){if(!Number.isInteger(variant.quantity_multiplier)||variant.quantity_multiplier<1||variant.quantity_multiplier>1000)throw Error('Indica la cantidad de unidades de cada presentación (1 a 1000).');if(variant.active&&multipliers.has(variant.quantity_multiplier))throw Error('No repitas la cantidad de unidades entre presentaciones activas.');if(variant.active)multipliers.add(variant.quantity_multiplier);variant.price=Number((price*variant.quantity_multiplier).toFixed(2));variant.sale_price=null;}
    if(!Number.isFinite(variant.price)||variant.price<0)throw Error('Cada presentación necesita un precio USD válido.');
    if(variant.price_cup!==null&&(!Number.isFinite(variant.price_cup)||variant.price_cup<0))throw Error('El precio CUP de cada presentación debe ser un número válido.');
    if(variant.sale_price!==null&&(!Number.isFinite(variant.sale_price)||variant.sale_price<=0||variant.sale_price>=variant.price))throw Error('El precio promocional debe ser mayor que cero y menor que el precio regular.');
    if(!Number.isInteger(variant.stock)||variant.stock<0)throw Error('Las existencias de cada presentación deben ser un entero igual o mayor que cero.');
   }
   if(!variantRows.some(v=>v.active))throw Error('Activa al menos una presentación.');
+  if(variantMultiplierMode&&!variantRows.some(v=>v.active&&v.quantity_multiplier===1))throw Error('El cálculo automático necesita mantener la presentación de 1 unidad activa.');
   if(variantRows.filter(v=>v.active&&v.is_featured).length>1)throw Error('Solo puedes destacar una presentación por producto.');
   if(variantRows.some(v=>!Number.isInteger(v.sort_order)))throw Error('El orden de cada presentación debe ser un número entero.');
  }
@@ -356,12 +360,14 @@ async function save(e){e.preventDefault();const form=e.target;if(form.dataset.sa
  const variantBaseStock=hasVariants?activeVariantRows.reduce((sum,v)=>sum+v.stock,0):Math.max(0,Number(v('stock')||0));
  const variantBaseUnit=hasVariants?activeVariantRows[0].unit:unitValue;
  const variantBaseAvailable=hasVariants?activeVariantRows.some(v=>v.stock>0):checked('is_available');
- const inventoryScope=String(v('inventory_scope')||'unclassified');if(!['mv_bichota','external_supplier','unclassified'].includes(inventoryScope))throw Error('Selecciona una procedencia válida para el producto.');const preserveVariantParentSummary=!!editing&&hasVariants;
- const base={name,slug,description:String(v('description')||''),price:preserveVariantParentSummary?Number(editing.price||0):variantBasePrice,sale_price:preserveVariantParentSummary?(editing.sale_price??null):(hasVariants?null:sale),...(cupPriceSupported?{price_cup:cupValue}:{}),unit:preserveVariantParentSummary?(editing.unit||variantBaseUnit):variantBaseUnit,...(unitsPerSaleSupported?{units_per_sale:unitsPerSale}:{}),inventory_scope:inventoryScope,stock:preserveVariantParentSummary?Math.max(0,Number(editing.stock||0)):variantBaseStock,category_id:v('category_id')||null,active:checked('active'),is_available:hasVariants?(preserveVariantParentSummary?editing.is_available!==false:false):checked('is_available'),featured:checked('featured'),allow_in_combo:hasVariants?(preserveVariantParentSummary?editing.allow_in_combo!==false:false):checked('allow_in_combo'),sort_order:Number(v('sort_order')||0),featured_order:Number(v('featured_order')||0)};
+ const inventoryScope=String(v('inventory_scope')||'unclassified');if(!['mv_bichota','external_supplier','unclassified'].includes(inventoryScope))throw Error('Selecciona una procedencia válida para el producto.');const preserveVariantParentSummary=!!editing&&hasVariants&&!variantMultiplierMode;
+ const base={name,slug,description:String(v('description')||''),price:variantMultiplierMode?price:(preserveVariantParentSummary?Number(editing.price||0):variantBasePrice),sale_price:variantMultiplierMode?null:(preserveVariantParentSummary?(editing.sale_price??null):(hasVariants?null:sale)),...(cupPriceSupported?{price_cup:cupValue}:{}),unit:variantMultiplierMode?unitValue:(preserveVariantParentSummary?(editing.unit||variantBaseUnit):variantBaseUnit),...(unitsPerSaleSupported?{units_per_sale:unitsPerSale}:{}),inventory_scope:inventoryScope,stock:preserveVariantParentSummary?Math.max(0,Number(editing.stock||0)):variantBaseStock,category_id:v('category_id')||null,active:checked('active'),is_available:hasVariants?(preserveVariantParentSummary?editing.is_available!==false:false):checked('is_available'),featured:checked('featured'),allow_in_combo:hasVariants?(preserveVariantParentSummary?editing.allow_in_combo!==false:false):checked('allow_in_combo'),sort_order:Number(v('sort_order')||0),featured_order:Number(v('featured_order')||0)};
  if(productId){const {error}=await sb.from('products').update(base).eq('id',productId);if(error)throw error}else{const {data,error}=await sb.from('products').insert(base).select('id').single();if(error)throw error;productId=data.id}
  if(productVariantsSupported){
-  const rows=hasVariants?await Promise.all(variantRows.map(async(v,index)=>({...(v.id?{id:v.id}:{}),name:v.name,unit:v.unit,price:v.price,price_cup:v.price_cup,sale_price:v.sale_price,sku:v.sku,stock:v.stock,active:v.active,is_available:v.is_available,sort_order:v.sort_order,...(productVariantMediaSupported?{description:v.description,image_url:await uploadVariantImage(v.image_file,productId,index)||v.image_url,is_featured:v.is_featured}:{})}))):[];
-  const {data:variantSaveResult,error:variantError}=await sb.rpc('save_product_variants',{p_product_id:productId,p_variants:rows});
+  const rows=hasVariants?await Promise.all(variantRows.map(async(v,index)=>({id:v.id||createVariantUuid(),name:v.name,unit:v.unit,price:v.price,price_cup:v.price_cup,sale_price:v.sale_price,sku:v.sku,stock:v.stock,active:v.active,is_available:v.is_available,sort_order:v.sort_order,...(productVariantMediaSupported?{description:v.description,image_url:await uploadVariantImage(v.image_file,productId,index)||v.image_url,is_featured:v.is_featured}:{}),...(productVariantMultiplierSupported?{quantity_multiplier:v.quantity_multiplier}: {})}))):[];
+  const saveRpc=productVariantMultiplierSupported?'save_product_variants_with_multipliers':'save_product_variants';
+  if(variantMultiplierMode&&!productVariantMultiplierSupported)throw Error('El cálculo automático necesita la migración de multiplicadores.');
+  const {data:variantSaveResult,error:variantError}=await sb.rpc(saveRpc,{p_product_id:productId,p_variants:rows});
   if(variantError)throw variantError;
   if(!variantSaveResult?.success)throw Error('Supabase no confirmó el guardado de las presentaciones.');
  }const kept=items.filter(x=>!x.removed),urls=[];for(let i=0;i<kept.length;i++){progress(Math.round(i/Math.max(1,kept.length)*100));urls.push(await upload(kept[i],productId,i))}const {error}=await sb.from('products').update({image_url:urls[0]||null,images:urls}).eq('id',productId);if(error)throw error;progress(100);$('#editor').close();toast(editing?'Producto actualizado.':'Producto creado.');if(typeof window.MV_ADMIN_REFRESH==='function')await window.MV_ADMIN_REFRESH();}catch(err){console.error('[MV Bichota] Product save failed',{message:err?.message,code:err?.code,details:err?.details,hint:err?.hint,error:err});toast(describeError(err),true)}finally{form.dataset.saving='';submit.disabled=false;const bar=$('#imageProgress');if(bar)bar.hidden=true}}
