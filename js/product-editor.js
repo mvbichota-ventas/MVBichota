@@ -3,7 +3,7 @@
 'use strict';
 const BUCKET='product-images',MAX_FILE=8*1024*1024,ALLOWED=new Set(['image/jpeg','image/png','image/webp']);
 const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let sb,items=[],editing=null,dragged=-1,cupPriceSupported=null,unitsPerSaleSupported=null,productVariantsSupported=null,productVariants=[],selectedIndex=0;
+let sb,items=[],editing=null,dragged=-1,cupPriceSupported=null,unitsPerSaleSupported=null,productVariantsSupported=null,productVariantMediaSupported=null,productVariants=[],selectedIndex=0;
 function makeSlug(value){return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')}
 async function uniqueSlug(name,currentId){const base=makeSlug(name);if(!base)throw Error('El nombre no produce un identificador válido.');let candidate=base,n=2;while(true){let query=sb.from('products').select('id').eq('slug',candidate).limit(1);if(currentId)query=query.neq('id',currentId);const {data,error}=await query;if(error)throw error;if(!data?.length)return candidate;candidate=base+'-'+n++}}
 function describeError(error){return [error?.message,error?.code&&'Código: '+error.code,error?.details&&'Detalles: '+error.details,error?.hint&&'Sugerencia: '+error.hint].filter(Boolean).join(' | ')||'Error desconocido de Supabase'}
@@ -58,16 +58,18 @@ function syncProductVariantMode(){
 }
 window.MV_OPEN_PRODUCT_EDITOR=async function(product){
  editing=product||null;items=product?parseImages(product):[];productVariants=[];selectedIndex=0;
- const [categoryResult,cupProbe,unitsProbe,variantProbe]=await Promise.all([
+ const [categoryResult,cupProbe,unitsProbe,variantProbe,variantMediaProbe]=await Promise.all([
   sb.from('categories').select('id,name').order('sort_order'),
   cupPriceSupported===null?sb.from('products').select('price_cup').limit(1):Promise.resolve({error:cupPriceSupported?null:new Error('price_cup todavía no está disponible')}),
   unitsPerSaleSupported===null?sb.from('products').select('units_per_sale').limit(1):Promise.resolve({error:unitsPerSaleSupported?null:new Error('units_per_sale todavía no está disponible')}),
-  productVariantsSupported===null?sb.from('product_variants').select('id').limit(1):Promise.resolve({error:productVariantsSupported?null:new Error('product_variants todavía no está disponible')})
+  productVariantsSupported===null?sb.from('product_variants').select('id').limit(1):Promise.resolve({error:productVariantsSupported?null:new Error('product_variants todavía no está disponible')}),
+  productVariantMediaSupported===null?sb.from('product_variants').select('description,image_url,is_featured').limit(1):Promise.resolve({error:productVariantMediaSupported?null:new Error('La ampliación de presentaciones todavía no está disponible')})
  ]);
  const {data,error}=categoryResult;if(error)throw error;
  if(cupPriceSupported===null)cupPriceSupported=!cupProbe.error;
  if(unitsPerSaleSupported===null)unitsPerSaleSupported=!unitsProbe.error;
  if(productVariantsSupported===null)productVariantsSupported=!variantProbe.error;
+ if(productVariantMediaSupported===null)productVariantMediaSupported=productVariantsSupported&&!variantMediaProbe.error;
  if(product&&productVariantsSupported){
   const result=await sb.rpc('get_admin_product_variants',{p_product_id:product.id});
   if(result.error)throw result.error;productVariants=Array.isArray(result.data)?result.data:[];
@@ -80,6 +82,7 @@ window.MV_OPEN_PRODUCT_EDITOR=async function(product){
  <div class="section-title"><div><h3>Presentaciones disponibles</h3><p>Configura diferentes tamaños, precios y existencias para un mismo producto.</p></div></div>
  <label class="product-switch"><input type="checkbox" id="productHasVariants" ${productVariants.some(v=>v.active===true)?'checked':''} ${productVariantsSupported?'':'disabled'}><span><b>Este producto tiene varias presentaciones</b><small>Ejemplo: arroz de 2 kg, 5 kg y 10 kg. Cada opción tendrá precio y stock propios.</small></span></label>
  <p class="hint full-field" data-variant-feature-note>${productVariantsSupported?'Las presentaciones se venden de forma independiente y se identifican en el carrito y en el pedido.':'La tabla de presentaciones todavía no existe en Supabase. Aplica primero la migración incluida en este Pull Request.'}</p>
+ <p class="hint full-field">${productVariantMediaSupported?'Cada presentación puede tener descripción, imagen y estado destacado propios.':'Las imágenes, descripciones y el destacado necesitan la migración complementaria de esta ampliación.'}</p>
  <p class="hint full-field">Los productos con varias presentaciones no se podrán incluir en combos personalizados hasta que el constructor de combos permita elegir una presentación concreta.</p>
  <div id="productVariantsEditor" ${productVariants.some(v=>v.active===true)?'':'hidden'}>
   <div id="productVariantRows"></div>
@@ -89,6 +92,7 @@ window.MV_OPEN_PRODUCT_EDITOR=async function(product){
 <section class="product-form-section"><h3>Disponibilidad y visibilidad</h3><div class="product-switches"><label class="product-switch" data-product-availability-switch><input type="checkbox" name="is_available" ${product?.is_available!==false?'checked':''}><span><b>Disponible para comprar</b><small>La existencia cero también bloquea la compra.</small></span></label><label class="product-switch"><input type="checkbox" name="active" ${product?.active!==false?'checked':''}><span><b>Visible en la tienda</b><small>Independiente de la disponibilidad.</small></span></label></div><div class="form-grid">${field('Destacado','featured','','checkbox')}${field('Permitir en combos','allow_in_combo','','checkbox','allow-combo-field')}</div></section>`;
  const form=$('#editorForm');
  renderProductVariantRows();
+ if(!productVariantMediaSupported)$('#productVariantRows')?.querySelectorAll('[data-v-description],[data-v-image-url],[data-v-image-file],[data-v-featured]').forEach(input=>{input.disabled=true;input.title='Aplica la migración complementaria de presentaciones para habilitar este campo.';});
  const variantToggle=$('#productHasVariants');if(variantToggle)variantToggle.addEventListener('change',syncProductVariantMode);
  $('#addProductVariant')?.addEventListener('click',()=>{productVariants.push({name:'',unit:'kg',price:'',sale_price:null,stock:0,active:true,is_available:true,sort_order:productVariants.length,is_featured:!productVariants.some(v=>v.is_featured)});renderProductVariantRows();});
  syncProductVariantMode();
@@ -343,7 +347,7 @@ async function save(e){e.preventDefault();const form=e.target;if(form.dataset.sa
  const base={name,slug,description:String(v('description')||''),price:preserveVariantParentSummary?Number(editing.price||0):variantBasePrice,sale_price:preserveVariantParentSummary?(editing.sale_price??null):(hasVariants?null:sale),...(cupPriceSupported?{price_cup:cupValue}:{}),unit:preserveVariantParentSummary?(editing.unit||variantBaseUnit):variantBaseUnit,...(unitsPerSaleSupported?{units_per_sale:unitsPerSale}:{}),inventory_scope:inventoryScope,stock:preserveVariantParentSummary?Math.max(0,Number(editing.stock||0)):variantBaseStock,category_id:v('category_id')||null,active:checked('active'),is_available:hasVariants?(preserveVariantParentSummary?editing.is_available!==false:false):checked('is_available'),featured:checked('featured'),allow_in_combo:hasVariants?(preserveVariantParentSummary?editing.allow_in_combo!==false:false):checked('allow_in_combo'),sort_order:Number(v('sort_order')||0),featured_order:Number(v('featured_order')||0)};
  if(productId){const {error}=await sb.from('products').update(base).eq('id',productId);if(error)throw error}else{const {data,error}=await sb.from('products').insert(base).select('id').single();if(error)throw error;productId=data.id}
  if(productVariantsSupported){
-  const rows=hasVariants?await Promise.all(variantRows.map(async(v,index)=>({...(v.id?{id:v.id}:{}),name:v.name,unit:v.unit,price:v.price,price_cup:v.price_cup,sale_price:v.sale_price,sku:v.sku,stock:v.stock,active:v.active,is_available:v.is_available,sort_order:v.sort_order,description:v.description,image_url:await uploadVariantImage(v.image_file,productId,index)||v.image_url,is_featured:v.is_featured}))):[];
+  const rows=hasVariants?await Promise.all(variantRows.map(async(v,index)=>({...(v.id?{id:v.id}:{}),name:v.name,unit:v.unit,price:v.price,price_cup:v.price_cup,sale_price:v.sale_price,sku:v.sku,stock:v.stock,active:v.active,is_available:v.is_available,sort_order:v.sort_order,...(productVariantMediaSupported?{description:v.description,image_url:await uploadVariantImage(v.image_file,productId,index)||v.image_url,is_featured:v.is_featured}:{})}))):[];
   const {data:variantSaveResult,error:variantError}=await sb.rpc('save_product_variants',{p_product_id:productId,p_variants:rows});
   if(variantError)throw variantError;
   if(!variantSaveResult?.success)throw Error('Supabase no confirmó el guardado de las presentaciones.');
