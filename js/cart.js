@@ -77,7 +77,11 @@ class MVCart {
             this.showNotification('Esa presentación no está disponible.', 'error');
             return false;
         }
-        const safeQuantity = Math.max(1, Math.floor(Number(quantity) || 1));
+        const safeQuantity = Math.max(1, Math.min(99, Math.floor(Number(quantity) || 1)));
+        if (product.variantDbId && product.available === false) {
+            this.showNotification('Esta presentación no está disponible actualmente.', 'error');
+            return false;
+        }
         const maxStock = product.variantDbId ? Math.max(0, Number(product.stock || 0)) : null;
         if (maxStock !== null && (maxStock <= 0 || safeQuantity > maxStock)) {
             this.showNotification('No hay existencias suficientes para esa presentación.', 'error');
@@ -192,6 +196,8 @@ class MVCart {
             const nextVariantName = variant?.name || null;
             const nextUnit = source.unit || product.unit || 'unidad';
             const nextStock = source.stock == null ? null : Number(source.stock);
+            const nextAvailable = source.available !== false &&
+                (!variant || Number(item.quantity || 0) <= Number(nextStock || 0));
             if (String(item.dbId || '') !== String(nextDbId || '') ||
                 Number(item.price || 0) !== nextPrice ||
                 String(item.variantName || '') !== String(nextVariantName || '') ||
@@ -199,15 +205,14 @@ class MVCart {
                 (item.stock == null ? null : Number(item.stock)) !== nextStock ||
                 (item.offerOriginalPrice == null ? null : Number(item.offerOriginalPrice)) !== nextOriginal ||
                 (item.offerPercent == null ? null : Number(item.offerPercent)) !== nextPercent ||
-                item.available !== (source.available !== false)) changed = true;
+                item.available !== nextAvailable) changed = true;
             item.price = nextPrice;
             item.offerOriginalPrice = nextOriginal;
             item.offerPercent = nextPercent;
             item.dbId = nextDbId;
             item.variantName = nextVariantName;
             item.stock = nextStock;
-            item.available = source.available !== false &&
-                (!variant || Number(item.quantity || 0) <= Number(source.stock || 0));
+            item.available = nextAvailable;
             item.hasVariants = product.hasVariants === true;
             if (product.name) item.name = product.name;
             if (product.image) item.image = product.image;
@@ -637,6 +642,7 @@ class MVCart {
                 <h4 class="cart-item__name">${item.name}</h4>
                 ${item.variantName ? '<p class="cart-item__variant">Presentación: ' + item.variantName + '</p>' : ''}
                 ${item.needsVariantSelection ? '<p class="cart-item__variant cart-item__variant--warning">Este producto ahora tiene presentaciones. Elimínalo y vuelve a elegir una desde su ficha.</p>' : ''}
+                ${item.variantDbId && item.available === false ? '<p class="cart-item__variant cart-item__variant--warning">Esta presentación está agotada o no tiene existencias suficientes.</p>' : ''}
                 <p class="cart-item__price">USD ${Number(item.price || 0).toFixed(2)}${item.variantName ? ' / presentación' : ' / '+item.unit}${!item.variantName && Number(item.unitsPerSale||1)>1 ? ' · '+Number(item.unitsPerSale)+' unidades por '+item.unit : ''}${item.priceCup != null ? `<span class=\"cart-item__cup-price\">CUP ${Number(item.priceCup).toFixed(2)}</span>` : ''}</p>
                 <div class="cart-item__quantity">
                     <button type="button" class="qty-btn qty-minus" data-id="${item.id}" aria-label="Disminuir cantidad de ${item.name}">−</button>
