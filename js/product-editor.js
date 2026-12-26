@@ -60,6 +60,7 @@ function renderProductVariantRows(){
  box.querySelectorAll('[data-v-units],[data-v-price]').forEach(input=>input.addEventListener('input',()=>{syncManualUnitBasePrice();syncProductVariantMode()}));
  refreshVariantCalculatedPrices();
  syncManualUnitBasePrice();
+ syncProductVariantMode();
 }
 function syncProductVariantMode(){
  const checkbox=$('#productHasVariants'),editor=$('#productVariantsEditor'),productAvailability=$('[data-product-availability-switch]'),comboField=$('.allow-combo-field'),multiplierToggle=$('#productVariantMultiplierMode');
