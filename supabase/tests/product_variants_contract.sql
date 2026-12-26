@@ -169,5 +169,65 @@ BEGIN
        OR position('description' in v_save_rpc) = 0 THEN
         RAISE EXCEPTION 'save_product_variants must persist the additional presentation fields';
     END IF;
+
+    -- Quantity-multiplier contract for calculated package prices.
+    IF NOT EXISTS (
+        SELECT 1 FROM information_schema.columns
+         WHERE table_schema='public' AND table_name='product_variants'
+           AND column_name='quantity_multiplier'
+    ) THEN
+        RAISE EXCEPTION 'Product variants are missing quantity_multiplier';
+    END IF;
+
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint
+         WHERE conrelid='public.product_variants'::regclass
+           AND conname='product_variants_quantity_multiplier_check'
+    ) THEN
+        RAISE EXCEPTION 'Quantity multiplier range constraint is missing';
+    END IF;
+
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_indexes
+         WHERE schemaname='public' AND tablename='product_variants'
+           AND indexname='uq_product_variants_active_quantity_multiplier'
+    ) THEN
+        RAISE EXCEPTION 'Active quantity multiplier uniqueness index is missing';
+    END IF;
+
+    IF NOT has_column_privilege('anon', 'public.product_variants', 'quantity_multiplier', 'SELECT')
+       OR NOT has_column_privilege('authenticated', 'public.product_variants', 'quantity_multiplier', 'SELECT') THEN
+        RAISE EXCEPTION 'Catalog roles must be able to read quantity_multiplier';
+    END IF;
+
+    IF to_regprocedure('public.save_product_variants_with_multipliers(uuid,jsonb)') IS NULL THEN
+        RAISE EXCEPTION 'Multiplier-aware save RPC is missing';
+    END IF;
+
+    IF has_function_privilege('anon', 'public.save_product_variants_with_multipliers(uuid,jsonb)', 'EXECUTE')
+       OR NOT has_function_privilege('authenticated', 'public.save_product_variants_with_multipliers(uuid,jsonb)', 'EXECUTE') THEN
+        RAISE EXCEPTION 'Multiplier-aware save RPC must be authenticated-only';
+    END IF;
+
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_trigger
+         WHERE tgrelid='public.product_variants'::regclass
+           AND tgname='trg_product_variant_quantity_price'
+           AND NOT tgisinternal
+    ) OR NOT EXISTS (
+        SELECT 1 FROM pg_trigger
+         WHERE tgrelid='public.products'::regclass
+           AND tgname='trg_sync_variant_prices_after_product_price_change'
+           AND NOT tgisinternal
+    ) THEN
+        RAISE EXCEPTION 'Automatic multiplier price triggers are missing';
+    END IF;
+
+    IF has_function_privilege('anon', 'public.enforce_product_variant_quantity_price()', 'EXECUTE')
+       OR has_function_privilege('authenticated', 'public.enforce_product_variant_quantity_price()', 'EXECUTE')
+       OR has_function_privilege('anon', 'public.sync_variant_prices_after_product_price_change()', 'EXECUTE')
+       OR has_function_privilege('authenticated', 'public.sync_variant_prices_after_product_price_change()', 'EXECUTE') THEN
+        RAISE EXCEPTION 'Trigger helper functions must not be directly executable by client roles';
+    END IF;
 END;
 $test$;
