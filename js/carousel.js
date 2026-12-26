@@ -143,15 +143,15 @@ class ProductCarousel {
                             <span class="carousel-card__category">${this.getCategoryName(product.category)}</span>
                             <h3 class="carousel-card__title">${product.name}</h3>
                             <div class="carousel-card__price">
-                                <span class="carousel-card__price-current">USD ${Number(product.price || 0).toFixed(2)}</span>
+                                <span class="carousel-card__price-current">${product.hasVariants ? 'Desde ' : ''}USD ${Number(product.price || 0).toFixed(2)}</span>
                                 ${product.priceCup != null ? `<span class="carousel-card__price-cup">CUP ${Number(product.priceCup).toFixed(2)}</span>` : ''}
                                 ${hasDiscount ? `<span class="carousel-card__price-old">$${product.oldPrice.toFixed(2)}</span>` : ''}
                                 ${hasDiscount ? `<span class="carousel-card__discount">-${discount}%</span>` : ''}
                             </div>
                             <button class="carousel-card__cart-btn ${outOfStock ? 'carousel-card__cart-btn--disabled' : ''}" 
                                     data-id="${product.id}" ${outOfStock ? 'disabled' : ''}>
-                                <i data-lucide="${outOfStock ? 'x' : 'shopping-cart'}"></i>
-                                ${outOfStock ? 'Agotado' : 'Agregar'}
+                                <i data-lucide="${outOfStock ? 'x' : (product.hasVariants ? 'list-check' : 'shopping-cart')}"></i>
+                                ${outOfStock ? 'Agotado' : (product.hasVariants ? 'Ver opciones' : 'Agregar')}
                             </button>
                         </div>
                     </div>
