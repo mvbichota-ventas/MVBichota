@@ -30,7 +30,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_product_variants_name_per_product
 
 CREATE UNIQUE INDEX IF NOT EXISTS uq_product_variants_sku
     ON public.product_variants(sku)
-    WHERE sku IS NOT NULL AND btrim(sku) <> '';
+    WHERE active IS TRUE AND sku IS NOT NULL AND btrim(sku) <> '';
 
 COMMENT ON TABLE public.product_variants IS
     'Presentaciones comerciales de un producto; cada fila tiene precio y stock independientes.';
