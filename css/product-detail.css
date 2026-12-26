@@ -341,3 +341,88 @@ body.mv-detail-open{overflow:hidden}
     transition: none;
   }
 }
+
+
+/* Indicador de desplazamiento para el carrusel de productos relacionados */
+.mv-product-detail-dialog .mv-detail-suggestions-viewport {
+  position: relative;
+  min-width: 0;
+}
+.mv-product-detail-dialog .mv-detail-suggestions-grid {
+  scroll-behavior: smooth;
+}
+.mv-product-detail-dialog .mv-detail-suggestions-hint {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: 0;
+  bottom: 14px;
+  display: flex;
+  width: 72px;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 9px;
+  box-sizing: border-box;
+  background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.84) 48%, #fff 100%);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .2s ease, visibility .2s ease;
+}
+.mv-product-detail-dialog .mv-detail-suggestions-hint.is-visible {
+  opacity: 1;
+  visibility: visible;
+}
+.mv-product-detail-dialog .mv-detail-suggestions-hint__arrow {
+  display: grid;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid rgba(122,12,12,.14);
+  border-radius: 50%;
+  background: #fff;
+  color: #7a0c0c;
+  box-shadow: 0 3px 13px rgba(36,12,12,.16);
+}
+.mv-product-detail-dialog .mv-detail-suggestions-hint__arrow svg {
+  width: 19px;
+  height: 19px;
+  stroke-width: 2.6;
+}
+@media (max-width: 767px) {
+  .mv-product-detail-dialog .mv-detail-suggestions-grid {
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: #7a0c0c rgba(122,12,12,.12);
+  }
+  .mv-product-detail-dialog .mv-detail-suggestions-grid::-webkit-scrollbar {
+    height: 4px;
+  }
+  .mv-product-detail-dialog .mv-detail-suggestions-grid::-webkit-scrollbar-track {
+    border-radius: 999px;
+    background: rgba(122,12,12,.12);
+  }
+  .mv-product-detail-dialog .mv-detail-suggestions-grid::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: #7a0c0c;
+  }
+  .mv-product-detail-dialog .mv-detail-suggestions-grid::-webkit-scrollbar-thumb:hover {
+    background: #8b0000;
+  }
+}
+html[data-theme="dark"] .mv-product-detail-dialog .mv-detail-suggestions-hint {
+  background: linear-gradient(90deg, rgba(36,27,30,0) 0%, rgba(36,27,30,.88) 48%, #241b1e 100%);
+}
+html[data-theme="dark"] .mv-product-detail-dialog .mv-detail-suggestions-hint__arrow {
+  border-color: #765b37;
+  background: #302329;
+  color: #f4dce1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mv-product-detail-dialog .mv-detail-suggestions-grid,
+  .mv-product-detail-dialog .mv-detail-suggestions-hint {
+    scroll-behavior: auto;
+    transition: none;
+  }
+}
