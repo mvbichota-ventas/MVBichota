@@ -238,7 +238,7 @@ class ProductCarousel {
         if (!product) return;
 
         if (typeof mvCart !== 'undefined') {
-            mvCart.addItem({
+            const added = mvCart.addItem({
                 id: product.id,
                 dbId: product.dbId || null,
                 name: product.name,
@@ -248,6 +248,7 @@ class ProductCarousel {
                 image: product.image,
                 quantity: 1
             });
+            if (added === false) return;
             this.showToast(`${product.name} agregado al carrito`, 'success');
         }
     }
