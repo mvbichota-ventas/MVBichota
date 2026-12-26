@@ -470,7 +470,7 @@
                 if (!product.hasVariants && product.available === false) return;
                 const quantityInput = dialog.querySelector('#mvDetailQuantity');
                 const quantity = Math.max(1, Math.min(99, Number(quantityInput?.value || 1), Number(variant?.stock || product.stock || 99)));
-                window.mvCart.addItem({
+                const added = window.mvCart.addItem({
                     id: product.id, dbId: product.dbId, name: product.name,
                     variantDbId: variant?.dbId || variant?.id || null,
                     variantName: variant?.name || null,
@@ -482,6 +482,7 @@
                     image: product.image, category: getCategoryName(product.category),
                     unit: variant?.unit || product.unit || 'unidad', unitsPerSale: product.unitsPerSale || 1
                 }, quantity);
+                if (added === false) return;
                 if (typeof dialog.close === 'function' && dialog.open) dialog.close();
                 else {
                     dialog.removeAttribute('open');
