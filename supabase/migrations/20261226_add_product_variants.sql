@@ -518,11 +518,12 @@ BEGIN
         IF left(v_stock_key, 2) = 'v:' THEN
             v_variant_id := substring(v_stock_key FROM 3)::uuid;
 
-            SELECT pv.*
-            INTO v_variant
+            -- Lock in the same order as save_product_variants:
+            -- parent product first, then its presentation, to avoid deadlocks.
+            SELECT pv.product_id
+            INTO v_product_id
             FROM public.product_variants AS pv
-            WHERE pv.id = v_variant_id
-            FOR SHARE;
+            WHERE pv.id = v_variant_id;
 
             IF NOT FOUND THEN
                 RAISE EXCEPTION 'Una de las presentaciones ya no existe.';
@@ -531,11 +532,22 @@ BEGIN
             SELECT p.*
             INTO v_product
             FROM public.products AS p
-            WHERE p.id = v_variant.product_id
+            WHERE p.id = v_product_id
             FOR SHARE;
 
             IF NOT FOUND THEN
                 RAISE EXCEPTION 'El producto de una presentación ya no existe.';
+            END IF;
+
+            SELECT pv.*
+            INTO v_variant
+            FROM public.product_variants AS pv
+            WHERE pv.id = v_variant_id
+              AND pv.product_id = v_product.id
+            FOR SHARE;
+
+            IF NOT FOUND THEN
+                RAISE EXCEPTION 'La presentación seleccionada cambió o ya no existe.';
             END IF;
 
             IF v_product.active IS DISTINCT FROM true
