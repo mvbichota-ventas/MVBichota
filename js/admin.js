@@ -324,8 +324,13 @@ async function exportProductsAndVariantsJson(button){
   const productsWithVariants=[];
   for(const product of (productRows||[])){
    const {data:variants,error}=await sb.rpc('get_admin_product_variants',{p_product_id:product.id});
-   if(error)throw error;
-   productsWithVariants.push({...product,presentations:Array.isArray(variants)?variants:[]});
+   if(error){
+    const missingVariantRpc=/get_admin_product_variants|schema cache|does not exist|could not find the function/i.test(error.message||'');
+    if(!missingVariantRpc)throw error;
+    productsWithVariants.push({...product,presentations:[]});
+   }else{
+    productsWithVariants.push({...product,presentations:Array.isArray(variants)?variants:[]});
+   }
   }
   const payload={schema:"mv-bichota-products-presentations/v1",exported_at:new Date().toISOString(),source:"Supabase",products:productsWithVariants};
   const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json;charset=utf-8'});
