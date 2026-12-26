@@ -360,7 +360,7 @@
         const usesUnitPresentations = product.usesUnitMultipliers || product.usesUnitPresentations;
         const price = Number(usesUnitPresentations ? product.price : (selected?.price ?? product.price ?? 0));
         const original = Number(usesUnitPresentations ? product.originalPrice : (selected?.originalPrice ?? product.originalPrice ?? 0));
-        const cup = Number(usesUnitPresentations ? (selected?.priceCup ?? product.priceCup) : (selected?.priceCup ?? product.priceCup));
+        const cup = selected?.priceCup ?? product.priceCup;
         const image = selected?.image || product.image || '';
         const unit = usesUnitPresentations ? (product.unit || 'unidad') : (selected?.name || product.unit || 'unidad');
         const available = usesUnitPresentations ? variants.some(variant => variant.available) : (selected ? !!selected.available : product.available !== false);
