@@ -49,6 +49,24 @@ BEGIN
         RAISE EXCEPTION 'Product variant uniqueness indexes are missing';
     END IF;
 
+    IF to_regprocedure('public.save_product_variants(uuid,jsonb)') IS NULL THEN
+        RAISE EXCEPTION 'save_product_variants RPC is missing';
+    END IF;
+
+    IF has_function_privilege('anon', 'public.save_product_variants(uuid,jsonb)', 'EXECUTE') THEN
+        RAISE EXCEPTION 'Anonymous users must not execute save_product_variants';
+    END IF;
+
+    IF NOT has_function_privilege('authenticated', 'public.save_product_variants(uuid,jsonb)', 'EXECUTE') THEN
+        RAISE EXCEPTION 'Authenticated users must be able to call the admin-guarded save RPC';
+    END IF;
+
+    IF has_table_privilege('authenticated', 'public.product_variants', 'INSERT')
+       OR has_table_privilege('authenticated', 'public.product_variants', 'UPDATE')
+       OR has_table_privilege('authenticated', 'public.product_variants', 'DELETE') THEN
+        RAISE EXCEPTION 'Direct authenticated table writes must remain disabled; use the guarded RPC';
+    END IF;
+
     IF NOT EXISTS (
         SELECT 1 FROM information_schema.columns
          WHERE table_schema='public' AND table_name='order_items' AND column_name='variant_id'
