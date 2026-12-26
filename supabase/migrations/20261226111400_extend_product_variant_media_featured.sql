@@ -16,7 +16,7 @@ COMMENT ON COLUMN public.product_variants.is_featured IS
 
 CREATE UNIQUE INDEX IF NOT EXISTS uq_product_variants_one_featured_per_product
     ON public.product_variants(product_id)
-    WHERE is_featured IS TRUE;
+    WHERE active IS TRUE AND is_featured IS TRUE;
 
 GRANT SELECT (description, image_url, is_featured)
     ON public.product_variants TO anon, authenticated;
@@ -171,6 +171,7 @@ BEGIN
     UPDATE public.product_variants
        SET active = false,
            is_available = false,
+           is_featured = false,
            updated_at = now()
      WHERE product_id = p_product_id;
 
