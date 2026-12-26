@@ -128,7 +128,8 @@ class Checkout {
                 <img src="${item.image}" alt="${item.name}" class="order-item__image">
                 <div class="order-item__info">
                     <h4 class="order-item__name">${item.name}</h4>
-                    <p class="order-item__quantity">Cantidad: ${checkoutQuantityWithUnit(item.quantity, item.unit, item.unitsPerSale)}</p>
+                    ${item.variantName ? '<p class="order-item__quantity">Presentación: ' + item.variantName + '</p>' : ''}
+                    <p class="order-item__quantity">Cantidad: ${item.variantName ? Number(item.quantity || 0) + ' presentación(es)' : checkoutQuantityWithUnit(item.quantity, item.unit, item.unitsPerSale)}</p>
                 </div>
                 <span class="order-item__price">$${(item.price * item.quantity).toFixed(2)}</span>
             `;
@@ -361,7 +362,8 @@ class Checkout {
             cart.cart.items.forEach(item=>{
                 const dbId=String(item.dbId||'');
                 if(!uuidPattern.test(dbId))throw new Error('No se pudo identificar el producto "'+String(item.name||'')+'" en Supabase. Actualiza el catálogo, elimina ese artículo y agrégalo nuevamente.');
-                orderItems.push({product_id:dbId,quantity:Number(item.quantity),item_type:'product'});
+                if(item.variantDbId&&item.available===false)throw new Error('La presentación "'+String(item.variantName||'')+'" de "'+String(item.name||'')+'" ya no está disponible. Elimina el artículo y selecciona otra presentación.');
+                orderItems.push({product_id:dbId,variant_id:item.variantDbId||null,quantity:Number(item.quantity),item_type:'product'});
             });
             cart.cart.combos.forEach(combo=>{
                 if(!Array.isArray(combo.items)||!combo.items.length)throw new Error('El combo "'+String(combo.name||'')+'" no contiene productos.');
