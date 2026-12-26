@@ -282,12 +282,15 @@ async function save(e){e.preventDefault();const form=e.target;if(form.dataset.sa
  if(hasVariants&&!productVariantsSupported)throw Error('Las presentaciones aún no están disponibles. Aplica la migración de Supabase incluida en el Pull Request.');
  if(hasVariants&&!variantRows.length)throw Error('Agrega al menos una presentación o desactiva la opción de varias presentaciones.');
  if(hasVariants){
-  const names=new Set();
+  const names=new Set(),skus=new Set();
   for(const variant of variantRows){
    const key=variant.name.toLocaleLowerCase('es');
+   const skuKey=String(variant.sku||'').trim().toLocaleLowerCase('es');
    if(!variant.name||!variant.unit)throw Error('Cada presentación necesita un nombre y una unidad.');
    if(variant.active&&names.has(key))throw Error('No repitas el nombre entre presentaciones activas.');
    if(variant.active)names.add(key);
+   if(variant.active&&skuKey&&skus.has(skuKey))throw Error('No repitas el SKU entre presentaciones activas.');
+   if(variant.active&&skuKey)skus.add(skuKey);
    if(!Number.isFinite(variant.price)||variant.price<0)throw Error('Cada presentación necesita un precio USD válido.');
    if(variant.price_cup!==null&&(!Number.isFinite(variant.price_cup)||variant.price_cup<0))throw Error('El precio CUP de cada presentación debe ser un número válido.');
    if(variant.sale_price!==null&&(!Number.isFinite(variant.sale_price)||variant.sale_price<=0||variant.sale_price>=variant.price))throw Error('El precio promocional debe ser mayor que cero y menor que el precio regular.');
