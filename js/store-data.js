@@ -105,25 +105,34 @@
         description: typeof variant.description === 'string' ? variant.description : '',
         image: variant.image_url || '',
         isFeatured: variant.is_featured === true,
+        quantityMultiplier: variant.quantity_multiplier == null ? null : Number(variant.quantity_multiplier),
         active: variant.active !== false,
         sortOrder: Number(variant.sort_order || 0)
       };
     }).sort((a, b) => a.sortOrder - b.sortOrder);
 
     if (variants.length) {
-      const featured = variants.find(variant => variant.isFeatured) || variants[0];
+      const usesUnitMultipliers = variants.every(variant =>
+        Number.isInteger(variant.quantityMultiplier) && variant.quantityMultiplier >= 1
+      );
+      const featured = usesUnitMultipliers
+        ? (variants.find(variant => variant.quantityMultiplier === 1) || variants[0])
+        : (variants.find(variant => variant.isFeatured) || variants[0]);
       mapped.hasVariants = true;
+      mapped.usesUnitMultipliers = usesUnitMultipliers;
       mapped.variants = variants;
       mapped.featuredVariant = featured;
-      mapped.price = featured.price;
-      mapped.originalPrice = featured.originalPrice;
-      mapped.oldPrice = featured.originalPrice;
-      mapped.offerOriginalPrice = featured.offerOriginalPrice;
-      mapped.offerPercent = featured.offerPercent;
-      mapped.priceCup = featured.priceCup;
-      mapped.unit = featured.unit;
-      mapped.image = featured.image || mapped.image;
-      mapped.description = featured.description || mapped.description;
+      if (!usesUnitMultipliers) {
+        mapped.price = featured.price;
+        mapped.originalPrice = featured.originalPrice;
+        mapped.oldPrice = featured.originalPrice;
+        mapped.offerOriginalPrice = featured.offerOriginalPrice;
+        mapped.offerPercent = featured.offerPercent;
+        mapped.priceCup = featured.priceCup;
+        mapped.unit = featured.unit;
+        mapped.image = featured.image || mapped.image;
+        mapped.description = featured.description || mapped.description;
+      }
       mapped.stock = variants.reduce((total, variant) => total + variant.stock, 0);
       mapped.available = variants.some(variant => variant.available);
       mapped.allowInCombo = false;
@@ -315,12 +324,16 @@
         });
 
       const variantsRequest = client.from('product_variants')
-        .select('id,product_id,name,unit,price,price_cup,sale_price,stock,active,is_available,sort_order,description,image_url,is_featured')
+        .select('id,product_id,name,unit,price,price_cup,sale_price,stock,active,is_available,sort_order,description,image_url,is_featured,quantity_multiplier')
         .eq('active', true).order('sort_order')
         .then(async result => {
           if (!result.error) return result;
           const missingNewColumns = result.error.code === 'PGRST204' || result.error.code === '42703' || /column .* does not exist|could not find the .* column .* schema cache/i.test(result.error.message || '');
           if (!missingNewColumns) return result;
+          const mediaFallback = await client.from('product_variants')
+            .select('id,product_id,name,unit,price,price_cup,sale_price,stock,active,is_available,sort_order,description,image_url,is_featured')
+            .eq('active', true).order('sort_order');
+          if (!mediaFallback.error) return mediaFallback;
           return await client.from('product_variants')
             .select('id,product_id,name,unit,price,price_cup,sale_price,stock,active,is_available,sort_order')
             .eq('active', true).order('sort_order');

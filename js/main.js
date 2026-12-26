@@ -357,18 +357,18 @@
         const categoryName = getCategoryName(product.category);
         const variants = product.hasVariants && Array.isArray(product.variants) ? product.variants : [];
         const selected = variants.length ? (product.featuredVariant || variants[0]) : null;
-        const price = Number(selected?.price ?? product.price ?? 0);
-        const original = Number(selected?.originalPrice ?? product.originalPrice ?? 0);
-        const cup = selected?.priceCup ?? product.priceCup;
+        const price = Number(product.usesUnitMultipliers ? product.price : (selected?.price ?? product.price ?? 0));
+        const original = Number(product.usesUnitMultipliers ? product.originalPrice : (selected?.originalPrice ?? product.originalPrice ?? 0));
+        const cup = product.usesUnitMultipliers ? product.priceCup : (selected?.priceCup ?? product.priceCup);
         const image = selected?.image || product.image || '';
         const unit = selected?.name || product.unit || 'unidad';
-        const available = selected ? !!selected.available : product.available !== false;
+        const available = product.usesUnitMultipliers ? variants.some(variant => variant.available) : (selected ? !!selected.available : product.available !== false);
         const hasDiscount = original > price;
         const discount = hasDiscount ? Math.round((1 - price / original) * 100) : 0;
         let badgeHtml = '';
         if (product.featured) badgeHtml = '<div class="product-card__badge new">Popular</div>';
         else if (discount > 0) badgeHtml = `<div class="product-card__badge">-${discount}%</div>`;
-        const variantPills = variants.length ? `<div class="product-card__variant-pills" aria-label="Elegir presentación">${variants.map(variant => `<button type="button" class="product-card__variant-pill ${String(variant.id)===String(selected?.id)?'is-selected':''}" data-card-variant="${escapeCatalogText(variant.id)}" aria-pressed="${String(variant.id)===String(selected?.id)}">${escapeCatalogText(variant.name)}</button>`).join('')}</div>` : '';
+        const variantPills = variants.length && !product.usesUnitMultipliers ? `<div class="product-card__variant-pills" aria-label="Elegir presentación">${variants.map(variant => `<button type="button" class="product-card__variant-pill ${String(variant.id)===String(selected?.id)?'is-selected':''}" data-card-variant="${escapeCatalogText(variant.id)}" aria-pressed="${String(variant.id)===String(selected?.id)}">${escapeCatalogText(variant.name)}</button>`).join('')}</div>` : '';
         return `
             <div class="product-card" data-id="${escapeCatalogText(product.id)}" data-category="${escapeCatalogText(product.category)}" data-selected-variant="${escapeCatalogText(selected?.id||'')}">
                 <button class="product-card__wishlist" aria-label="Agregar ${escapeCatalogText(product.name)} a favoritos" tabindex="0"><i data-lucide="heart"></i></button>
@@ -386,8 +386,8 @@
                         <span class="price-current">USD ${price.toFixed(2)}</span>
                         ${cup != null ? `<span class="price-cup">CUP ${Number(cup).toFixed(2)}</span>` : ''}
                     </div>
-                    <button class="product-card__cart-btn" data-product-id="${escapeCatalogText(product.id)}" data-selected-variant="${escapeCatalogText(selected?.id||'')}" ${available?'':'disabled'} aria-label="${available?'Agregar ':'No disponible '}${escapeCatalogText(product.name)} al carrito">
-                        <i data-lucide="shopping-cart"></i>${available?'Agregar':'No disponible'}
+                    <button class="product-card__cart-btn" data-product-id="${escapeCatalogText(product.id)}" data-selected-variant="${escapeCatalogText(selected?.id||'')}" ${available?'':'disabled'} aria-label="${product.usesUnitMultipliers?'Elegir presentación de ':'Agregar '}${escapeCatalogText(product.name)} al carrito">
+                        <i data-lucide="shopping-cart"></i>${product.usesUnitMultipliers?'Elegir presentación':(available?'Agregar':'No disponible')}
                     </button>
                 </div>
             </div>`;
@@ -437,6 +437,8 @@
             const add = dialog.querySelector('[data-detail-add]');
             const detailImage = dialog.querySelector('#mvDetailImage');
             const detailDescription = dialog.querySelector('#mvDetailDescription');
+            const detailTitle = dialog.querySelector('#mvDetailTitle');
+            if (detailTitle) detailTitle.textContent = product.usesUnitMultipliers ? (product.name + ' · ' + variant.name) : product.name;
             if (detailImage) detailImage.src = variant.image || product.image || '';
             if (detailDescription) detailDescription.textContent = variant.description || product.description || '';
             const original = Number(variant.originalPrice || 0);
@@ -581,9 +583,9 @@
             <figure class="mv-detail-gallery"><img id="mvDetailImage" src="${escapeDetailHTML(selectedVariant?.image || image)}" alt="${name}" decoding="async"></figure>
             <div class="mv-detail-info">
               <p class="mv-detail-category">${category}</p>
-              <h2 id="mvDetailTitle">${name}</h2>
+              <h2 id="mvDetailTitle">${name}${product.usesUnitMultipliers && selectedVariant ? ' · ' + escapeDetailHTML(selectedVariant.name) : ''}</h2>
               <p class="mv-detail-description" id="mvDetailDescription">${escapeDetailHTML(selectedVariant?.description || product.description || '')}</p>
-              ${hasVariants ? '<div class="mv-detail-variant-picker"><label for="mvDetailVariant">Presentaciones disponibles</label><select id="mvDetailVariant" data-product-id="' + escapeDetailHTML(product.id) + '">' + variants.map(variant => '<option value="' + escapeDetailHTML(variant.dbId || variant.id) + '" ' + (String(variant.dbId || variant.id) === String(selectedVariant?.dbId || selectedVariant?.id) ? 'selected' : '') + '' + '>' + escapeDetailHTML(variant.name) + ' · USD ' + Number(variant.price || 0).toFixed(2) + (variant.available ? '' : ' · Agotado') + '</option>').join('') + '</select><small>Cada presentación tiene su propio precio y existencias.</small></div>' : ''}
+              ${hasVariants ? '<div class="mv-detail-variant-picker"><label for="mvDetailVariant">Presentaciones disponibles</label><select id="mvDetailVariant" data-product-id="' + escapeDetailHTML(product.id) + '">' + variants.map(variant => '<option value="' + escapeDetailHTML(variant.dbId || variant.id) + '" ' + (String(variant.dbId || variant.id) === String(selectedVariant?.dbId || selectedVariant?.id) ? 'selected' : '') + '' + '>' + escapeDetailHTML(variant.name) + ' · USD ' + Number(variant.price || 0).toFixed(2) + (variant.available ? '' : ' · Agotado') + '</option>').join('') + '</select><small>' + (product.usesUnitMultipliers ? 'El precio de cada opción se calcula automáticamente a partir del precio de una unidad.' : 'Cada presentación tiene su propio precio y existencias.') + '</small></div>' : ''}
               <div class="mv-detail-price" id="mvDetailPrice">${priceMarkup(selectedVariant)}</div>
               <p class="mv-detail-availability ${available ? 'is-available' : 'is-unavailable'}" id="mvDetailAvailability">${availableMarkup(selectedVariant)}</p>
               <p class="mv-detail-unit" id="mvDetailUnit">${unitMarkup(selectedVariant)}</p>
@@ -736,6 +738,7 @@
 
         const product = allProducts.find(p => p.id === productId);
         if (!product) return;
+        if (product.usesUnitMultipliers) { openProductDetail(product.id); return; }
         const variant = product.hasVariants ? product.variants?.find(item => String(item.id) === String(this.dataset.selectedVariant || this.closest('.product-card')?.dataset.selectedVariant || '')) : null;
         if (product.hasVariants && (!variant || !variant.available)) {
             if (!variant) openProductDetail(product.id);
