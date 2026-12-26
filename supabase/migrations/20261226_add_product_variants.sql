@@ -23,7 +23,8 @@ CREATE INDEX IF NOT EXISTS idx_product_variants_product_active_sort
     ON public.product_variants(product_id, active, sort_order);
 
 CREATE UNIQUE INDEX IF NOT EXISTS uq_product_variants_name_per_product
-    ON public.product_variants(product_id, lower(name));
+    ON public.product_variants(product_id, lower(name))
+    WHERE active IS TRUE;
 
 COMMENT ON TABLE public.product_variants IS
     'Presentaciones comerciales de un producto; cada fila tiene precio y stock independientes.';
@@ -256,7 +257,7 @@ BEGIN
         IF v_item_type = 'combo_item' THEN
             v_combo_product_ids := jsonb_set(
                 v_combo_product_ids,
-                ARRAY[v_product_id_text],
+                ARRAY[lower(v_product_id_text)],
                 'true'::jsonb,
                 true
             );
@@ -327,7 +328,7 @@ BEGIN
         END IF;
 
         IF COALESCE(
-            (v_combo_product_ids->>v_product.id::text)::boolean,
+            (v_combo_product_ids->>(v_product.id::text))::boolean,
             false
         ) AND v_product.allow_in_combo IS FALSE THEN
             RAISE EXCEPTION
