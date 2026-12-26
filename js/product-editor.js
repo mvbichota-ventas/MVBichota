@@ -14,7 +14,7 @@ function renderProductVariantRows(){
  const box=$('#productVariantRows');if(!box)return;
  box.innerHTML=productVariants.length?productVariants.map((v,i)=>`
   <article class="product-variant-row" data-variant-row data-id="${esc(v.id||'')}">
-   <div class="product-variant-row__head"><b>Presentación ${i+1}</b><button type="button" class="small-btn danger" data-remove-variant>Quitar</button></div>
+   <div class="product-variant-row__head"><b>Presentación ${i+1}</b><button type="button" class="small-btn danger" data-remove-variant>${v.id?'Desactivar':'Quitar'}</button></div>
    <div class="product-variant-row__grid">
     <label class="field"><span>Nombre de presentación *</span><input data-v-name maxlength="80" value="${esc(v.name||'')}" placeholder="Ej.: 2 kg"></label>
     <label class="field"><span>Unidad *</span><input data-v-unit maxlength="40" value="${esc(v.unit||'unidad')}" placeholder="kg, bolsa, caja…"></label>
@@ -290,10 +290,11 @@ async function save(e){e.preventDefault();const form=e.target;if(form.dataset.sa
   }
   if(!variantRows.some(v=>v.active))throw Error('Activa al menos una presentación.');
  }
- const variantBasePrice=hasVariants?Math.min(...variantRows.map(v=>v.price)):price;
- const variantBaseStock=hasVariants?variantRows.reduce((sum,v)=>sum+v.stock,0):Math.max(0,Number(v('stock')||0));
- const variantBaseUnit=hasVariants?variantRows[0].unit:unitValue;
- const variantBaseAvailable=hasVariants?variantRows.some(v=>v.active&&v.stock>0):checked('is_available');
+ const activeVariantRows=variantRows.filter(v=>v.active);
+ const variantBasePrice=hasVariants?Math.min(...activeVariantRows.map(v=>v.price)):price;
+ const variantBaseStock=hasVariants?activeVariantRows.reduce((sum,v)=>sum+v.stock,0):Math.max(0,Number(v('stock')||0));
+ const variantBaseUnit=hasVariants?activeVariantRows[0].unit:unitValue;
+ const variantBaseAvailable=hasVariants?activeVariantRows.some(v=>v.stock>0):checked('is_available');
  const inventoryScope=String(v('inventory_scope')||'unclassified');if(!['mv_bichota','external_supplier','unclassified'].includes(inventoryScope))throw Error('Selecciona una procedencia válida para el producto.');const base={name,slug,description:String(v('description')||''),price:variantBasePrice,sale_price:hasVariants?null:sale,...(cupPriceSupported?{price_cup:cupValue}:{}),unit:variantBaseUnit,...(unitsPerSaleSupported?{units_per_sale:unitsPerSale}:{}),inventory_scope:inventoryScope,stock:variantBaseStock,category_id:v('category_id')||null,active:checked('active'),is_available:variantBaseAvailable,featured:checked('featured'),allow_in_combo:checked('allow_in_combo')&&!hasVariants,sort_order:Number(v('sort_order')||0),featured_order:Number(v('featured_order')||0)};
  if(productId){const {error}=await sb.from('products').update(base).eq('id',productId);if(error)throw error}else{const {data,error}=await sb.from('products').insert(base).select('id').single();if(error)throw error;productId=data.id}
  if(productVariantsSupported){
