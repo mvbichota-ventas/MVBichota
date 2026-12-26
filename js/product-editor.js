@@ -28,7 +28,7 @@ function renderProductVariantRows(){
     <label class="field"><span>Existencias de esta presentación</span><input data-v-stock type="number" min="0" step="1" value="${esc(v.stock??0)}"></label>
     <label class="field"><span>SKU (opcional)</span><input data-v-sku maxlength="80" value="${esc(v.sku||'')}" placeholder="Código interno"></label>
     <label class="field"><span>Orden de visualización</span><input data-v-sort type="number" step="1" value="${esc(v.sort_order??i)}"></label>
-    <label class="field full-field"><span>Descripción de esta presentación (opcional)</span><textarea data-v-description maxlength="2000" placeholder="Si queda vacío se utilizará la descripción general del producto.">${esc(v.description||'')}</textarea></label>
+    <label class="field full-field"><span>Descripción adicional (opcional)</span><textarea data-v-description maxlength="2000" placeholder="Si queda vacío se utilizará la descripción general del producto.">${esc(v.description||'')}</textarea></label>
     <label class="field full-field"><span>Imagen propia de la presentación (opcional)</span><input data-v-image-url type="text" value="${esc(v.image_url||'')}" placeholder="Se asigna al subir una imagen" readonly><input data-v-image-file type="file" accept="image/jpeg,image/png,image/webp"><small>Se guarda en el bucket actual product-images. Si no se indica, se usa la imagen principal.</small><img data-v-image-preview src="${esc(v.image_url||'')}" alt="" ${v.image_url?'':'hidden'} style="max-width:110px;max-height:110px;object-fit:contain;border-radius:8px;margin-top:8px"></label>
    </div>
    <div class="product-variant-switches">
@@ -100,6 +100,7 @@ window.MV_OPEN_PRODUCT_EDITOR=async function(product){
  <p class="hint full-field">${productVariantMediaSupported?'Cada presentación puede tener descripción, imagen y estado destacado propios.':'Las imágenes, descripciones y el destacado necesitan la migración complementaria de esta ampliación.'}</p>
  <label class="product-switch"><input type="checkbox" id="productVariantMultiplierMode" ${variantMultiplierMode?'checked':''} ${productVariantMultiplierSupported&&productVariantMediaSupported?'':'disabled'}><span><b>Calcular automáticamente los precios por unidades</b><small>Desactivado: introduces el precio USD/CUP de cada opción. Activado: el precio USD se calcula desde el precio de una unidad.</small></span></label>
  <p class="hint full-field">${productVariantMultiplierSupported?'En este modo el precio de cada presentación se calcula automáticamente y se actualiza cuando cambias el precio unitario.':'El cálculo automático necesita la migración adicional de multiplicadores.'}</p>
+ <p class="hint full-field">La opción de 1 unidad conserva el precio principal que se muestra en la tarjeta del catálogo. Los paquetes mantienen sus propios precios.</p>
  <p class="hint full-field">Los productos con varias presentaciones no se podrán incluir en combos personalizados hasta que el constructor de combos permita elegir una presentación concreta.</p>
  <div id="productVariantsEditor" ${productVariants.some(v=>v.active===true)?'':'hidden'}>
   <div id="productVariantRows"></div>
