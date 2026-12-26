@@ -89,18 +89,20 @@ function syncProductVariantMode(){
 }
 window.MV_OPEN_PRODUCT_EDITOR=async function(product){
  editing=product||null;items=product?parseImages(product):[];productVariants=[];selectedIndex=0;
- const [categoryResult,cupProbe,unitsProbe,variantProbe,variantMediaProbe,variantMultiplierProbe,variantUnitsProbe]=await Promise.all([
+ const needsProductSchemaProbe=cupPriceSupported===null||unitsPerSaleSupported===null;
+ const [categoryResult,productSchemaProbe,variantProbe,variantMediaProbe,variantMultiplierProbe,variantUnitsProbe]=await Promise.all([
   sb.from('categories').select('id,name').order('sort_order'),
-  cupPriceSupported===null?sb.from('products').select('price_cup').limit(1):Promise.resolve({error:cupPriceSupported?null:new Error('price_cup todavía no está disponible')}),
-  unitsPerSaleSupported===null?sb.from('products').select('units_per_sale').limit(1):Promise.resolve({error:unitsPerSaleSupported?null:new Error('units_per_sale todavía no está disponible')}),
+  needsProductSchemaProbe?sb.from('products').select('*').limit(1):Promise.resolve({data:[],error:null}),
   productVariantsSupported===null?sb.from('product_variants').select('id').limit(1):Promise.resolve({error:productVariantsSupported?null:new Error('product_variants todavía no está disponible')}),
   productVariantMediaSupported===null?sb.from('product_variants').select('description,image_url,is_featured').limit(1):Promise.resolve({error:productVariantMediaSupported?null:new Error('La ampliación de presentaciones todavía no está disponible')}),
   productVariantMultiplierSupported===null?sb.from('product_variants').select('quantity_multiplier').limit(1):Promise.resolve({error:productVariantMultiplierSupported?null:new Error('El cálculo automático por unidad todavía no está disponible')}),
   productVariantUnitsSupported===null?sb.from('product_variants').select('units_in_presentation').limit(1):Promise.resolve({error:productVariantUnitsSupported?null:new Error('El campo de unidades todavía no está disponible')})
  ]);
  const {data,error}=categoryResult;if(error)throw error;
- if(cupPriceSupported===null)cupPriceSupported=!cupProbe.error;
- if(unitsPerSaleSupported===null)unitsPerSaleSupported=!unitsProbe.error;
+ if(productSchemaProbe.error)throw productSchemaProbe.error;
+ const productSchemaRow=productSchemaProbe.data?.[0]||{};
+ if(cupPriceSupported===null)cupPriceSupported=Object.prototype.hasOwnProperty.call(productSchemaRow,'price_cup');
+ if(unitsPerSaleSupported===null)unitsPerSaleSupported=Object.prototype.hasOwnProperty.call(productSchemaRow,'units_per_sale');
  if(productVariantsSupported===null)productVariantsSupported=!variantProbe.error;
  if(productVariantMediaSupported===null)productVariantMediaSupported=productVariantsSupported&&!variantMediaProbe.error;
  if(productVariantMultiplierSupported===null)productVariantMultiplierSupported=productVariantsSupported&&!variantMultiplierProbe.error;
