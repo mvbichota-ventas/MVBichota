@@ -128,8 +128,7 @@ class Checkout {
                 <img src="${item.image}" alt="${item.name}" class="order-item__image">
                 <div class="order-item__info">
                     <h4 class="order-item__name">${item.name}</h4>
-                    ${item.variantName ? '<p class="order-item__quantity">Presentación: ' + item.variantName + '</p>' : ''}
-                    <p class="order-item__quantity">Cantidad: ${item.variantName ? Number(item.quantity || 0) + ' presentación(es)' : checkoutQuantityWithUnit(item.quantity, item.unit, item.unitsPerSale)}</p>
+                    <p class="order-item__quantity">Cantidad: ${item.variantName ? Number(item.quantity || 0) + ' × ' + item.variantName : checkoutQuantityWithUnit(item.quantity, item.unit, item.unitsPerSale)}</p>
                 </div>
                 <span class="order-item__price">$${(item.price * item.quantity).toFixed(2)}</span>
             `;
