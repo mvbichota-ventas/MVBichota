@@ -40,7 +40,7 @@ COMMENT ON COLUMN public.product_variants.stock IS
 ALTER TABLE public.product_variants ENABLE ROW LEVEL SECURITY;
 
 -- Public catalog can read commercial fields only; SKU stays out of the anonymous API.
-REVOKE ALL ON TABLE public.product_variants FROM anon, authenticated;
+REVOKE ALL ON TABLE public.product_variants FROM PUBLIC, anon, authenticated;
 GRANT SELECT (
     id, product_id, name, unit, price, price_cup, sale_price,
     stock, active, is_available, sort_order
