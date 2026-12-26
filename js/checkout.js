@@ -363,6 +363,7 @@ class Checkout {
                 if(item.needsVariantSelection)throw new Error('El producto "'+String(item.name||'')+'" ahora requiere una presentación. Regresa a su ficha, elige el tamaño y vuelve a agregarlo.');
                 if(item.variantDbId&&item.available===false)throw new Error('La presentación "'+String(item.variantName||'')+'" de "'+String(item.name||'')+'" ya no está disponible. Elimina el artículo y selecciona otra presentación.');
                 const dbId=String(item.dbId||'');
+                if(item.needsVariantSelection || (item.hasVariants && !item.variantDbId))throw new Error('El producto "'+String(item.name||'')+'" ahora requiere que selecciones una presentación. Elimina este artículo antiguo y agrégalo nuevamente desde la ficha del producto.');
                 if(!uuidPattern.test(dbId))throw new Error('No se pudo identificar el producto "'+String(item.name||'')+'" en Supabase. Actualiza el catálogo, elimina ese artículo y agrégalo nuevamente.');
                 orderItems.push({product_id:dbId,variant_id:item.variantDbId||null,quantity:Number(item.quantity),item_type:'product'});
             });
