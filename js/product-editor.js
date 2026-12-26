@@ -48,7 +48,7 @@ window.MV_OPEN_PRODUCT_EDITOR=async function(product){
  if(unitsPerSaleSupported===null)unitsPerSaleSupported=!unitsProbe.error;
  if(productVariantsSupported===null)productVariantsSupported=!variantProbe.error;
  if(product&&productVariantsSupported){
-  const result=await sb.from('product_variants').select('*').eq('product_id',product.id).order('sort_order');
+  const result=await sb.rpc('get_admin_product_variants',{p_product_id:product.id});
   if(result.error)throw result.error;productVariants=Array.isArray(result.data)?result.data:[];
  }
  const cats=data||[];const cupPriceField=cupPriceSupported?field('Precio CUP','price_cup',product?.price_cup??'','number'):'';$('#editorTitle').textContent=product?'Editar producto':'Nuevo producto';$('#editor').dataset.type='product';$('#editor').dataset.id=product?.id||'';
