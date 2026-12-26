@@ -106,6 +106,7 @@
         image: variant.image_url || '',
         isFeatured: variant.is_featured === true,
         quantityMultiplier: variant.quantity_multiplier == null ? null : Number(variant.quantity_multiplier),
+        unitsInPresentation: variant.units_in_presentation == null ? null : Number(variant.units_in_presentation),
         active: variant.active !== false,
         sortOrder: Number(variant.sort_order || 0)
       };
@@ -115,11 +116,15 @@
       const usesUnitMultipliers = variants.every(variant =>
         Number.isInteger(variant.quantityMultiplier) && variant.quantityMultiplier >= 1
       );
-      const featured = usesUnitMultipliers
-        ? (variants.find(variant => variant.quantityMultiplier === 1) || variants[0])
+      const usesUnitPresentations = variants.every(variant =>
+        Number.isInteger(variant.unitsInPresentation) && variant.unitsInPresentation >= 1
+      );
+      const featured = (usesUnitMultipliers || usesUnitPresentations)
+        ? (variants.find(variant => (usesUnitMultipliers ? variant.quantityMultiplier : variant.unitsInPresentation) === 1) || variants[0])
         : (variants.find(variant => variant.isFeatured) || variants[0]);
       mapped.hasVariants = true;
       mapped.usesUnitMultipliers = usesUnitMultipliers;
+      mapped.usesUnitPresentations = usesUnitPresentations;
       mapped.variants = variants;
       mapped.featuredVariant = featured;
       if (!usesUnitMultipliers) {
@@ -324,14 +329,14 @@
         });
 
       const variantsRequest = client.from('product_variants')
-        .select('id,product_id,name,unit,price,price_cup,sale_price,stock,active,is_available,sort_order,description,image_url,is_featured,quantity_multiplier')
+        .select('id,product_id,name,unit,price,price_cup,sale_price,stock,active,is_available,sort_order,description,image_url,is_featured,quantity_multiplier,units_in_presentation')
         .eq('active', true).order('sort_order')
         .then(async result => {
           if (!result.error) return result;
           const missingNewColumns = result.error.code === 'PGRST204' || result.error.code === '42703' || /column .* does not exist|could not find the .* column .* schema cache/i.test(result.error.message || '');
           if (!missingNewColumns) return result;
           const mediaFallback = await client.from('product_variants')
-            .select('id,product_id,name,unit,price,price_cup,sale_price,stock,active,is_available,sort_order,description,image_url,is_featured')
+            .select('id,product_id,name,unit,price,price_cup,sale_price,stock,active,is_available,sort_order,description,image_url,is_featured,quantity_multiplier')
             .eq('active', true).order('sort_order');
           if (!mediaFallback.error) return mediaFallback;
           return await client.from('product_variants')

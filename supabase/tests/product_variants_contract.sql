@@ -239,5 +239,55 @@ BEGIN
        OR position('SET search_path TO' in v_save_rpc) = 0 THEN
         RAISE EXCEPTION 'Multiplier-aware save RPC must check admin and lock search_path';
     END IF;
+
+    -- Manual, customer-facing unit-count presentation contract.
+    IF NOT EXISTS (
+        SELECT 1 FROM information_schema.columns
+         WHERE table_schema='public' AND table_name='product_variants'
+           AND column_name='units_in_presentation'
+    ) THEN
+        RAISE EXCEPTION 'Product variants are missing units_in_presentation';
+    END IF;
+
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint
+         WHERE conrelid='public.product_variants'::regclass
+           AND conname='product_variants_units_in_presentation_check'
+    ) THEN
+        RAISE EXCEPTION 'Presentation unit count range constraint is missing';
+    END IF;
+
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_indexes
+         WHERE schemaname='public' AND tablename='product_variants'
+           AND indexname='uq_product_variants_active_units_per_product'
+    ) THEN
+        RAISE EXCEPTION 'Active presentation unit count uniqueness index is missing';
+    END IF;
+
+    IF NOT has_column_privilege('anon', 'public.product_variants', 'units_in_presentation', 'SELECT')
+       OR NOT has_column_privilege('authenticated', 'public.product_variants', 'units_in_presentation', 'SELECT') THEN
+        RAISE EXCEPTION 'Catalog roles must be able to read presentation unit counts';
+    END IF;
+
+    IF to_regprocedure('public.save_product_variants_with_units(uuid,jsonb)') IS NULL THEN
+        RAISE EXCEPTION 'Manual unit-count presentation save RPC is missing';
+    END IF;
+
+    IF has_function_privilege('anon', 'public.save_product_variants_with_units(uuid,jsonb)', 'EXECUTE')
+       OR NOT has_function_privilege('authenticated', 'public.save_product_variants_with_units(uuid,jsonb)', 'EXECUTE') THEN
+        RAISE EXCEPTION 'Manual unit-count save RPC must be authenticated-only';
+    END IF;
+
+    SELECT pg_get_functiondef(
+        'public.save_product_variants_with_units(uuid,jsonb)'::regprocedure
+    )
+      INTO v_save_rpc;
+
+    IF position('public.is_admin()' in v_save_rpc) = 0
+       OR position('SET search_path TO' in v_save_rpc) = 0
+       OR position('units_in_presentation' in v_save_rpc) = 0 THEN
+        RAISE EXCEPTION 'Manual unit-count save RPC must check admin, lock search_path and persist unit counts';
+    END IF;
 END;
 $test$;

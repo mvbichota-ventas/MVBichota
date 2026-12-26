@@ -357,18 +357,19 @@
         const categoryName = getCategoryName(product.category);
         const variants = product.hasVariants && Array.isArray(product.variants) ? product.variants : [];
         const selected = variants.length ? (product.featuredVariant || variants[0]) : null;
-        const price = Number(product.usesUnitMultipliers ? product.price : (selected?.price ?? product.price ?? 0));
-        const original = Number(product.usesUnitMultipliers ? product.originalPrice : (selected?.originalPrice ?? product.originalPrice ?? 0));
-        const cup = product.usesUnitMultipliers ? product.priceCup : (selected?.priceCup ?? product.priceCup);
+        const usesUnitPresentations = product.usesUnitMultipliers || product.usesUnitPresentations;
+        const price = Number(usesUnitPresentations ? product.price : (selected?.price ?? product.price ?? 0));
+        const original = Number(usesUnitPresentations ? product.originalPrice : (selected?.originalPrice ?? product.originalPrice ?? 0));
+        const cup = selected?.priceCup ?? product.priceCup;
         const image = selected?.image || product.image || '';
-        const unit = selected?.name || product.unit || 'unidad';
-        const available = product.usesUnitMultipliers ? variants.some(variant => variant.available) : (selected ? !!selected.available : product.available !== false);
+        const unit = usesUnitPresentations ? (product.unit || 'unidad') : (selected?.name || product.unit || 'unidad');
+        const available = usesUnitPresentations ? variants.some(variant => variant.available) : (selected ? !!selected.available : product.available !== false);
         const hasDiscount = original > price;
         const discount = hasDiscount ? Math.round((1 - price / original) * 100) : 0;
         let badgeHtml = '';
         if (product.featured) badgeHtml = '<div class="product-card__badge new">Popular</div>';
         else if (discount > 0) badgeHtml = `<div class="product-card__badge">-${discount}%</div>`;
-        const variantPills = variants.length && !product.usesUnitMultipliers ? `<div class="product-card__variant-pills" aria-label="Elegir presentación">${variants.map(variant => `<button type="button" class="product-card__variant-pill ${String(variant.id)===String(selected?.id)?'is-selected':''}" data-card-variant="${escapeCatalogText(variant.id)}" aria-pressed="${String(variant.id)===String(selected?.id)}">${escapeCatalogText(variant.name)}</button>`).join('')}</div>` : '';
+        const variantPills = variants.length && !usesUnitPresentations ? `<div class="product-card__variant-pills" aria-label="Elegir presentación">${variants.map(variant => `<button type="button" class="product-card__variant-pill ${String(variant.id)===String(selected?.id)?'is-selected':''}" data-card-variant="${escapeCatalogText(variant.id)}" aria-pressed="${String(variant.id)===String(selected?.id)}">${escapeCatalogText(variant.name)}</button>`).join('')}</div>` : '';
         return `
             <div class="product-card" data-id="${escapeCatalogText(product.id)}" data-category="${escapeCatalogText(product.category)}" data-selected-variant="${escapeCatalogText(selected?.id||'')}">
                 <button class="product-card__wishlist" aria-label="Agregar ${escapeCatalogText(product.name)} a favoritos" tabindex="0"><i data-lucide="heart"></i></button>
@@ -386,8 +387,8 @@
                         <span class="price-current">USD ${price.toFixed(2)}</span>
                         ${cup != null ? `<span class="price-cup">CUP ${Number(cup).toFixed(2)}</span>` : ''}
                     </div>
-                    <button class="product-card__cart-btn" data-product-id="${escapeCatalogText(product.id)}" data-selected-variant="${escapeCatalogText(selected?.id||'')}" ${available?'':'disabled'} aria-label="${product.usesUnitMultipliers?'Elegir presentación de ':'Agregar '}${escapeCatalogText(product.name)} al carrito">
-                        <i data-lucide="shopping-cart"></i>${product.usesUnitMultipliers?'Elegir presentación':(available?'Agregar':'No disponible')}
+                    <button class="product-card__cart-btn" data-product-id="${escapeCatalogText(product.id)}" data-selected-variant="${escapeCatalogText(selected?.id||'')}" ${available?'':'disabled'} aria-label="${usesUnitPresentations?'Elegir presentación de ':'Agregar '}${escapeCatalogText(product.name)} al carrito">
+                        <i data-lucide="shopping-cart"></i>${usesUnitPresentations?'Elegir presentación':(available?'Agregar':'No disponible')}
                     </button>
                 </div>
             </div>`;
@@ -438,7 +439,9 @@
             const detailImage = dialog.querySelector('#mvDetailImage');
             const detailDescription = dialog.querySelector('#mvDetailDescription');
             const detailTitle = dialog.querySelector('#mvDetailTitle');
-            if (detailTitle) detailTitle.textContent = product.usesUnitMultipliers ? (product.name + ' · ' + variant.name) : product.name;
+            if (detailTitle) detailTitle.textContent = (product.usesUnitMultipliers || product.usesUnitPresentations) ? (product.name + ' · ' + variant.name) : product.name;
+            const hotBadge = dialog.querySelector('#mvDetailHotBadge');
+            if (hotBadge) hotBadge.hidden = !variant.isFeatured;
             if (detailImage) detailImage.src = variant.image || product.image || '';
             if (detailDescription) detailDescription.textContent = variant.description || product.description || '';
             const original = Number(variant.originalPrice || 0);
@@ -451,6 +454,7 @@
                 availability.innerHTML = '<span aria-hidden="true"></span>' + (variant.available ? 'Disponible' : 'Agotado / No disponible');
             }
             if (unit) unit.innerHTML = 'Presentación: <strong>' + escapeDetailHTML(variant.name) + '</strong>' +
+                (Number(variant.unitsInPresentation) > 0 ? ' · Contiene ' + Number(variant.unitsInPresentation) + ' unidades' : '') +
                 (Number(variant.stock) > 0 ? ' · Existencias: ' + Number(variant.stock) : '');
             if (quantity) { quantity.value = '1'; quantity.max = String(Math.max(1, Math.min(99, Number(variant.stock) || 1))); }
             if (add) {
@@ -491,8 +495,8 @@
                     price: variant?.price ?? product.price, priceCup: variant?.priceCup ?? product.priceCup,
                     offerOriginalPrice: variant?.offerOriginalPrice ?? product.offerOriginalPrice,
                     offerPercent: variant?.offerPercent ?? product.offerPercent,
-                    image: product.image, category: getCategoryName(product.category),
-                    unit: variant?.unit || product.unit || 'unidad', unitsPerSale: product.unitsPerSale || 1
+                    image: variant?.image || product.image, category: getCategoryName(product.category),
+                    unit: variant?.unit || product.unit || 'unidad', unitsPerSale: variant?.unitsInPresentation || product.unitsPerSale || 1
                 }, quantity);
                 if (added === false) return;
                 if (typeof dialog.close === 'function' && dialog.open) dialog.close();
@@ -548,6 +552,7 @@
         const hasVariants = product.hasVariants === true && variants.length > 0;
         const selectedVariant = hasVariants ? (product.featuredVariant || variants[0]) : null;
         const unit = escapeDetailHTML(selectedVariant?.unit || product.unit || 'unidad');
+        const usesUnitPresentations = product.usesUnitMultipliers || product.usesUnitPresentations;
         const unitsPerSale = Math.max(1, Math.floor(Number(product.unitsPerSale) || 1));
         const category = escapeDetailHTML(getCategoryName(product.category) || 'Producto');
         const price = Number(selectedVariant?.price ?? product.price ?? 0);
@@ -570,6 +575,7 @@
             const variantStock = hasVariants ? Number(variant?.stock || 0) : Number(product.stock || 0);
             const presentation = hasVariants ? variant?.name : (product.unit || 'unidad');
             return 'Presentación: <strong>' + escapeDetailHTML(presentation || 'unidad') + '</strong>' +
+                (hasVariants && Number(variant?.unitsInPresentation) > 0 ? ' · Contiene ' + Number(variant.unitsInPresentation) + ' unidades' : '') +
                 (hasVariants && variant?.unit ? ' · Unidad: ' + escapeDetailHTML(variant.unit) : '') +
                 (!hasVariants && unitsPerSale > 1 ? ' · Contiene ' + unitsPerSale + ' unidades' : '') +
                 (variantStock > 0 ? ' · Existencias: ' + variantStock : '');
@@ -583,9 +589,9 @@
             <figure class="mv-detail-gallery"><img id="mvDetailImage" src="${escapeDetailHTML(selectedVariant?.image || image)}" alt="${name}" decoding="async"></figure>
             <div class="mv-detail-info">
               <p class="mv-detail-category">${category}</p>
-              <h2 id="mvDetailTitle">${name}${product.usesUnitMultipliers && selectedVariant ? ' · ' + escapeDetailHTML(selectedVariant.name) : ''}</h2>
+              <h2 id="mvDetailTitle">${name}${usesUnitPresentations && selectedVariant ? ' · ' + escapeDetailHTML(selectedVariant.name) : ''}</h2>
               <p class="mv-detail-description" id="mvDetailDescription">${escapeDetailHTML(selectedVariant?.description || product.description || '')}</p>
-              ${hasVariants ? '<div class="mv-detail-variant-picker"><label for="mvDetailVariant">Presentaciones disponibles</label><select id="mvDetailVariant" data-product-id="' + escapeDetailHTML(product.id) + '">' + variants.map(variant => '<option value="' + escapeDetailHTML(variant.dbId || variant.id) + '" ' + (String(variant.dbId || variant.id) === String(selectedVariant?.dbId || selectedVariant?.id) ? 'selected' : '') + '' + '>' + escapeDetailHTML(variant.name) + ' · USD ' + Number(variant.price || 0).toFixed(2) + (variant.available ? '' : ' · Agotado') + '</option>').join('') + '</select><small>' + (product.usesUnitMultipliers ? 'El precio de cada opción se calcula automáticamente a partir del precio de una unidad.' : 'Cada presentación tiene su propio precio y existencias.') + '</small></div>' : ''}
+              ${hasVariants ? '<div class="mv-detail-variant-picker"><label for="mvDetailVariant">Presentaciones disponibles</label><select id="mvDetailVariant" data-product-id="' + escapeDetailHTML(product.id) + '">' + variants.map(variant => '<option value="' + escapeDetailHTML(variant.dbId || variant.id) + '" ' + (String(variant.dbId || variant.id) === String(selectedVariant?.dbId || selectedVariant?.id) ? 'selected' : '') + '' + '>' + (variant.isFeatured ? 'HOT · ' : '') + (variant.unitsInPresentation ? Number(variant.unitsInPresentation) + ' unidades · ' : '') + escapeDetailHTML(variant.name) + ' · USD ' + Number(variant.price || 0).toFixed(2) + (variant.priceCup != null ? ' · CUP ' + Number(variant.priceCup).toFixed(2) : '') + (variant.available ? '' : ' · Agotado') + '</option>').join('') + '</select><span class="mv-detail-hot-badge" id="mvDetailHotBadge" ' + (selectedVariant?.isFeatured ? '' : 'hidden') + '>HOT · Más vendido</span><small>' + (product.usesUnitMultipliers ? 'El precio de cada opción se calcula automáticamente a partir del precio de una unidad.' : 'Elige la cantidad, título y precio de presentación que deseas comprar.') + '</small></div>' : ''}
               <div class="mv-detail-price" id="mvDetailPrice">${priceMarkup(selectedVariant)}</div>
               <p class="mv-detail-availability ${available ? 'is-available' : 'is-unavailable'}" id="mvDetailAvailability">${availableMarkup(selectedVariant)}</p>
               <p class="mv-detail-unit" id="mvDetailUnit">${unitMarkup(selectedVariant)}</p>
@@ -738,7 +744,7 @@
 
         const product = allProducts.find(p => p.id === productId);
         if (!product) return;
-        if (product.usesUnitMultipliers) { openProductDetail(product.id); return; }
+        if (product.usesUnitMultipliers || product.usesUnitPresentations) { openProductDetail(product.id); return; }
         const variant = product.hasVariants ? product.variants?.find(item => String(item.id) === String(this.dataset.selectedVariant || this.closest('.product-card')?.dataset.selectedVariant || '')) : null;
         if (product.hasVariants && (!variant || !variant.available)) {
             if (!variant) openProductDetail(product.id);

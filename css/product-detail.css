@@ -437,3 +437,8 @@ html[data-theme="dark"] .mv-product-detail-dialog .mv-detail-variant-picker labe
 html[data-theme="dark"] .mv-product-detail-dialog .mv-detail-variant-picker select{border-color:#5a464a;background:#302329;color:#fff}
 html[data-theme="dark"] .mv-product-detail-dialog .mv-detail-variant-picker small{color:#c9b7bb}
 .mv-product-detail-dialog .mv-detail-variant-picker select:focus-visible{outline:3px solid rgba(139,0,0,.25);outline-offset:2px}
+
+/* HOT marker for the best-selling presentation */
+.mv-product-detail-dialog .mv-detail-hot-badge{display:inline-flex;align-items:center;justify-self:start;padding:5px 10px;border-radius:999px;background:#7a0c0c;color:#fff;font:800 11px/1 Inter,Arial,sans-serif;letter-spacing:.06em}
+.mv-product-detail-dialog .mv-detail-hot-badge[hidden]{display:none!important}
+html[data-theme="dark"] .mv-product-detail-dialog .mv-detail-hot-badge{background:#a52a35;color:#fff}
