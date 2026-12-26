@@ -19,6 +19,7 @@ function renderProductVariantRows(){
     <label class="field"><span>Nombre de presentación *</span><input data-v-name maxlength="80" value="${esc(v.name||'')}" placeholder="Ej.: 2 kg"></label>
     <label class="field"><span>Unidad *</span><input data-v-unit maxlength="40" value="${esc(v.unit||'unidad')}" placeholder="kg, bolsa, caja…"></label>
     <label class="field"><span>Precio USD *</span><input data-v-price type="number" min="0" step="0.01" value="${esc(v.price??'')}"></label>
+    <label class="field"><span>Precio CUP (opcional)</span><input data-v-cup type="number" min="0" step="0.01" value="${esc(v.price_cup??'')}"></label>
     <label class="field"><span>Precio promocional USD</span><input data-v-sale type="number" min="0" step="0.01" value="${esc(v.sale_price??'')}"></label>
     <label class="field"><span>Existencias de esta presentación</span><input data-v-stock type="number" min="0" step="1" value="${esc(v.stock??0)}"></label>
    </div>
@@ -270,6 +271,7 @@ async function save(e){e.preventDefault();const form=e.target;if(form.dataset.sa
   id:row.dataset.id||null,name:String(row.querySelector('[data-v-name]')?.value||'').trim(),
   unit:String(row.querySelector('[data-v-unit]')?.value||'').trim(),
   price:Number(row.querySelector('[data-v-price]')?.value),
+  price_cup:row.querySelector('[data-v-cup]')?.value===''?null:Number(row.querySelector('[data-v-cup]')?.value),
   sale_price:row.querySelector('[data-v-sale]')?.value===''?null:Number(row.querySelector('[data-v-sale]')?.value),
   stock:Number(row.querySelector('[data-v-stock]')?.value||0),
   active:!!row.querySelector('[data-v-active]')?.checked,is_available:true,sort_order:index
@@ -283,6 +285,7 @@ async function save(e){e.preventDefault();const form=e.target;if(form.dataset.sa
    if(!variant.name||!variant.unit)throw Error('Cada presentación necesita un nombre y una unidad.');
    if(names.has(key))throw Error('No repitas el nombre de una presentación.');names.add(key);
    if(!Number.isFinite(variant.price)||variant.price<0)throw Error('Cada presentación necesita un precio USD válido.');
+   if(variant.price_cup!==null&&(!Number.isFinite(variant.price_cup)||variant.price_cup<0))throw Error('El precio CUP de cada presentación debe ser un número válido.');
    if(variant.sale_price!==null&&(!Number.isFinite(variant.sale_price)||variant.sale_price<0||variant.sale_price>=variant.price))throw Error('El precio promocional debe ser menor que el precio regular.');
    if(!Number.isInteger(variant.stock)||variant.stock<0)throw Error('Las existencias de cada presentación deben ser un entero igual o mayor que cero.');
   }
@@ -299,7 +302,7 @@ async function save(e){e.preventDefault();const form=e.target;if(form.dataset.sa
   const {error:disableError}=await sb.from('product_variants').update({active:false,is_available:false,updated_at:new Date().toISOString()}).eq('product_id',productId);
   if(disableError)throw disableError;
   if(hasVariants){
-   const rows=variantRows.map(v=>({...(v.id?{id:v.id}:{}),product_id:productId,name:v.name,unit:v.unit,price:v.price,sale_price:v.sale_price,stock:v.stock,active:v.active,is_available:v.is_available,sort_order:v.sort_order,updated_at:new Date().toISOString()}));
+   const rows=variantRows.map(v=>({...(v.id?{id:v.id}:{}),product_id:productId,name:v.name,unit:v.unit,price:v.price,price_cup:v.price_cup,sale_price:v.sale_price,stock:v.stock,active:v.active,is_available:v.is_available,sort_order:v.sort_order,updated_at:new Date().toISOString()}));
    const {error:variantError}=await sb.from('product_variants').upsert(rows,{onConflict:'id'});
    if(variantError)throw variantError;
   }
