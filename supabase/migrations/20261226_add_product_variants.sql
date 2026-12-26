@@ -1022,7 +1022,7 @@ BEGIN
         'total', v_total
     );
 END;
-$function$
+$function$;
 
 
 REVOKE ALL ON FUNCTION public.create_public_order(jsonb, jsonb) FROM PUBLIC;
