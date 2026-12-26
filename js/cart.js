@@ -149,7 +149,7 @@ class MVCart {
             if (quantity <= 0) {
                 this.removeItem(productId);
             } else {
-                if (item.variantDbId && Number(item.stock || 0) > 0 && quantity > Number(item.stock)) {
+                if (item.variantDbId && quantity > Math.max(0, Number(item.stock || 0))) {
                     this.showNotification('No hay existencias suficientes para esa presentación.', 'error');
                     return;
                 }
@@ -179,6 +179,7 @@ class MVCart {
             if (item.variantDbId && !variant) {
                 if (item.available !== false || item.needsVariantSelection !== false) changed = true;
                 item.available = false;
+                item.stock = 0;
                 item.needsVariantSelection = false;
                 return;
             }
