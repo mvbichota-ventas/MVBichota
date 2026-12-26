@@ -475,6 +475,7 @@
                     variantDbId: variant?.dbId || variant?.id || null,
                     variantName: variant?.name || null,
                     hasVariants: product.hasVariants === true,
+                    available: variant ? variant.available : product.available,
                     stock: variant ? Number(variant.stock || 0) : Number(product.stock || 0),
                     price: variant?.price ?? product.price, priceCup: variant?.priceCup ?? product.priceCup,
                     offerOriginalPrice: variant?.offerOriginalPrice ?? product.offerOriginalPrice,
