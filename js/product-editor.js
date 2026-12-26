@@ -309,7 +309,7 @@ async function save(e){e.preventDefault();const form=e.target;if(form.dataset.sa
   description:String(row.querySelector('[data-v-description]')?.value||'').trim()||null,
   image_url:String(row.querySelector('[data-v-image-url]')?.value||'').trim()||null,
   image_file:row.querySelector('[data-v-image-file]')?.files?.[0]||null,
-  is_featured:!!row.querySelector('[data-v-featured]')?.checked,
+  is_featured:!!row.querySelector('[data-v-featured]')?.checked && !!row.querySelector('[data-v-active]')?.checked,
   active:!!row.querySelector('[data-v-active]')?.checked,is_available:!!row.querySelector('[data-v-available]')?.checked,
   sort_order:Number(row.querySelector('[data-v-sort]')?.value??index)
  })): [];
