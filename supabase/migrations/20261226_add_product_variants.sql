@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS public.product_variants (
     created_at timestamptz NOT NULL DEFAULT now(),
     updated_at timestamptz NOT NULL DEFAULT now(),
     CONSTRAINT product_variants_sale_price_check
-      CHECK (sale_price IS NULL OR (sale_price >= 0 AND sale_price < price))
+      CHECK (sale_price IS NULL OR (sale_price > 0 AND sale_price < price))
 );
 
 CREATE INDEX IF NOT EXISTS idx_product_variants_product_active_sort
