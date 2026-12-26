@@ -21,6 +21,29 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_product_variants_one_featured_per_product
 GRANT SELECT (description, image_url, is_featured)
     ON public.product_variants TO anon, authenticated;
 
+CREATE OR REPLACE FUNCTION public.get_admin_product_variants(p_product_id uuid)
+RETURNS SETOF public.product_variants
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO pg_catalog, pg_temp
+AS $function$
+BEGIN
+    IF NOT public.is_admin() THEN
+        RAISE EXCEPTION 'No tienes permisos para consultar los SKU internos.'
+            USING ERRCODE = '42501';
+    END IF;
+
+    RETURN QUERY
+    SELECT pv.*
+      FROM public.product_variants AS pv
+     WHERE pv.product_id = p_product_id
+     ORDER BY pv.sort_order, pv.created_at;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.get_admin_product_variants(uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.get_admin_product_variants(uuid) TO authenticated;
+
 CREATE OR REPLACE FUNCTION public.save_product_variants(
     p_product_id uuid,
     p_variants jsonb
