@@ -104,7 +104,7 @@ class MVCart {
             existing.offerOriginalPrice = product.offerOriginalPrice == null ? null : Number(product.offerOriginalPrice);
             existing.offerPercent = product.offerPercent == null ? null : Number(product.offerPercent);
             if (product.dbId) existing.dbId = String(product.dbId);
-            if (product.priceCup != null) existing.priceCup = Number(product.priceCup);
+            existing.priceCup = product.priceCup == null ? null : Number(product.priceCup);
             if (product.unit) existing.unit = product.unit;
             if (product.unitsPerSale != null) existing.unitsPerSale = Math.max(1, Number(product.unitsPerSale) || 1);
             if (product.image) existing.image = product.image;
@@ -192,6 +192,7 @@ class MVCart {
             const nextPrice = Number(source.price || 0);
             const nextOriginal = source.offerOriginalPrice == null ? null : Number(source.offerOriginalPrice);
             const nextPercent = source.offerPercent == null ? null : Number(source.offerPercent);
+            const nextPriceCup = source.priceCup == null ? null : Number(source.priceCup);
             const nextDbId = product.dbId ? String(product.dbId) : null;
             const nextVariantName = variant?.name || null;
             const nextUnit = source.unit || product.unit || 'unidad';
@@ -205,10 +206,12 @@ class MVCart {
                 (item.stock == null ? null : Number(item.stock)) !== nextStock ||
                 (item.offerOriginalPrice == null ? null : Number(item.offerOriginalPrice)) !== nextOriginal ||
                 (item.offerPercent == null ? null : Number(item.offerPercent)) !== nextPercent ||
+                (item.priceCup == null ? null : Number(item.priceCup)) !== nextPriceCup ||
                 item.available !== nextAvailable) changed = true;
             item.price = nextPrice;
             item.offerOriginalPrice = nextOriginal;
             item.offerPercent = nextPercent;
+            item.priceCup = nextPriceCup;
             item.dbId = nextDbId;
             item.variantName = nextVariantName;
             item.stock = nextStock;
