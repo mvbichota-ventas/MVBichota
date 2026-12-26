@@ -59,23 +59,66 @@ class MVCart {
     // Items Management
     // ================================================
     addItem(product, quantity = 1) {
-        const existingIndex = this.cart.items.findIndex(item => item.id === product.id);
-        
+        const sourceProduct = (window.MV_PUBLIC_PRODUCTS || []).find(item =>
+            String(item.id) === String(product.id) ||
+            (product.dbId && String(item.dbId) === String(product.dbId))
+        );
+        const hasVariants = product.hasVariants === true ||
+            (Array.isArray(product.variants) && product.variants.length > 0) ||
+            sourceProduct?.hasVariants === true;
+        if (hasVariants && !product.variantDbId) {
+            const targetId = sourceProduct?.id || product.id;
+            this.showNotification('Selecciona una presentación antes de agregar este producto.', 'info');
+            if (typeof window.MV_openProductDetail === 'function') window.MV_openProductDetail(targetId);
+            return false;
+        }
+
+        if (product.variantDbId && product.available === false) {
+            this.showNotification('Esa presentación no está disponible.', 'error');
+            return false;
+        }
+        const safeQuantity = Math.max(1, Math.min(99, Math.floor(Number(quantity) || 1)));
+        if (product.variantDbId && product.available === false) {
+            this.showNotification('Esta presentación no está disponible actualmente.', 'error');
+            return false;
+        }
+        const maxStock = product.variantDbId ? Math.max(0, Number(product.stock || 0)) : null;
+        if (maxStock !== null && (maxStock <= 0 || safeQuantity > maxStock)) {
+            this.showNotification('No hay existencias suficientes para esa presentación.', 'error');
+            return false;
+        }
+        const itemId = product.variantDbId
+            ? String(product.id) + '::variant:' + String(product.variantDbId)
+            : product.id;
+        const existingIndex = this.cart.items.findIndex(item => String(item.id) === String(itemId));
+
         if (existingIndex > -1) {
             const existing = this.cart.items[existingIndex];
-            existing.quantity += quantity;
+            const nextQuantity = existing.quantity + safeQuantity;
+            if (existing.variantDbId && Number(existing.stock || 0) > 0 && nextQuantity > Number(existing.stock)) {
+                this.showNotification('No hay existencias suficientes para esa presentación.', 'error');
+                return false;
+            }
+            existing.quantity = nextQuantity;
             existing.price = Number(product.price || 0);
             existing.offerOriginalPrice = product.offerOriginalPrice == null ? null : Number(product.offerOriginalPrice);
             existing.offerPercent = product.offerPercent == null ? null : Number(product.offerPercent);
             if (product.dbId) existing.dbId = String(product.dbId);
-            if (product.priceCup != null) existing.priceCup = Number(product.priceCup);
+            existing.priceCup = product.priceCup == null ? null : Number(product.priceCup);
             if (product.unit) existing.unit = product.unit;
             if (product.unitsPerSale != null) existing.unitsPerSale = Math.max(1, Number(product.unitsPerSale) || 1);
             if (product.image) existing.image = product.image;
+            existing.stock = product.stock == null ? existing.stock : Number(product.stock);
         } else {
             this.cart.items.push({
-                id: product.id,
+                id: itemId,
+                productId: product.id,
                 dbId: product.dbId ? String(product.dbId) : null,
+                variantDbId: product.variantDbId ? String(product.variantDbId) : null,
+                variantName: product.variantName || null,
+                hasVariants,
+                available: product.available !== false,
+                stock: product.stock == null ? null : Number(product.stock),
                 name: product.name,
                 price: Number(product.price || 0),
                 offerOriginalPrice: product.offerOriginalPrice == null ? null : Number(product.offerOriginalPrice),
@@ -84,14 +127,15 @@ class MVCart {
                 unit: product.unit || 'unidad',
                 unitsPerSale: Math.max(1, Number(product.unitsPerSale) || 1),
                 image: product.image,
-                quantity: quantity,
+                quantity: safeQuantity,
                 category: product.category
             });
         }
-        
+
         this.saveCart();
-        this.showNotification(`${product.name} agregado al carrito`);
+        this.showNotification((product.name || 'Producto') + (product.variantName ? ' · ' + product.variantName : '') + ' agregado al carrito');
         this.openCart();
+        return true;
     }
 
     removeItem(productId) {
@@ -109,6 +153,10 @@ class MVCart {
             if (quantity <= 0) {
                 this.removeItem(productId);
             } else {
+                if (item.variantDbId && quantity > Math.max(0, Number(item.stock || 0))) {
+                    this.showNotification('No hay existencias suficientes para esa presentación.', 'error');
+                    return;
+                }
                 item.quantity = quantity;
                 this.saveCart();
             }
@@ -118,25 +166,60 @@ class MVCart {
     syncProductPrices(products) {
         if (!Array.isArray(products) || !products.length) return;
         const byId = new Map(products.map(product => [String(product.id), product]));
+        const byDbId = new Map(products.filter(product => product.dbId).map(product => [String(product.dbId), product]));
         let changed = false;
         const sync = item => {
-            const product = byId.get(String(item.id));
+            const product = byId.get(String(item.productId || item.id)) || byDbId.get(String(item.dbId || ''));
             if (!product) return;
-            const nextPrice = Number(product.price || 0);
-            const nextOriginal = product.offerOriginalPrice == null ? null : Number(product.offerOriginalPrice);
-            const nextPercent = product.offerPercent == null ? null : Number(product.offerPercent);
+            const variant = item.variantDbId
+                ? (product.variants || []).find(candidate => String(candidate.dbId || candidate.id) === String(item.variantDbId))
+                : null;
+            if (product.hasVariants && !item.variantDbId) {
+                if (item.available !== false || item.needsVariantSelection !== true) changed = true;
+                item.available = false;
+                item.needsVariantSelection = true;
+                return;
+            }
+            if (item.variantDbId && !variant) {
+                if (item.available !== false || item.needsVariantSelection !== false) changed = true;
+                item.available = false;
+                item.stock = 0;
+                item.needsVariantSelection = false;
+                return;
+            }
+            item.needsVariantSelection = false;
+            const source = variant || product;
+            const nextPrice = Number(source.price || 0);
+            const nextOriginal = source.offerOriginalPrice == null ? null : Number(source.offerOriginalPrice);
+            const nextPercent = source.offerPercent == null ? null : Number(source.offerPercent);
+            const nextPriceCup = source.priceCup == null ? null : Number(source.priceCup);
             const nextDbId = product.dbId ? String(product.dbId) : null;
+            const nextVariantName = variant?.name || null;
+            const nextUnit = source.unit || product.unit || 'unidad';
+            const nextStock = source.stock == null ? null : Number(source.stock);
+            const nextAvailable = source.available !== false &&
+                (!variant || Number(item.quantity || 0) <= Number(nextStock || 0));
             if (String(item.dbId || '') !== String(nextDbId || '') ||
                 Number(item.price || 0) !== nextPrice ||
+                String(item.variantName || '') !== String(nextVariantName || '') ||
+                String(item.unit || '') !== String(nextUnit || '') ||
+                (item.stock == null ? null : Number(item.stock)) !== nextStock ||
                 (item.offerOriginalPrice == null ? null : Number(item.offerOriginalPrice)) !== nextOriginal ||
-                (item.offerPercent == null ? null : Number(item.offerPercent)) !== nextPercent) changed = true;
+                (item.offerPercent == null ? null : Number(item.offerPercent)) !== nextPercent ||
+                (item.priceCup == null ? null : Number(item.priceCup)) !== nextPriceCup ||
+                item.available !== nextAvailable) changed = true;
             item.price = nextPrice;
             item.offerOriginalPrice = nextOriginal;
             item.offerPercent = nextPercent;
+            item.priceCup = nextPriceCup;
             item.dbId = nextDbId;
+            item.variantName = nextVariantName;
+            item.stock = nextStock;
+            item.available = nextAvailable;
+            item.hasVariants = product.hasVariants === true;
             if (product.name) item.name = product.name;
             if (product.image) item.image = product.image;
-            if (product.unit) item.unit = product.unit;
+            item.unit = nextUnit;
             if (product.unitsPerSale != null) item.unitsPerSale = Math.max(1, Number(product.unitsPerSale) || 1);
         };
         this.cart.items.forEach(sync);
@@ -560,7 +643,10 @@ class MVCart {
             <img src="${item.image}" alt="${item.name}" class="cart-item__image" onerror="this.src='https://via.placeholder.com/60?text=Producto'">
             <div class="cart-item__info">
                 <h4 class="cart-item__name">${item.name}</h4>
-                <p class="cart-item__price">USD ${Number(item.price || 0).toFixed(2)} / ${item.unit}${Number(item.unitsPerSale||1)>1 ? ' · '+Number(item.unitsPerSale)+' unidades por '+item.unit : ''}${item.priceCup != null ? `<span class=\"cart-item__cup-price\">CUP ${Number(item.priceCup).toFixed(2)}</span>` : ''}</p>
+                ${item.variantName ? '<p class="cart-item__variant">Presentación: ' + item.variantName + '</p>' : ''}
+                ${item.needsVariantSelection ? '<p class="cart-item__variant cart-item__variant--warning">Este producto ahora tiene presentaciones. Elimínalo y vuelve a elegir una desde su ficha.</p>' : ''}
+                ${item.variantDbId && item.available === false ? '<p class="cart-item__variant cart-item__variant--warning">Esta presentación está agotada o no tiene existencias suficientes.</p>' : ''}
+                <p class="cart-item__price">USD ${Number(item.price || 0).toFixed(2)}${item.variantName ? ' / presentación' : ' / '+item.unit}${!item.variantName && Number(item.unitsPerSale||1)>1 ? ' · '+Number(item.unitsPerSale)+' unidades por '+item.unit : ''}${item.priceCup != null ? `<span class=\"cart-item__cup-price\">CUP ${Number(item.priceCup).toFixed(2)}</span>` : ''}</p>
                 <div class="cart-item__quantity">
                     <button type="button" class="qty-btn qty-minus" data-id="${item.id}" aria-label="Disminuir cantidad de ${item.name}">−</button>
                     <span class="qty-value" aria-live="polite">${item.quantity}</span>
@@ -741,14 +827,19 @@ class MVCart {
                     return;
                 }
                 const prefix = item.item_type === 'combo_item' ? '  - ' : '- ';
-                const quantity = mvFormatQuantityUnit(item.quantity, item.unit);
+                const quantity = item.variant_name
+                    ? (Number(item.quantity || 0) + ' × ' + item.variant_name)
+                    : mvFormatQuantityUnit(item.quantity, item.unit);
                 const lineTotal = Number(item.line_total || 0).toFixed(2);
-                message += `${prefix}${item.product_name}: ${quantity} ($${lineTotal})\n`;
+                message += `${prefix}${item.product_name}: ${quantity} (${lineTotal})\n`;
             });
         } else {
             if (this.cart.items.length > 0) {
                 message += `\n*Productos:*\n`;
-                this.cart.items.forEach(item => { message += `- ${item.name}: ${mvFormatQuantityUnit(item.quantity, item.unit)} ($${(item.price * item.quantity).toFixed(2)})\n`; });
+                this.cart.items.forEach(item => {
+                    const quantity = item.variantName ? (Number(item.quantity || 0) + ' × ' + item.variantName) : mvFormatQuantityUnit(item.quantity, item.unit);
+                    message += `- ${item.name}: ${quantity} (${(item.price * item.quantity).toFixed(2)})\n`;
+                });
             }
             if (this.cart.combos.length > 0) {
                 message += `\n*Combos:*\n`;

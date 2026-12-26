@@ -90,25 +90,78 @@
 
       if (productResult.error) throw productResult.error;
       const products = productResult.data || [];
+      let variantRows = [];
+      const variantResult = await client.from('product_variants').select('id,product_id,name,unit,price,price_cup,sale_price,stock,active,is_available,sort_order').in('product_id', productIds).eq('active', true).order('sort_order');
+      if (variantResult.error) {
+        const missingVariantTable = variantResult.error.code === 'PGRST205' ||
+          variantResult.error.code === '42P01' ||
+          /product_variants.*(does not exist|schema cache|not found)|relation .*product_variants.*does not exist/i.test(variantResult.error.message || '');
+        if (!missingVariantTable) throw variantResult.error;
+      } else {
+        variantRows = Array.isArray(variantResult.data) ? variantResult.data : [];
+      }
+      const variantsByProductId = new Map();
+      variantRows.forEach(variant => {
+        const key = String(variant.product_id);
+        if (!variantsByProductId.has(key)) variantsByProductId.set(key, []);
+        variantsByProductId.get(key).push(variant);
+      });
 
       const offers = selectedOffers.map(offer => {
         const offerProductId = offer.productId || offer.product_id || offer.id;
         const product = products.find(item => String(item.id) === String(offerProductId));
         const discount = Number(offer.discount);
-        if (!product || product.is_available === false || Number(product.stock || 0) <= 0 ||
-            !Number.isFinite(discount) || discount <= 0 || discount > 90) return null;
+        if (!product || !Number.isFinite(discount) || discount <= 0 || discount > 90) return null;
 
-        const salePrice = product.sale_price == null ? null : Number(product.sale_price);
-        const originalPrice = Number.isFinite(salePrice) && salePrice > 0 && salePrice < Number(product.price || 0)
-          ? salePrice : Number(product.price || 0);
+        const variants = (variantsByProductId.get(String(product.id)) || []).filter(variant => variant.active !== false).map(variant => {
+          const regular = Number(variant.price || 0);
+          const sale = variant.sale_price == null ? null : Number(variant.sale_price);
+          const base = Number.isFinite(sale) && sale > 0 && sale < regular ? sale : regular;
+          const stock = Math.max(0, Number(variant.stock || 0));
+          return {
+            id: variant.id, dbId: variant.id, name: variant.name,
+            unit: variant.unit || product.unit || 'unidad',
+            price: Number((base * (1 - discount / 100)).toFixed(2)),
+            originalPrice: base,
+            stock,
+            available: variant.is_available !== false && stock > 0
+          };
+        });
+        const hasVariants = variants.length > 0;
+        const availableVariants = variants.filter(variant => variant.available);
+        if (hasVariants && (product.is_available === false || !availableVariants.length)) return null;
+        if (!hasVariants && (product.is_available === false || Number(product.stock || 0) <= 0)) return null;
+
+        const baseSale = product.sale_price == null ? null : Number(product.sale_price);
+        const baseProductPrice = Number.isFinite(baseSale) && baseSale > 0 && baseSale < Number(product.price || 0)
+          ? baseSale : Number(product.price || 0);
+        const lowestVariant = hasVariants
+          ? availableVariants.reduce((lowest, variant) => !lowest || variant.price < lowest.price ? variant : lowest, null)
+          : null;
+        const originalPrice = lowestVariant ? lowestVariant.originalPrice : baseProductPrice;
+        const price = lowestVariant
+          ? lowestVariant.price
+          : Number((baseProductPrice * (1 - discount / 100)).toFixed(2));
         if (!Number.isFinite(originalPrice) || originalPrice <= 0) return null;
 
+        const cartId = product.legacy_id || product.slug || product.id;
+        const cartProduct = {
+          ...product,
+          id: cartId,
+          dbId: product.id,
+          hasVariants,
+          variants,
+          price: hasVariants ? price : price,
+          stock: hasVariants ? variants.reduce((sum, variant) => sum + variant.stock, 0) : Number(product.stock || 0),
+          is_available: hasVariants ? availableVariants.length > 0 : product.is_available !== false,
+          unit: hasVariants ? (availableVariants.slice().sort((a,b)=>a.price-b.price)[0].unit) : (product.unit || 'unidad')
+        };
+
         return {
-          product,
+          product: cartProduct,
           discount,
-          originalPrice,
-          price: Number((originalPrice * (1 - discount / 100)).toFixed(2)),
-          cartId: product.legacy_id || product.slug || product.id,
+          originalPrice: baseOriginalPrice,
+          price,
           image: product.image_url || (Array.isArray(product.images) ? product.images[0] : '') || ''
         };
       }).filter(Boolean);
@@ -122,25 +175,47 @@
           '<span class="daily-offer-card__badge">-' + discount + '%</span>' +
           '<div class="daily-offer-card__image"><img src="' + escapeHTML(image) + '" alt="' + escapeHTML(product.name) + '" loading="lazy"></div>' +
           '<h3 class="daily-offer-card__name">' + escapeHTML(product.name) + '</h3>' +
-          '<div class="daily-offer-card__prices"><strong>' + money(price) + '</strong><del>' + money(originalPrice) + '</del></div>' +
+          '<div class="daily-offer-card__prices"><strong>' + (product.hasVariants ? 'Desde ' : '') + money(price) + '</strong><del>' + money(originalPrice) + '</del></div>' +
           '<span class="daily-offer-card__brand">MV Bichota</span>' +
-          '<div class="daily-offer-card__actions"><span class="daily-offer-card__unit">' + escapeHTML(product.unit || 'unidad') + '</span>' +
-          '<button type="button" class="daily-offer-card__add" data-offer-product="' + escapeHTML(product.id) + '"><span aria-hidden="true">🛒</span> Añadir</button></div>' +
+          '<div class="daily-offer-card__actions"><span class="daily-offer-card__unit">' + escapeHTML(product.hasVariants ? 'Varias presentaciones' : (product.unit || 'unidad')) + '</span>' +
+          '<button type="button" class="daily-offer-card__add" data-offer-product="' + escapeHTML(product.id) + '"><span aria-hidden="true">' + (product.hasVariants ? '↗' : '🛒') + '</span> ' + (product.hasVariants ? 'Ver presentaciones' : 'Añadir') + '</button></div>' +
           '</article>';
       }).join('');
 
-      grid.addEventListener('click', event => {
+      grid.addEventListener('click', async event => {
         const button = event.target.closest('[data-offer-product]');
         if (!button) return;
         const offer = offers.find(item => String(item.product.id) === String(button.dataset.offerProduct));
         if (!offer) return;
+        if (offer.product.hasVariants) {
+          try {
+            let catalog = window.MV_PUBLIC_PRODUCTS || [];
+            let mapped = catalog.find(item => String(item.dbId) === String(offer.product.dbId));
+            if (!mapped && window.MVStoreData?.load) {
+              const loaded = await window.MVStoreData.load();
+              catalog = loaded.products || [];
+              mapped = catalog.find(item => String(item.dbId) === String(offer.product.dbId));
+            }
+            if (mapped && typeof window.MV_openProductDetail === 'function') {
+              window.MV_openProductDetail(mapped.id);
+            } else {
+              showNotification('Abre la ficha del producto para seleccionar una presentación.');
+            }
+          } catch (error) {
+            console.error('[MV Bichota] No se pudo abrir el selector desde Ofertas del Día:', error);
+            showNotification('No se pudo cargar la ficha. Inténtalo desde el catálogo.');
+          }
+          return;
+        }
         if (!window.mvCart || typeof window.mvCart.addItem !== 'function') {
           showNotification('El carrito todavía se está cargando. Inténtalo de nuevo.');
           return;
         }
-        window.mvCart.addItem({
-          id: offer.cartId,
-          dbId: offer.product.id,
+        const added = window.mvCart.addItem({
+          id: offer.product.id,
+          dbId: offer.product.dbId || offer.product.id,
+          hasVariants: offer.product.hasVariants === true,
+          variants: offer.product.variants || [],
           name: offer.product.name,
           price: offer.price,
           offerOriginalPrice: offer.originalPrice,
@@ -149,6 +224,7 @@
           unit: offer.product.unit || 'unidad',
           category: ''
         });
+        if (added === false) return;
       });
 
       section.hidden = false;

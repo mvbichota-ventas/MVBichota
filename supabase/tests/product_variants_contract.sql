@@ -1,0 +1,133 @@
+-- Product presentation schema contract (read-only assertions).
+DO $test$
+DECLARE
+    v_rls boolean;
+    v_rpc text;
+    v_rpc_security_definer boolean;
+    v_admin_read_rpc text;
+    v_admin_read_security_definer boolean;
+    v_save_rpc text;
+    v_save_security_definer boolean;
+BEGIN
+    IF to_regclass('public.product_variants') IS NULL THEN
+        RAISE EXCEPTION 'public.product_variants is missing';
+    END IF;
+
+    SELECT c.relrowsecurity
+      INTO v_rls
+      FROM pg_class AS c
+     WHERE c.oid = 'public.product_variants'::regclass;
+    IF v_rls IS DISTINCT FROM true THEN
+        RAISE EXCEPTION 'RLS must be enabled on public.product_variants';
+    END IF;
+
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_policies
+         WHERE schemaname='public' AND tablename='product_variants'
+           AND policyname='Public sees active product variants'
+    ) OR NOT EXISTS (
+        SELECT 1 FROM pg_policies
+         WHERE schemaname='public' AND tablename='product_variants'
+           AND policyname='Admin manages product variants'
+    ) THEN
+        RAISE EXCEPTION 'Product variant RLS policies are incomplete';
+    END IF;
+
+    IF has_column_privilege('anon', 'public.product_variants', 'sku', 'SELECT')
+       OR has_column_privilege('authenticated', 'public.product_variants', 'sku', 'SELECT') THEN
+        RAISE EXCEPTION 'Only the admin RPC may expose internal variant SKUs';
+    END IF;
+
+    IF NOT has_column_privilege('authenticated', 'public.product_variants', 'price', 'SELECT')
+       OR NOT has_column_privilege('anon', 'public.product_variants', 'price', 'SELECT') THEN
+        RAISE EXCEPTION 'Catalog roles must be able to read public variant prices';
+    END IF;
+
+    IF has_function_privilege('anon', 'public.get_admin_product_variants(uuid)', 'EXECUTE')
+       OR NOT has_function_privilege('authenticated', 'public.get_admin_product_variants(uuid)', 'EXECUTE') THEN
+        RAISE EXCEPTION 'Internal variant read RPC must be restricted to authenticated users with an admin check';
+    END IF;
+
+    SELECT pg_get_functiondef('public.get_admin_product_variants(uuid)'::regprocedure),
+           p.prosecdef
+      INTO v_admin_read_rpc, v_admin_read_security_definer
+      FROM pg_proc AS p
+     WHERE p.oid='public.get_admin_product_variants(uuid)'::regprocedure;
+
+    IF v_admin_read_security_definer IS DISTINCT FROM true
+       OR position('public.is_admin()' in v_admin_read_rpc) = 0 THEN
+        RAISE EXCEPTION 'Internal variant read RPC must be SECURITY DEFINER with explicit admin validation';
+    END IF;
+
+    IF NOT has_column_privilege('anon', 'public.product_variants', 'price', 'SELECT') THEN
+        RAISE EXCEPTION 'The anonymous API must expose public variant prices';
+    END IF;
+
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_indexes
+         WHERE schemaname='public' AND tablename='product_variants'
+           AND indexname='uq_product_variants_name_per_product'
+    ) OR NOT EXISTS (
+        SELECT 1 FROM pg_indexes
+         WHERE schemaname='public' AND tablename='product_variants'
+           AND indexname='uq_product_variants_sku'
+    ) THEN
+        RAISE EXCEPTION 'Product variant uniqueness indexes are missing';
+    END IF;
+
+    IF to_regprocedure('public.save_product_variants(uuid,jsonb)') IS NULL THEN
+        RAISE EXCEPTION 'save_product_variants RPC is missing';
+    END IF;
+
+    IF has_function_privilege('anon', 'public.save_product_variants(uuid,jsonb)', 'EXECUTE') THEN
+        RAISE EXCEPTION 'Anonymous users must not execute save_product_variants';
+    END IF;
+
+    IF NOT has_function_privilege('authenticated', 'public.save_product_variants(uuid,jsonb)', 'EXECUTE') THEN
+        RAISE EXCEPTION 'Authenticated users must be able to call the admin-guarded save RPC';
+    END IF;
+
+    SELECT pg_get_functiondef('public.save_product_variants(uuid,jsonb)'::regprocedure),
+           p.prosecdef
+      INTO v_save_rpc, v_save_security_definer
+      FROM pg_proc AS p
+     WHERE p.oid='public.save_product_variants(uuid,jsonb)'::regprocedure;
+
+    IF v_save_security_definer IS DISTINCT FROM true
+       OR position('public.is_admin()' in v_save_rpc) = 0
+       OR position('SET search_path TO' in v_save_rpc) = 0 THEN
+        RAISE EXCEPTION 'Presentation save RPC must be SECURITY DEFINER, admin-guarded and use a locked search_path';
+    END IF;
+
+    IF has_table_privilege('authenticated', 'public.product_variants', 'INSERT')
+       OR has_table_privilege('authenticated', 'public.product_variants', 'UPDATE')
+       OR has_table_privilege('authenticated', 'public.product_variants', 'DELETE') THEN
+        RAISE EXCEPTION 'Direct authenticated table writes must remain disabled; use the guarded RPC';
+    END IF;
+
+    IF NOT EXISTS (
+        SELECT 1 FROM information_schema.columns
+         WHERE table_schema='public' AND table_name='order_items' AND column_name='variant_id'
+    ) OR NOT EXISTS (
+        SELECT 1 FROM information_schema.columns
+         WHERE table_schema='public' AND table_name='order_items' AND column_name='variant_name'
+    ) OR NOT EXISTS (
+        SELECT 1 FROM information_schema.columns
+         WHERE table_schema='public' AND table_name='order_items' AND column_name='unit'
+    ) THEN
+        RAISE EXCEPTION 'order_items is missing the selected variant snapshot columns';
+    END IF;
+
+    SELECT pg_get_functiondef('public.create_public_order(jsonb,jsonb)'::regprocedure),
+           p.prosecdef
+      INTO v_rpc, v_rpc_security_definer
+      FROM pg_proc AS p
+     WHERE p.oid='public.create_public_order(jsonb,jsonb)'::regprocedure;
+
+    IF v_rpc_security_definer IS DISTINCT FROM true
+       OR position('variant_id' in v_rpc) = 0
+       OR position('product_variants' in v_rpc) = 0 THEN
+        RAISE EXCEPTION 'create_public_order must remain SECURITY DEFINER and validate product variants';
+    END IF;
+END;
+$test$;

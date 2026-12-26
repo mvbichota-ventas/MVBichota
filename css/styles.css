@@ -5649,3 +5649,8 @@ html[data-theme="dark"] .catalog__search-inline-wrap {
         margin: 0;
     }
 }
+
+
+/* Identificación de la presentación elegida en el carrito */
+.cart-item__variant{margin:3px 0 2px;color:#7a0c0c;font-size:12px;font-weight:700;line-height:1.35}
+html[data-theme="dark"] .cart-item__variant{color:#e7b7bf}

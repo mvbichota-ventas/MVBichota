@@ -426,3 +426,14 @@ html[data-theme="dark"] .mv-product-detail-dialog .mv-detail-suggestions-hint__a
     transition: none;
   }
 }
+
+
+/* Selector de presentaciones en la ficha de producto */
+.mv-product-detail-dialog .mv-detail-variant-picker{display:grid;gap:7px;margin:16px 0 12px}
+.mv-product-detail-dialog .mv-detail-variant-picker label{color:#5b1728;font:700 13px/1.35 Inter,Arial,sans-serif}
+.mv-product-detail-dialog .mv-detail-variant-picker select{width:100%;min-height:46px;padding:10px 42px 10px 13px;border:1px solid #d9c9c9;border-radius:10px;background:#fff;color:#292323;font:600 14px Inter,Arial,sans-serif}
+.mv-product-detail-dialog .mv-detail-variant-picker small{color:#777;font:400 12px/1.4 Inter,Arial,sans-serif}
+html[data-theme="dark"] .mv-product-detail-dialog .mv-detail-variant-picker label{color:#f0dce0}
+html[data-theme="dark"] .mv-product-detail-dialog .mv-detail-variant-picker select{border-color:#5a464a;background:#302329;color:#fff}
+html[data-theme="dark"] .mv-product-detail-dialog .mv-detail-variant-picker small{color:#c9b7bb}
+.mv-product-detail-dialog .mv-detail-variant-picker select:focus-visible{outline:3px solid rgba(139,0,0,.25);outline-offset:2px}

@@ -382,12 +382,12 @@
                 <div class="product-card__footer">
                     <div class="product-card__price">
                         ${hasDiscount ? `<span class="price-original">USD ${product.originalPrice.toFixed(2)}</span>` : ''}
-                        <span class="price-current">USD ${Number(product.price || 0).toFixed(2)}</span>
+                        <span class="price-current">${product.hasVariants ? 'Desde ' : ''}USD ${Number(product.price || 0).toFixed(2)}</span>
                         ${product.priceCup != null ? `<span class="price-cup">CUP ${Number(product.priceCup).toFixed(2)}</span>` : ''}
                     </div>
-                    <button class="product-card__cart-btn" data-product-id="${product.id}" aria-label="Agregar ${product.name} al carrito">
-                        <i data-lucide="shopping-cart"></i>
-                        Agregar
+                    <button class="product-card__cart-btn" data-product-id="${product.id}" aria-label="${product.hasVariants ? 'Ver presentaciones de ' : 'Agregar '}${product.name}${product.hasVariants ? '' : ' al carrito'}">
+                        <i data-lucide="${product.hasVariants ? 'list-check' : 'shopping-cart'}"></i>
+                        ${product.hasVariants ? 'Ver opciones' : 'Agregar'}
                     </button>
                 </div>
             </div>
@@ -425,23 +425,71 @@
                 }
             }
         });
+        dialog.addEventListener('change', event => {
+            if (event.target.id !== 'mvDetailVariant') return;
+            const product = allProducts.find(item => String(item.id) === String(event.target.dataset.productId));
+            if (!product || !Array.isArray(product.variants)) return;
+            const variant = product.variants.find(item => String(item.dbId || item.id) === String(event.target.value));
+            if (!variant) return;
+            const price = dialog.querySelector('#mvDetailPrice');
+            const availability = dialog.querySelector('#mvDetailAvailability');
+            const unit = dialog.querySelector('#mvDetailUnit');
+            const quantity = dialog.querySelector('#mvDetailQuantity');
+            const add = dialog.querySelector('[data-detail-add]');
+            const original = Number(variant.originalPrice || 0);
+            if (price) price.innerHTML = (original > Number(variant.price) ? '<del>USD ' + original.toFixed(2) + '</del>' : '') +
+                '<strong>USD ' + Number(variant.price).toFixed(2) + '</strong>' +
+                (variant.priceCup != null ? '<span>CUP ' + Number(variant.priceCup).toFixed(2) + '</span>' : '');
+            if (availability) {
+                availability.classList.toggle('is-available', !!variant.available);
+                availability.classList.toggle('is-unavailable', !variant.available);
+                availability.innerHTML = '<span aria-hidden="true"></span>' + (variant.available ? 'Disponible' : 'Agotado / No disponible');
+            }
+            if (unit) unit.innerHTML = 'Presentación: <strong>' + escapeDetailHTML(variant.name) + '</strong>' +
+                (Number(variant.stock) > 0 ? ' · Existencias: ' + Number(variant.stock) : '');
+            if (quantity) { quantity.value = '1'; quantity.max = String(Math.max(1, Math.min(99, Number(variant.stock) || 1))); }
+            if (add) {
+                add.disabled = !variant.available;
+                add.innerHTML = '<span aria-hidden="true">🛒</span> ' + (variant.available ? 'Agregar al carrito' : 'No disponible');
+            }
+        });
         dialog.addEventListener('click', event => {
             const qtyButton = event.target.closest('[data-detail-qty]');
             if (qtyButton) {
                 const input = dialog.querySelector('#mvDetailQuantity');
-                const next = Math.max(1, Math.min(99, Number(input?.value || 1) + Number(qtyButton.dataset.detailQty)));
+                const max = Math.max(1, Math.min(99, Number(input?.max || 99)));
+                const next = Math.max(1, Math.min(max, Number(input?.value || 1) + Number(qtyButton.dataset.detailQty)));
                 if (input) input.value = String(next);
             }
             const addButton = event.target.closest('[data-detail-add]');
             if (addButton) {
                 const product = allProducts.find(item => String(item.id) === String(addButton.dataset.detailAdd));
-                if (!product || !window.mvCart || product.available === false) return;
-                const quantity = Math.max(1, Math.min(99, Number(dialog.querySelector('#mvDetailQuantity')?.value || 1)));
-                window.mvCart.addItem({
-                    id: product.id, dbId: product.dbId, name: product.name, price: product.price, priceCup: product.priceCup,
-                    offerOriginalPrice: product.offerOriginalPrice, offerPercent: product.offerPercent,
-                    image: product.image, category: getCategoryName(product.category), unit: product.unit || 'unidad', unitsPerSale: product.unitsPerSale || 1
+                if (!product || !window.mvCart) return;
+                const variantSelect = dialog.querySelector('#mvDetailVariant');
+                if (product.hasVariants && String(variantSelect?.dataset.productId || '') !== String(product.id)) {
+                    openProductDetail(product.id);
+                    return;
+                }
+                const variant = product.hasVariants ? product.variants?.find(item => String(item.dbId || item.id) === String(variantSelect?.value || '')) : null;
+                if (product.hasVariants && (!variant || !variant.available)) return;
+                if (!product.hasVariants && product.available === false) return;
+                const isSuggestion = !!addButton.closest('.mv-detail-suggestions');
+                const quantityInput = dialog.querySelector('#mvDetailQuantity');
+                const quantity = isSuggestion ? 1 : Math.max(1, Math.min(99, Number(quantityInput?.value || 1), Number(variant?.stock || product.stock || 99)));
+                const added = window.mvCart.addItem({
+                    id: product.id, dbId: product.dbId, name: product.name,
+                    variantDbId: variant?.dbId || variant?.id || null,
+                    variantName: variant?.name || null,
+                    hasVariants: product.hasVariants === true,
+                    available: variant ? variant.available : product.available,
+                    stock: variant ? Number(variant.stock || 0) : Number(product.stock || 0),
+                    price: variant?.price ?? product.price, priceCup: variant?.priceCup ?? product.priceCup,
+                    offerOriginalPrice: variant?.offerOriginalPrice ?? product.offerOriginalPrice,
+                    offerPercent: variant?.offerPercent ?? product.offerPercent,
+                    image: product.image, category: getCategoryName(product.category),
+                    unit: variant?.unit || product.unit || 'unidad', unitsPerSale: product.unitsPerSale || 1
                 }, quantity);
+                if (added === false) return;
                 if (typeof dialog.close === 'function' && dialog.open) dialog.close();
                 else {
                     dialog.removeAttribute('open');
@@ -491,12 +539,35 @@
         const content = dialog.querySelector('#mvDetailContent');
         const name = escapeDetailHTML(product.name);
         const image = escapeDetailHTML(product.image || '');
-        const unit = escapeDetailHTML(product.unit || 'unidad');
+        const variants = Array.isArray(product.variants) ? product.variants : [];
+        const hasVariants = product.hasVariants === true && variants.length > 0;
+        const selectedVariant = hasVariants ? (variants.find(variant => variant.available) || variants[0]) : null;
+        const unit = escapeDetailHTML(selectedVariant?.unit || product.unit || 'unidad');
         const unitsPerSale = Math.max(1, Math.floor(Number(product.unitsPerSale) || 1));
         const category = escapeDetailHTML(getCategoryName(product.category) || 'Producto');
-        const price = Number(product.price || 0);
-        const oldPrice = Number(product.originalPrice || 0);
-        const available = product.available !== false && Number(product.stock || 0) > 0;
+        const price = Number(selectedVariant?.price ?? product.price ?? 0);
+        const oldPrice = Number(selectedVariant?.originalPrice ?? product.originalPrice ?? 0);
+        const available = hasVariants ? !!selectedVariant?.available : product.available !== false && Number(product.stock || 0) > 0;
+        const stock = hasVariants ? Number(selectedVariant?.stock || 0) : Number(product.stock || 0);
+        const priceMarkup = variant => {
+            const currentPrice = Number(variant?.price ?? product.price ?? 0);
+            const original = Number(variant?.originalPrice ?? product.originalPrice ?? 0);
+            const cup = variant?.priceCup ?? product.priceCup;
+            return (original > currentPrice ? '<del>USD ' + original.toFixed(2) + '</del>' : '') +
+                '<strong>USD ' + currentPrice.toFixed(2) + '</strong>' +
+                (cup != null ? '<span>CUP ' + Number(cup).toFixed(2) + '</span>' : '');
+        };
+        const availableMarkup = variant => {
+            const ok = hasVariants ? !!variant?.available : available;
+            return '<span aria-hidden="true"></span>' + (ok ? 'Disponible' : 'Agotado / No disponible');
+        };
+        const unitMarkup = variant => {
+            const variantStock = hasVariants ? Number(variant?.stock || 0) : Number(product.stock || 0);
+            const presentation = hasVariants ? variant?.name : (product.unit || 'unidad');
+            return 'Presentación: <strong>' + escapeDetailHTML(presentation || 'unidad') + '</strong>' +
+                (!hasVariants && unitsPerSale > 1 ? ' · Contiene ' + unitsPerSale + ' unidades' : '') +
+                (variantStock > 0 ? ' · Existencias: ' + variantStock : '');
+        };
         const related = allProducts.filter(item => String(item.id) !== String(product.id) && item.available !== false &&
             (item.category && item.category === product.category)).slice(0, 4);
         const suggestions = related.length ? related : allProducts.filter(item =>
@@ -507,9 +578,10 @@
             <div class="mv-detail-info">
               <p class="mv-detail-category">${category}</p>
               <h2 id="mvDetailTitle">${name}</h2>
-              <div class="mv-detail-price">${oldPrice > price ? '<del>USD ' + oldPrice.toFixed(2) + '</del>' : ''}<strong>USD ${price.toFixed(2)}</strong>${product.priceCup != null ? '<span>CUP ' + Number(product.priceCup).toFixed(2) + '</span>' : ''}</div>
-              <p class="mv-detail-availability ${available ? 'is-available' : 'is-unavailable'}"><span aria-hidden="true"></span>${available ? 'Disponible' : 'Agotado / No disponible'}</p>
-              <p class="mv-detail-unit">Presentación: <strong>${unit}</strong>${unitsPerSale>1 ? ' · Contiene '+unitsPerSale+' unidades' : ''}${available && Number(product.stock) > 0 ? ' · Existencias: ' + Number(product.stock) : ''}</p>
+              ${hasVariants ? '<div class="mv-detail-variant-picker"><label for="mvDetailVariant">Presentaciones disponibles</label><select id="mvDetailVariant" data-product-id="' + escapeDetailHTML(product.id) + '">' + variants.map(variant => '<option value="' + escapeDetailHTML(variant.dbId || variant.id) + '" ' + (String(variant.dbId || variant.id) === String(selectedVariant?.dbId || selectedVariant?.id) ? 'selected' : '') + (variant.available ? '' : ' disabled') + '>' + escapeDetailHTML(variant.name) + ' · USD ' + Number(variant.price || 0).toFixed(2) + (variant.available ? '' : ' · Agotado') + '</option>').join('') + '</select><small>Cada presentación tiene su propio precio y existencias.</small></div>' : ''}
+              <div class="mv-detail-price" id="mvDetailPrice">${priceMarkup(selectedVariant)}</div>
+              <p class="mv-detail-availability ${available ? 'is-available' : 'is-unavailable'}" id="mvDetailAvailability">${availableMarkup(selectedVariant)}</p>
+              <p class="mv-detail-unit" id="mvDetailUnit">${unitMarkup(selectedVariant)}</p>
               <div class="mv-product-help" role="group" aria-label="Atención al cliente por WhatsApp">
                 <span class="mv-product-help__icon" aria-hidden="true"><i data-lucide="message-circle"></i></span>
                 <div class="mv-product-help__body">
@@ -525,7 +597,7 @@
               <div class="mv-detail-buy">
                 <div class="mv-detail-quantity" aria-label="Cantidad">
                   <button type="button" data-detail-qty="-1" aria-label="Disminuir cantidad">−</button>
-                  <input id="mvDetailQuantity" type="number" min="1" max="99" value="1" inputmode="numeric" aria-label="Cantidad a comprar">
+                  <input id="mvDetailQuantity" type="number" min="1" max="${Math.max(1,Math.min(99,stock||99))}" value="1" inputmode="numeric" aria-label="Cantidad a comprar">
                   <button type="button" data-detail-qty="1" aria-label="Aumentar cantidad">+</button>
                 </div>
                 <button type="button" class="mv-detail-add" data-detail-add="${escapeDetailHTML(product.id)}" ${available ? '' : 'disabled'}><span aria-hidden="true">🛒</span> ${available ? 'Agregar al carrito' : 'No disponible'}</button>
@@ -540,13 +612,12 @@
                 <button type="button" class="mv-detail-suggestion-open" data-detail-product="${escapeDetailHTML(item.id)}" aria-label="Ver ${escapeDetailHTML(item.name)}">
                   <img src="${escapeDetailHTML(item.image || '')}" alt="" loading="lazy"><span>${escapeDetailHTML(item.name)}</span>
                 </button>
-                <strong>USD ${Number(item.price || 0).toFixed(2)}</strong>
-                <button type="button" class="mv-detail-suggestion-add" data-detail-add="${escapeDetailHTML(item.id)}">Añadir</button>
+                <strong>${item.hasVariants ? 'Desde ' : ''}USD ${Number(item.price || 0).toFixed(2)}</strong>
+                <button type="button" class="mv-detail-suggestion-add" data-detail-add="${escapeDetailHTML(item.id)}">${item.hasVariants ? 'Ver presentaciones' : 'Añadir'}</button>
               </article>`).join('') + '</div><span class="mv-detail-suggestions-hint" aria-hidden="true"><span class="mv-detail-suggestions-hint__arrow"><i data-lucide="chevron-right"></i></span></span></div>' : '<p class="mv-detail-no-suggestions">No hay artículos similares disponibles en este momento.</p>'}
           </section>`;
         if (typeof lucide !== 'undefined') lucide.createIcons();
         const updateSuggestionHint = initSuggestionCarouselHint(dialog);
-        // Open robustly: native modal where available, visible dialog fallback otherwise.
         if (!dialog.open) {
             try {
                 if (typeof dialog.showModal === 'function') dialog.showModal();
@@ -606,9 +677,13 @@
 
         const product = allProducts.find(p => p.id === productId);
         if (!product) return;
+        if (product.hasVariants) {
+            openProductDetail(product.id);
+            return;
+        }
 
         if (window.mvCart) {
-            window.mvCart.addItem({
+            const added = window.mvCart.addItem({
                 id: product.id,
                 dbId: product.dbId,
                 name: product.name,
@@ -621,6 +696,7 @@
                 unit: product.unit || 'unidad',
                 unitsPerSale: product.unitsPerSale || 1
             });
+            if (added === false) return;
         }
 
         // Button animation

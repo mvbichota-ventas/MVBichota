@@ -44,7 +44,7 @@
       .map(value => String(value).trim().toLocaleLowerCase());
   }
 
-  function mapProduct(product, categoryById, localDescription, dailyOffer, popularityByProductId) {
+  function mapProduct(product, categoryById, localDescription, dailyOffer, popularityByProductId, variantRowsByProductId) {
     const category = product.categories || product.category || categoryById.get(product.category_id) || {};
     const regularPrice = Number(product.price || 0);
     const salePrice = product.sale_price == null ? null : Number(product.sale_price);
@@ -54,7 +54,7 @@
     const hasDailyOffer = Number.isFinite(offerPercent) && offerPercent > 0 && offerPercent <= 90;
     const offerPrice = hasDailyOffer ? Number((catalogPrice * (1 - offerPercent / 100)).toFixed(2)) : catalogPrice;
 
-    return {
+    const mapped = {
       id: product.legacy_id || product.slug || product.id,
       dbId: product.id,
       slug: product.slug || '',
@@ -82,6 +82,50 @@
       unitsSold: Number(popularityByProductId.get(String(product.id)) || 0),
       allowInCombo: product.allow_in_combo !== false && product.is_available !== false && Number(product.stock || 0) > 0
     };
+    const variantRows = variantRowsByProductId.get(String(product.id)) || [];
+    const variants = variantRows.filter(variant => variant.active !== false).map(variant => {
+      const regularPrice = Number(variant.price || 0);
+      const salePrice = variant.sale_price == null ? null : Number(variant.sale_price);
+      const discounted = Number.isFinite(salePrice) && salePrice > 0 && salePrice < regularPrice;
+      const catalogPrice = discounted ? salePrice : regularPrice;
+      const offerPrice = hasDailyOffer ? Number((catalogPrice * (1 - offerPercent / 100)).toFixed(2)) : catalogPrice;
+      const stock = Math.max(0, Number(variant.stock || 0));
+      return {
+        id: variant.id,
+        dbId: variant.id,
+        name: variant.name || 'Presentación',
+        unit: variant.unit || product.unit || 'unidad',
+        price: offerPrice,
+        originalPrice: hasDailyOffer ? catalogPrice : (discounted ? regularPrice : null),
+        offerOriginalPrice: hasDailyOffer ? catalogPrice : null,
+        offerPercent: hasDailyOffer ? offerPercent : null,
+        priceCup: variant.price_cup == null ? null : Number(variant.price_cup),
+        stock,
+        available: product.is_available !== false && variant.is_available !== false && variant.active !== false && stock > 0,
+        active: variant.active !== false,
+        sortOrder: Number(variant.sort_order || 0)
+      };
+    }).sort((a, b) => a.sortOrder - b.sortOrder);
+
+    if (variants.length) {
+      const lowest = variants.slice().sort((a, b) => a.price - b.price)[0];
+      mapped.hasVariants = true;
+      mapped.variants = variants;
+      mapped.price = lowest.price;
+      mapped.originalPrice = lowest.originalPrice;
+      mapped.oldPrice = lowest.originalPrice;
+      mapped.offerOriginalPrice = lowest.offerOriginalPrice;
+      mapped.offerPercent = lowest.offerPercent;
+      mapped.priceCup = lowest.priceCup;
+      mapped.unit = lowest.unit;
+      mapped.stock = variants.reduce((total, variant) => total + variant.stock, 0);
+      mapped.available = variants.some(variant => variant.available);
+      mapped.allowInCombo = false;
+    } else {
+      mapped.hasVariants = false;
+      mapped.variants = [];
+    }
+    return mapped;
   }
 
 
@@ -264,11 +308,15 @@
           return [];
         });
 
+      const variantsRequest = client.from('product_variants').select('id,product_id,name,unit,price,price_cup,sale_price,stock,active,is_available,sort_order').eq('active', true).order('sort_order')
+        .then(result => result)
+        .catch(error => ({ data: [], error }));
       const request = Promise.all([
         loadProducts(),
         client.from('categories').select('*').eq('active', true),
         client.from('store_settings').select('setting_value').eq('setting_key', 'daily_offers').maybeSingle(),
-        popularityRequest
+        popularityRequest,
+        variantsRequest
       ]);
       const timeout = new Promise((_, reject) => {
         timeoutId = setTimeout(
@@ -281,8 +329,9 @@
       let categoryResult;
       let dailyOfferResult;
       let popularityRows = [];
+      let variantResult;
       try {
-        [productResult, categoryResult, dailyOfferResult, popularityRows] = await Promise.race([request, timeout]);
+        [productResult, categoryResult, dailyOfferResult, popularityRows, variantResult] = await Promise.race([request, timeout]);
       } finally {
         clearTimeout(timeoutId);
       }
@@ -313,6 +362,25 @@
       }
 
       const popularityByProductId = new Map((popularityRows || []).map(row => [String(row.product_id), Number(row.units_sold || 0)]));
+      let variantRows = [];
+      if (variantResult?.error) {
+        const missingVariantTable = variantResult.error.code === 'PGRST205' ||
+          variantResult.error.code === '42P01' ||
+          /product_variants.*(does not exist|schema cache|not found)|relation .*product_variants.*does not exist/i.test(variantResult.error.message || '');
+        if (missingVariantTable) {
+          console.warn('[MV Bichota] La tabla de presentaciones aún no está instalada; se usará el catálogo tradicional.');
+        } else {
+          throw variantResult.error;
+        }
+      } else {
+        variantRows = Array.isArray(variantResult?.data) ? variantResult.data : [];
+      }
+      const variantRowsByProductId = new Map();
+      variantRows.forEach(variant => {
+        const key = String(variant.product_id);
+        if (!variantRowsByProductId.has(key)) variantRowsByProductId.set(key, []);
+        variantRowsByProductId.get(key).push(variant);
+      });
       const localDescriptions = new Map();
 
       const categories = categoryRows.map(mapCategory);
@@ -325,10 +393,12 @@
         const localDescription = productLookupKeys(product)
           .map(key => localDescriptions.get(key))
           .find(description => typeof description === 'string' && description.trim()) || '';
-        const mapped = mapProduct(product, categoryById, localDescription, dailyOfferByProductId.get(String(product.id)), popularityByProductId);
+        const mapped = mapProduct(product, categoryById, localDescription, dailyOfferByProductId.get(String(product.id)), popularityByProductId, variantRowsByProductId);
         const stock = Number(product.stock || 0);
-        mapped.available = product.is_available !== false && stock > 0;
-        mapped.stock = stock;
+        if (!mapped.hasVariants) {
+          mapped.available = product.is_available !== false && stock > 0;
+          mapped.stock = stock;
+        }
         if (!mapped.category) {
           const category = categoryById.get(product.category_id);
           if (category) mapped.category = category.slug || category.id;
@@ -378,6 +448,10 @@
           refreshTimer = setTimeout(refresh, 350);
         })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'categories' }, () => {
+          clearTimeout(refreshTimer);
+          refreshTimer = setTimeout(refresh, 350);
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'product_variants' }, () => {
           clearTimeout(refreshTimer);
           refreshTimer = setTimeout(refresh, 350);
         })
