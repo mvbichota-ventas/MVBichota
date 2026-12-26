@@ -129,5 +129,45 @@ BEGIN
        OR position('product_variants' in v_rpc) = 0 THEN
         RAISE EXCEPTION 'create_public_order must remain SECURITY DEFINER and validate product variants';
     END IF;
+
+    IF NOT EXISTS (
+        SELECT 1 FROM information_schema.columns
+         WHERE table_schema='public' AND table_name='product_variants' AND column_name='description'
+    ) OR NOT EXISTS (
+        SELECT 1 FROM information_schema.columns
+         WHERE table_schema='public' AND table_name='product_variants' AND column_name='image_url'
+    ) OR NOT EXISTS (
+        SELECT 1 FROM information_schema.columns
+         WHERE table_schema='public' AND table_name='product_variants' AND column_name='is_featured'
+    ) THEN
+        RAISE EXCEPTION 'Product variants are missing presentation-specific media/featured columns';
+    END IF;
+
+    IF NOT has_column_privilege('anon', 'public.product_variants', 'description', 'SELECT')
+       OR NOT has_column_privilege('anon', 'public.product_variants', 'image_url', 'SELECT')
+       OR NOT has_column_privilege('anon', 'public.product_variants', 'is_featured', 'SELECT') THEN
+        RAISE EXCEPTION 'Public catalog roles must be able to read presentation description, image and featured flag';
+    END IF;
+
+    IF has_column_privilege('anon', 'public.product_variants', 'sku', 'SELECT')
+       OR has_column_privilege('authenticated', 'public.product_variants', 'sku', 'SELECT') THEN
+        RAISE EXCEPTION 'Internal SKU must remain excluded from public and authenticated direct SELECT';
+    END IF;
+
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_indexes
+         WHERE schemaname='public' AND tablename='product_variants'
+           AND indexname='uq_product_variants_one_featured_per_product'
+    ) THEN
+        RAISE EXCEPTION 'Unique featured presentation index is missing';
+    END IF;
+
+    SELECT pg_get_functiondef('public.save_product_variants(uuid,jsonb)'::regprocedure)
+      INTO v_save_rpc;
+    IF position('is_featured' in v_save_rpc) = 0
+       OR position('image_url' in v_save_rpc) = 0
+       OR position('description' in v_save_rpc) = 0 THEN
+        RAISE EXCEPTION 'save_product_variants must persist the additional presentation fields';
+    END IF;
 END;
 $test$;
