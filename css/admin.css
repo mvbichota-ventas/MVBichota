@@ -1194,3 +1194,10 @@ html[data-theme="dark"] .product-variant-row{background:#272022;border-color:var
 @media(max-width:700px){.product-variant-switches{grid-template-columns:1fr}}
 
 .product-editor-grid .field[hidden]{display:none!important}
+
+
+/* Campos extendidos del editor de presentaciones */
+.product-variant-row__grid .field.full-field{grid-column:1/-1}
+.product-variant-row__grid textarea{width:100%;min-height:72px;box-sizing:border-box;resize:vertical}
+.product-variant-row__grid input[type=file]{margin-top:7px}
+.product-variant-row__grid [data-v-image-preview][hidden]{display:none}
