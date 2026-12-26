@@ -140,7 +140,9 @@
         }
         window.mvCart.addItem({
           id: offer.cartId,
-          dbId: offer.product.id,
+          dbId: offer.product.dbId || offer.product.id,
+          hasVariants: offer.product.hasVariants === true,
+          variants: offer.product.variants || [],
           name: offer.product.name,
           price: offer.price,
           offerOriginalPrice: offer.originalPrice,
