@@ -1154,3 +1154,14 @@ html[data-theme="dark"] #catalogo .product-card__presentation,
 html[data-theme="dark"] .products__grid .product-card__presentation {
   color: #d4c3c7;
 }
+
+
+/* Selector compacto de presentaciones en las tarjetas del catálogo */
+.product-card__variant-pills{display:flex;gap:6px;max-width:100%;margin:0 12px 10px;padding:2px 1px 6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#c8a56d transparent}
+.product-card__variant-pill{flex:0 0 auto;max-width:100%;padding:6px 10px;border:1px solid #e6d8d8;border-radius:999px;background:#fff;color:#6b3439;font:600 11px/1.2 inherit;cursor:pointer;white-space:nowrap}
+.product-card__variant-pill:hover,.product-card__variant-pill.is-selected{border-color:#7a0c0c;background:#7a0c0c;color:#fff}
+.product-card__variant-pill:focus-visible{outline:2px solid #c99b58;outline-offset:2px}
+.product-card__cart-btn:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:700px){.product-card__variant-pills{gap:5px;margin-left:9px;margin-right:9px}.product-card__variant-pill{padding:7px 9px;font-size:10px}}
+html[data-theme="dark"] .product-card__variant-pill{background:#2b2021;border-color:#594144;color:#f5dfe1}
+html[data-theme="dark"] .product-card__variant-pill.is-selected{background:#7a0c0c;border-color:#a13b43;color:#fff}
