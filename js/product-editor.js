@@ -286,7 +286,8 @@ async function save(e){e.preventDefault();const form=e.target;if(form.dataset.sa
   for(const variant of variantRows){
    const key=variant.name.toLocaleLowerCase('es');
    if(!variant.name||!variant.unit)throw Error('Cada presentación necesita un nombre y una unidad.');
-   if(names.has(key))throw Error('No repitas el nombre de una presentación.');names.add(key);
+   if(variant.active&&names.has(key))throw Error('No repitas el nombre entre presentaciones activas.');
+   if(variant.active)names.add(key);
    if(!Number.isFinite(variant.price)||variant.price<0)throw Error('Cada presentación necesita un precio USD válido.');
    if(variant.price_cup!==null&&(!Number.isFinite(variant.price_cup)||variant.price_cup<0))throw Error('El precio CUP de cada presentación debe ser un número válido.');
    if(variant.sale_price!==null&&(!Number.isFinite(variant.sale_price)||variant.sale_price<=0||variant.sale_price>=variant.price))throw Error('El precio promocional debe ser mayor que cero y menor que el precio regular.');
