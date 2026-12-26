@@ -1192,3 +1192,5 @@ html[data-theme="dark"] .product-variant-row{background:#272022;border-color:var
 .product-switch[hidden]{display:none!important}
 .product-variant-switches{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 @media(max-width:700px){.product-variant-switches{grid-template-columns:1fr}}
+
+.product-editor-grid .field[hidden]{display:none!important}
