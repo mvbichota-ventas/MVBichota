@@ -101,7 +101,7 @@
         offerPercent: hasDailyOffer ? offerPercent : null,
         priceCup: variant.price_cup == null ? null : Number(variant.price_cup),
         stock,
-        available: variant.is_available !== false && variant.active !== false && stock > 0,
+        available: product.is_available !== false && variant.is_available !== false && variant.active !== false && stock > 0,
         active: variant.active !== false,
         sortOrder: Number(variant.sort_order || 0)
       };
