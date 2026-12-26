@@ -59,6 +59,7 @@ window.MV_OPEN_PRODUCT_EDITOR=async function(product){
  <div class="section-title"><div><h3>Presentaciones disponibles</h3><p>Configura diferentes tamaños, precios y existencias para un mismo producto.</p></div></div>
  <label class="product-switch"><input type="checkbox" id="productHasVariants" ${productVariants.some(v=>v.active===true)?'checked':''} ${productVariantsSupported?'':'disabled'}><span><b>Este producto tiene varias presentaciones</b><small>Ejemplo: arroz de 2 kg, 5 kg y 10 kg. Cada opción tendrá precio y stock propios.</small></span></label>
  <p class="hint full-field" data-variant-feature-note>${productVariantsSupported?'Las presentaciones se venden de forma independiente y se identifican en el carrito y en el pedido.':'La tabla de presentaciones todavía no existe en Supabase. Aplica primero la migración incluida en este Pull Request.'}</p>
+ <p class="hint full-field">Los productos con varias presentaciones no se podrán incluir en combos personalizados hasta que el constructor de combos permita elegir una presentación concreta.</p>
  <div id="productVariantsEditor" ${productVariants.some(v=>v.active===true)?'':'hidden'}>
   <div id="productVariantRows"></div>
   <button type="button" class="btn ghost" id="addProductVariant" ${productVariantsSupported?'':'disabled'}>＋ Agregar presentación</button>
