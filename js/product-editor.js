@@ -3,13 +3,16 @@
 'use strict';
 const BUCKET='product-images',MAX_FILE=8*1024*1024,ALLOWED=new Set(['image/jpeg','image/png','image/webp']);
 const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let sb,items=[],editing=null,dragged=-1,cupPriceSupported=null,unitsPerSaleSupported=null,productVariantsSupported=null,productVariantMediaSupported=null,productVariants=[],selectedIndex=0;
+let sb,items=[],editing=null,dragged=-1,cupPriceSupported=null,unitsPerSaleSupported=null,productVariantsSupported=null,productVariantMediaSupported=null,productVariantMultiplierSupported=null,productVariants=[],variantMultiplierMode=false,selectedIndex=0;
 function makeSlug(value){return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')}
 async function uniqueSlug(name,currentId){const base=makeSlug(name);if(!base)throw Error('El nombre no produce un identificador válido.');let candidate=base,n=2;while(true){let query=sb.from('products').select('id').eq('slug',candidate).limit(1);if(currentId)query=query.neq('id',currentId);const {data,error}=await query;if(error)throw error;if(!data?.length)return candidate;candidate=base+'-'+n++}}
 function describeError(error){return [error?.message,error?.code&&'Código: '+error.code,error?.details&&'Detalles: '+error.details,error?.hint&&'Sugerencia: '+error.hint].filter(Boolean).join(' | ')||'Error desconocido de Supabase'}
 function toast(text,error=false){const el=$('#toast');if(!el)return;el.textContent=text;el.className='toast show'+(error?' error':'');setTimeout(()=>el.className='toast',3600)}
 function parseImages(p){let list=Array.isArray(p.images)?p.images:[];list=list.map(x=>typeof x==='string'?{url:x}:x).filter(x=>x&&x.url);if(p.image_url&&!list.some(x=>x.url===p.image_url))list.unshift({url:p.image_url});return list.map(x=>({url:x.url,file:null,removed:false,originalUrl:x.url,originalFile:null,backgroundProcessed:false}))}
 function field(label,name,value='',type='text',extra=''){return `<label class="field ${extra}"><span>${label}</span><input name="${name}" type="${type}" value="${esc(value)}" ${type==='number'?'step="0.01"':''}></label>`}
+function createVariantUuid(){if(window.crypto&&typeof window.crypto.randomUUID==='function')return window.crypto.randomUUID();return'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)})}
+function refreshVariantCalculatedPrices(){const base=Number($('#editorFields [name=price]')?.value||0);$('#productVariantRows')?.querySelectorAll('[data-variant-row]').forEach(row=>{const multiplier=Number(row.querySelector('[data-v-multiplier]')?.value||0),price=row.querySelector('[data-v-price]');if(price)price.value=Number.isInteger(multiplier)&&multiplier>0?(base*multiplier).toFixed(2):''})}
+function renderVariantPriceFields(v){if(variantMultiplierMode)return '<label class="field"><span>Unidades incluidas *</span><input data-v-multiplier type="number" min="1" max="1000" step="1" value="'+esc(v.quantity_multiplier??'')+'" placeholder="Ej.: 6"></label><label class="field"><span>Precio USD calculado</span><input data-v-price type="number" min="0" step="0.01" value="'+esc(v.price??'')+'" readonly><small>Precio de una unidad × unidades incluidas.</small></label><label class="field"><span>Precio CUP (opcional)</span><input data-v-cup type="number" min="0" step="0.01" value="'+esc(v.price_cup??'')+'"></label>';return '<label class="field"><span>Precio USD *</span><input data-v-price type="number" min="0" step="0.01" value="'+esc(v.price??'')+'"></label><label class="field"><span>Precio CUP (opcional)</span><input data-v-cup type="number" min="0" step="0.01" value="'+esc(v.price_cup??'')+'"></label><label class="field"><span>Precio promocional USD</span><input data-v-sale type="number" min="0" step="0.01" value="'+esc(v.sale_price??'')+'"></label>'}
 function renderProductVariantRows(){
  const box=$('#productVariantRows');if(!box)return;
  box.innerHTML=productVariants.length?productVariants.map((v,i)=>`
@@ -18,9 +21,7 @@ function renderProductVariantRows(){
    <div class="product-variant-row__grid">
     <label class="field"><span>Nombre de presentación *</span><input data-v-name maxlength="80" value="${esc(v.name||'')}" placeholder="Ej.: 2 kg"></label>
     <label class="field"><span>Unidad *</span><input data-v-unit maxlength="40" value="${esc(v.unit||'unidad')}" placeholder="kg, bolsa, caja…"></label>
-    <label class="field"><span>Precio USD *</span><input data-v-price type="number" min="0" step="0.01" value="${esc(v.price??'')}"></label>
-    <label class="field"><span>Precio CUP (opcional)</span><input data-v-cup type="number" min="0" step="0.01" value="${esc(v.price_cup??'')}"></label>
-    <label class="field"><span>Precio promocional USD</span><input data-v-sale type="number" min="0" step="0.01" value="${esc(v.sale_price??'')}"></label>
+    ${renderVariantPriceFields(v)}
     <label class="field"><span>Existencias de esta presentación</span><input data-v-stock type="number" min="0" step="1" value="${esc(v.stock??0)}"></label>
     <label class="field"><span>SKU (opcional)</span><input data-v-sku maxlength="80" value="${esc(v.sku||'')}" placeholder="Código interno"></label>
     <label class="field"><span>Orden de visualización</span><input data-v-sort type="number" step="1" value="${esc(v.sort_order??i)}"></label>
@@ -51,6 +52,8 @@ function renderProductVariantRows(){
   const preview=input.closest('label')?.querySelector('[data-v-image-preview]');
   if(preview&&!input.closest('label')?.querySelector('[data-v-image-file]')?.files?.length){preview.src=input.value;preview.hidden=!input.value;}
  }));
+ box.querySelectorAll('[data-v-multiplier]').forEach(input=>input.addEventListener('input',refreshVariantCalculatedPrices));
+ refreshVariantCalculatedPrices();
 }
 function syncProductVariantMode(){
  const checkbox=$('#productHasVariants'),editor=$('#productVariantsEditor'),productAvailability=$('[data-product-availability-switch]'),comboField=$('.allow-combo-field');
@@ -61,22 +64,25 @@ function syncProductVariantMode(){
 }
 window.MV_OPEN_PRODUCT_EDITOR=async function(product){
  editing=product||null;items=product?parseImages(product):[];productVariants=[];selectedIndex=0;
- const [categoryResult,cupProbe,unitsProbe,variantProbe,variantMediaProbe]=await Promise.all([
+ const [categoryResult,cupProbe,unitsProbe,variantProbe,variantMediaProbe,variantMultiplierProbe]=await Promise.all([
   sb.from('categories').select('id,name').order('sort_order'),
   cupPriceSupported===null?sb.from('products').select('price_cup').limit(1):Promise.resolve({error:cupPriceSupported?null:new Error('price_cup todavía no está disponible')}),
   unitsPerSaleSupported===null?sb.from('products').select('units_per_sale').limit(1):Promise.resolve({error:unitsPerSaleSupported?null:new Error('units_per_sale todavía no está disponible')}),
   productVariantsSupported===null?sb.from('product_variants').select('id').limit(1):Promise.resolve({error:productVariantsSupported?null:new Error('product_variants todavía no está disponible')}),
-  productVariantMediaSupported===null?sb.from('product_variants').select('description,image_url,is_featured').limit(1):Promise.resolve({error:productVariantMediaSupported?null:new Error('La ampliación de presentaciones todavía no está disponible')})
+  productVariantMediaSupported===null?sb.from('product_variants').select('description,image_url,is_featured').limit(1):Promise.resolve({error:productVariantMediaSupported?null:new Error('La ampliación de presentaciones todavía no está disponible')}),
+  productVariantMultiplierSupported===null?sb.from('product_variants').select('quantity_multiplier').limit(1):Promise.resolve({error:productVariantMultiplierSupported?null:new Error('El cálculo automático por unidad todavía no está disponible')})
  ]);
  const {data,error}=categoryResult;if(error)throw error;
  if(cupPriceSupported===null)cupPriceSupported=!cupProbe.error;
  if(unitsPerSaleSupported===null)unitsPerSaleSupported=!unitsProbe.error;
  if(productVariantsSupported===null)productVariantsSupported=!variantProbe.error;
  if(productVariantMediaSupported===null)productVariantMediaSupported=productVariantsSupported&&!variantMediaProbe.error;
+ if(productVariantMultiplierSupported===null)productVariantMultiplierSupported=productVariantsSupported&&!variantMultiplierProbe.error;
  if(product&&productVariantsSupported){
   const result=await sb.rpc('get_admin_product_variants',{p_product_id:product.id});
   if(result.error)throw result.error;productVariants=Array.isArray(result.data)?result.data:[];
  }
+ variantMultiplierMode=productVariants.length>0&&productVariants.some(v=>v.quantity_multiplier!=null);
  const cats=data||[];const cupPriceField=cupPriceSupported?field('Precio CUP','price_cup',product?.price_cup??'','number'):'';$('#editorTitle').textContent=product?'Editar producto':'Nuevo producto';$('#editor').dataset.type='product';$('#editor').dataset.id=product?.id||'';
  const fields=$('#editorFields');fields.className='form-grid product-editor-grid';fields.innerHTML=`
  <section class="product-form-section image-section"><div class="section-title"><div><h3>Fotografías</h3><p>JPG, PNG o WEBP · Máximo 8 MB · Se convierte a WEBP al guardar</p></div><span class="image-count" id="imageCount"></span></div><div class="product-image-drop" id="productDrop" tabindex="0"><strong>Arrastra las fotos aquí</strong><span>o elige cámara, galería o archivos</span><div class="image-source-actions"><button type="button" class="btn ghost" data-pick="camera">Cámara</button><button type="button" class="btn ghost" data-pick="gallery">Galería</button><button type="button" class="btn ghost" data-pick="files">Desde computadora</button></div><input hidden id="imageInput" type="file" accept="image/jpeg,image/png,image/webp" multiple><input hidden id="cameraInput" type="file" accept="image/jpeg,image/png,image/webp" capture="environment"></div><div class="image-preview-heading"><b>Vista previa</b><small>La primera fotografía será la portada del producto</small></div><div id="imagePreviewStage" class="image-preview-stage"><div class="image-preview-empty"><span>▧</span><b>Sin fotografías todavía</b><small>Agrega una imagen para ver la presentación</small></div></div><div class="product-ai-background"><div class="product-ai-heading"><b>Edición de fondo con IA</b><span>Procesamiento local</span></div><div class="product-ai-actions"><button type="button" class="btn ghost" id="removeProductBackground" disabled>Eliminar fondo</button><button type="button" class="btn ghost" id="whiteProductBackground" disabled>Colocar fondo blanco</button><button type="button" class="btn ghost" id="restoreProductBackground" disabled>Restaurar original</button></div><small id="productAiStatus">Selecciona una fotografía. La primera vez se descargará el modelo de IA (~44 MB); después quedará en la caché del navegador.</small></div><div id="imageProgress" class="image-progress" hidden><span></span></div><div class="image-gallery-heading"><b>Galería de fotografías</b><small>Selecciona, arrastra para ordenar o utiliza las herramientas</small></div><div id="imageGallery" class="product-image-gallery"></div></section>
@@ -86,6 +92,8 @@ window.MV_OPEN_PRODUCT_EDITOR=async function(product){
  <label class="product-switch"><input type="checkbox" id="productHasVariants" ${productVariants.some(v=>v.active===true)?'checked':''} ${productVariantsSupported?'':'disabled'}><span><b>Este producto tiene varias presentaciones</b><small>Ejemplo: arroz de 2 kg, 5 kg y 10 kg. Cada opción tendrá precio y stock propios.</small></span></label>
  <p class="hint full-field" data-variant-feature-note>${productVariantsSupported?'Las presentaciones se venden de forma independiente y se identifican en el carrito y en el pedido.':'La tabla de presentaciones todavía no existe en Supabase. Aplica primero la migración incluida en este Pull Request.'}</p>
  <p class="hint full-field">${productVariantMediaSupported?'Cada presentación puede tener descripción, imagen y estado destacado propios.':'Las imágenes, descripciones y el destacado necesitan la migración complementaria de esta ampliación.'}</p>
+ <label class="product-switch"><input type="checkbox" id="productVariantMultiplierMode" ${variantMultiplierMode?'checked':''} ${productVariantMultiplierSupported&&productVariantMediaSupported?'':'disabled'}><span><b>Calcular precios desde el precio de una unidad</b><small>Ejemplo: 2.50 USD por unidad → 6 = 15.00, 12 = 30.00 y 24 = 60.00 USD.</small></span></label>
+ <p class="hint full-field">${productVariantMultiplierSupported?'En este modo el precio de cada presentación se calcula automáticamente y se actualiza cuando cambias el precio unitario.':'El cálculo automático necesita la migración adicional de multiplicadores.'}</p>
  <p class="hint full-field">Los productos con varias presentaciones no se podrán incluir en combos personalizados hasta que el constructor de combos permita elegir una presentación concreta.</p>
  <div id="productVariantsEditor" ${productVariants.some(v=>v.active===true)?'':'hidden'}>
   <div id="productVariantRows"></div>
@@ -97,7 +105,9 @@ window.MV_OPEN_PRODUCT_EDITOR=async function(product){
  renderProductVariantRows();
  if(!productVariantMediaSupported)$('#productVariantRows')?.querySelectorAll('[data-v-description],[data-v-image-url],[data-v-image-file],[data-v-featured]').forEach(input=>{input.disabled=true;input.title='Aplica la migración complementaria de presentaciones para habilitar este campo.';});
  const variantToggle=$('#productHasVariants');if(variantToggle)variantToggle.addEventListener('change',syncProductVariantMode);
- $('#addProductVariant')?.addEventListener('click',()=>{productVariants.push({name:'',unit:'kg',price:'',sale_price:null,stock:0,active:true,is_available:true,sort_order:productVariants.length,is_featured:!productVariants.some(v=>v.is_featured)});renderProductVariantRows();});
+ const multiplierToggle=$('#productVariantMultiplierMode');if(multiplierToggle)multiplierToggle.addEventListener('change',()=>{variantMultiplierMode=multiplierToggle.checked;renderProductVariantRows();});
+ $('#editorFields [name=price]')?.addEventListener('input',refreshVariantCalculatedPrices);
+ $('#addProductVariant')?.addEventListener('click',()=>{productVariants.push({id:createVariantUuid(),name:'',unit:fields.querySelector('[name=unit]')?.value||'unidad',price:'',sale_price:null,stock:0,active:true,is_available:true,sort_order:productVariants.length,is_featured:!productVariants.some(v=>v.is_featured),quantity_multiplier:variantMultiplierMode?1:null});renderProductVariantRows();});
  syncProductVariantMode();
  const unitsInput=fields.querySelector('[name=units_per_sale]');if(unitsInput){unitsInput.min='1';unitsInput.step='1';if(!unitsPerSaleSupported){unitsInput.disabled=true;unitsInput.title='Aplica primero la migración de Supabase incluida en este Pull Request.';const note=unitsInput.closest('.field')?.querySelector('small');if(note)note.textContent='Campo pendiente: aplica primero la migración de Supabase incluida en este Pull Request.';}}const unitSelect=fields.querySelector('[name=unit]'),customUnitField=fields.querySelector('[data-custom-unit-field]');const syncCustomUnit=()=>{if(customUnitField)customUnitField.style.display=unitSelect.value==='__custom__'?'':'none'};unitSelect.addEventListener('change',syncCustomUnit);syncCustomUnit();if(product){fields.querySelector('[name=featured]').checked=!!product.featured;fields.querySelector('[name=allow_in_combo]').checked=product.allow_in_combo!==false}else fields.querySelector('[name=allow_in_combo]').checked=true;
  form.querySelector('.editor-actions .primary').textContent='Guardar producto';wireGallery();renderGallery();$('#editor').showModal();};
