@@ -385,9 +385,9 @@
                         <span class="price-current">${product.hasVariants ? 'Desde ' : ''}USD ${Number(product.price || 0).toFixed(2)}</span>
                         ${product.priceCup != null ? `<span class="price-cup">CUP ${Number(product.priceCup).toFixed(2)}</span>` : ''}
                     </div>
-                    <button class="product-card__cart-btn" data-product-id="${product.id}" aria-label="Agregar ${product.name} al carrito">
-                        <i data-lucide="shopping-cart"></i>
-                        Agregar
+                    <button class="product-card__cart-btn" data-product-id="${product.id}" aria-label="${product.hasVariants ? 'Ver presentaciones de ' : 'Agregar '}${product.name}${product.hasVariants ? '' : ' al carrito'}">
+                        <i data-lucide="${product.hasVariants ? 'list-check' : 'shopping-cart'}"></i>
+                        ${product.hasVariants ? 'Ver opciones' : 'Agregar'}
                     </button>
                 </div>
             </div>
