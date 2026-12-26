@@ -811,14 +811,14 @@ class MVCart {
                     ? (Number(item.quantity || 0) + ' × ' + item.variant_name)
                     : mvFormatQuantityUnit(item.quantity, item.unit);
                 const lineTotal = Number(item.line_total || 0).toFixed(2);
-                message += `${prefix}${item.product_name}${item.variant_name ? ' · ' + item.variant_name : ''}: ${quantity} (${lineTotal})\n`;
+                message += `${prefix}${item.product_name}: ${quantity} (${lineTotal})\n`;
             });
         } else {
             if (this.cart.items.length > 0) {
                 message += `\n*Productos:*\n`;
                 this.cart.items.forEach(item => {
                     const quantity = item.variantName ? (Number(item.quantity || 0) + ' × ' + item.variantName) : mvFormatQuantityUnit(item.quantity, item.unit);
-                    message += `- ${item.name}${item.variantName ? ' · ' + item.variantName : ''}: ${quantity} (${(item.price * item.quantity).toFixed(2)})\n`;
+                    message += `- ${item.name}: ${quantity} (${(item.price * item.quantity).toFixed(2)})\n`;
                 });
             }
             if (this.cart.combos.length > 0) {
