@@ -102,22 +102,28 @@
         priceCup: variant.price_cup == null ? null : Number(variant.price_cup),
         stock,
         available: product.is_available !== false && variant.is_available !== false && variant.active !== false && stock > 0,
+        description: typeof variant.description === 'string' ? variant.description : '',
+        image: variant.image_url || '',
+        isFeatured: variant.is_featured === true,
         active: variant.active !== false,
         sortOrder: Number(variant.sort_order || 0)
       };
     }).sort((a, b) => a.sortOrder - b.sortOrder);
 
     if (variants.length) {
-      const lowest = variants.slice().sort((a, b) => a.price - b.price)[0];
+      const featured = variants.find(variant => variant.isFeatured) || variants[0];
       mapped.hasVariants = true;
       mapped.variants = variants;
-      mapped.price = lowest.price;
-      mapped.originalPrice = lowest.originalPrice;
-      mapped.oldPrice = lowest.originalPrice;
-      mapped.offerOriginalPrice = lowest.offerOriginalPrice;
-      mapped.offerPercent = lowest.offerPercent;
-      mapped.priceCup = lowest.priceCup;
-      mapped.unit = lowest.unit;
+      mapped.featuredVariant = featured;
+      mapped.price = featured.price;
+      mapped.originalPrice = featured.originalPrice;
+      mapped.oldPrice = featured.originalPrice;
+      mapped.offerOriginalPrice = featured.offerOriginalPrice;
+      mapped.offerPercent = featured.offerPercent;
+      mapped.priceCup = featured.priceCup;
+      mapped.unit = featured.unit;
+      mapped.image = featured.image || mapped.image;
+      mapped.description = featured.description || mapped.description;
       mapped.stock = variants.reduce((total, variant) => total + variant.stock, 0);
       mapped.available = variants.some(variant => variant.available);
       mapped.allowInCombo = false;
@@ -308,8 +314,17 @@
           return [];
         });
 
-      const variantsRequest = client.from('product_variants').select('id,product_id,name,unit,price,price_cup,sale_price,stock,active,is_available,sort_order').eq('active', true).order('sort_order')
-        .then(result => result)
+      const variantsRequest = client.from('product_variants')
+        .select('id,product_id,name,unit,price,price_cup,sale_price,stock,active,is_available,sort_order,description,image_url,is_featured')
+        .eq('active', true).order('sort_order')
+        .then(async result => {
+          if (!result.error) return result;
+          const missingNewColumns = /description|image_url|is_featured|column .* does not exist|schema cache/i.test(result.error.message || '');
+          if (!missingNewColumns) return result;
+          return await client.from('product_variants')
+            .select('id,product_id,name,unit,price,price_cup,sale_price,stock,active,is_available,sort_order')
+            .eq('active', true).order('sort_order');
+        })
         .catch(error => ({ data: [], error }));
       const request = Promise.all([
         loadProducts(),
