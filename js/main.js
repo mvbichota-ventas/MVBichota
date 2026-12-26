@@ -505,7 +505,7 @@
             </div>
           </section>
           <section class="mv-detail-suggestions" aria-labelledby="mvDetailSuggestionsTitle">
-            <div class="mv-detail-suggestions-heading"><div><span>PARA COMPLETAR TU COMPRA</span><h3 id="mvDetailSuggestionsTitle">Comprados juntos habitualmente</h3></div></div>
+            <div class="mv-detail-suggestions-heading"><div><span>OTROS PRODUCTOS PARA DESCUBRIR</span><h3 id="mvDetailSuggestionsTitle">También te puede interesar</h3></div></div>
             ${suggestions.length ? '<div class="mv-detail-suggestions-grid">' + suggestions.map(item => `
               <article class="mv-detail-suggestion">
                 <button type="button" class="mv-detail-suggestion-open" data-detail-product="${escapeDetailHTML(item.id)}" aria-label="Ver ${escapeDetailHTML(item.name)}">
