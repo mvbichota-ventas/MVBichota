@@ -145,8 +145,7 @@ BEGIN
             OR v.sort_order IS NULL
             OR (v.description IS NOT NULL AND length(v.description) > 2000)
             OR (v.image_url IS NOT NULL AND length(v.image_url) > 2048)
-            OR v.is_featured IS NULL
-            OR (v.active IS FALSE AND v.is_featured IS TRUE)
+            OR (v.active IS FALSE AND COALESCE(v.is_featured, false) IS TRUE)
     ) THEN
         RAISE EXCEPTION 'Una presentación contiene valores no válidos.';
     END IF;
@@ -184,7 +183,7 @@ BEGIN
     IF EXISTS (
         SELECT 1
           FROM jsonb_to_recordset(p_variants) AS v(is_featured boolean, active boolean)
-         WHERE v.active IS TRUE AND v.is_featured IS TRUE
+         WHERE v.active IS TRUE AND COALESCE(v.is_featured, false) IS TRUE
         HAVING count(*) > 1
     ) THEN
         RAISE EXCEPTION 'Solo puede existir una presentación destacada por producto.';
@@ -218,7 +217,7 @@ BEGIN
         v.sort_order,
         NULLIF(v.description, ''),
         NULLIF(v.image_url, ''),
-        v.is_featured,
+        COALESCE(v.is_featured, false),
         now()
     FROM jsonb_to_recordset(p_variants) AS v(
         id uuid,
