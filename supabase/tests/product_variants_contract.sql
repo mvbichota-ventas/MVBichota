@@ -29,8 +29,19 @@ BEGIN
         RAISE EXCEPTION 'Product variant RLS policies are incomplete';
     END IF;
 
-    IF has_column_privilege('anon', 'public.product_variants', 'sku', 'SELECT') THEN
-        RAISE EXCEPTION 'The anonymous API must not expose internal variant SKUs';
+    IF has_column_privilege('anon', 'public.product_variants', 'sku', 'SELECT')
+       OR has_column_privilege('authenticated', 'public.product_variants', 'sku', 'SELECT') THEN
+        RAISE EXCEPTION 'Only the admin RPC may expose internal variant SKUs';
+    END IF;
+
+    IF NOT has_column_privilege('authenticated', 'public.product_variants', 'price', 'SELECT')
+       OR NOT has_column_privilege('anon', 'public.product_variants', 'price', 'SELECT') THEN
+        RAISE EXCEPTION 'Catalog roles must be able to read public variant prices';
+    END IF;
+
+    IF has_function_privilege('anon', 'public.get_admin_product_variants(uuid)', 'EXECUTE')
+       OR NOT has_function_privilege('authenticated', 'public.get_admin_product_variants(uuid)', 'EXECUTE') THEN
+        RAISE EXCEPTION 'Internal variant read RPC must be restricted to authenticated users with an admin check';
     END IF;
 
     IF NOT has_column_privilege('anon', 'public.product_variants', 'price', 'SELECT') THEN
