@@ -496,7 +496,7 @@
                     offerOriginalPrice: variant?.offerOriginalPrice ?? product.offerOriginalPrice,
                     offerPercent: variant?.offerPercent ?? product.offerPercent,
                     image: variant?.image || product.image, category: getCategoryName(product.category),
-                    unit: variant?.unit || product.unit || 'unidad', unitsPerSale: product.unitsPerSale || 1
+                    unit: variant?.unit || product.unit || 'unidad', unitsPerSale: variant?.unitsInPresentation || product.unitsPerSale || 1
                 }, quantity);
                 if (added === false) return;
                 if (typeof dialog.close === 'function' && dialog.open) dialog.close();
