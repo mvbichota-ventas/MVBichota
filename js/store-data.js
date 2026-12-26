@@ -308,7 +308,7 @@
           return [];
         });
 
-      const variantsRequest = client.from('product_variants').select('*').eq('active', true).order('sort_order')
+      const variantsRequest = client.from('product_variants').select('id,product_id,name,unit,price,price_cup,sale_price,stock,active,is_available,sort_order').eq('active', true).order('sort_order')
         .then(result => result)
         .catch(error => ({ data: [], error }));
       const request = Promise.all([
