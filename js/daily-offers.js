@@ -138,8 +138,8 @@
           showNotification('El carrito todavía se está cargando. Inténtalo de nuevo.');
           return;
         }
-        window.mvCart.addItem({
-          id: offer.cartId,
+        const added = window.mvCart.addItem({
+          id: offer.product.id,
           dbId: offer.product.dbId || offer.product.id,
           hasVariants: offer.product.hasVariants === true,
           variants: offer.product.variants || [],
@@ -151,6 +151,7 @@
           unit: offer.product.unit || 'unidad',
           category: ''
         });
+        if (added === false) return;
       });
 
       section.hidden = false;
