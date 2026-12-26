@@ -73,6 +73,10 @@ class MVCart {
             return false;
         }
 
+        if (product.variantDbId && product.available === false) {
+            this.showNotification('Esa presentación no está disponible.', 'error');
+            return false;
+        }
         const safeQuantity = Math.max(1, Math.floor(Number(quantity) || 1));
         const maxStock = product.variantDbId ? Math.max(0, Number(product.stock || 0)) : null;
         if (maxStock !== null && (maxStock <= 0 || safeQuantity > maxStock)) {
@@ -109,6 +113,7 @@ class MVCart {
                 variantDbId: product.variantDbId ? String(product.variantDbId) : null,
                 variantName: product.variantName || null,
                 hasVariants,
+                available: product.available !== false,
                 stock: product.stock == null ? null : Number(product.stock),
                 name: product.name,
                 price: Number(product.price || 0),
