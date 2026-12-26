@@ -241,6 +241,8 @@ class ProductCarousel {
             const added = mvCart.addItem({
                 id: product.id,
                 dbId: product.dbId || null,
+                hasVariants: product.hasVariants === true,
+                variants: product.variants || [],
                 name: product.name,
                 price: product.price,
                 offerOriginalPrice: product.offerOriginalPrice,
