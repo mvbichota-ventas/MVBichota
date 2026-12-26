@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS public.product_variants (
     product_id uuid NOT NULL REFERENCES public.products(id) ON DELETE CASCADE,
     name text NOT NULL CHECK (length(btrim(name)) BETWEEN 1 AND 80),
     unit text NOT NULL DEFAULT 'unidad' CHECK (length(btrim(unit)) BETWEEN 1 AND 40),
+    sku text,
     price numeric(12,2) NOT NULL CHECK (price >= 0),
     price_cup numeric(12,2) CHECK (price_cup IS NULL OR price_cup >= 0),
     sale_price numeric(12,2),
@@ -26,6 +27,10 @@ CREATE INDEX IF NOT EXISTS idx_product_variants_product_active_sort
 CREATE UNIQUE INDEX IF NOT EXISTS uq_product_variants_name_per_product
     ON public.product_variants(product_id, lower(name))
     WHERE active IS TRUE;
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_product_variants_sku
+    ON public.product_variants(sku)
+    WHERE sku IS NOT NULL AND btrim(sku) <> '';
 
 COMMENT ON TABLE public.product_variants IS
     'Presentaciones comerciales de un producto; cada fila tiene precio y stock independientes.';
