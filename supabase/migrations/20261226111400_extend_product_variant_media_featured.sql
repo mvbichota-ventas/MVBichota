@@ -123,6 +123,7 @@ BEGIN
             OR (v.description IS NOT NULL AND length(v.description) > 2000)
             OR (v.image_url IS NOT NULL AND length(v.image_url) > 2048)
             OR v.is_featured IS NULL
+            OR (v.active IS FALSE AND v.is_featured IS TRUE)
     ) THEN
         RAISE EXCEPTION 'Una presentación contiene valores no válidos.';
     END IF;
