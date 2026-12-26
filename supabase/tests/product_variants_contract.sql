@@ -6,6 +6,8 @@ DECLARE
     v_rpc_security_definer boolean;
     v_admin_read_rpc text;
     v_admin_read_security_definer boolean;
+    v_save_rpc text;
+    v_save_security_definer boolean;
 BEGIN
     IF to_regclass('public.product_variants') IS NULL THEN
         RAISE EXCEPTION 'public.product_variants is missing';
@@ -83,6 +85,18 @@ BEGIN
 
     IF NOT has_function_privilege('authenticated', 'public.save_product_variants(uuid,jsonb)', 'EXECUTE') THEN
         RAISE EXCEPTION 'Authenticated users must be able to call the admin-guarded save RPC';
+    END IF;
+
+    SELECT pg_get_functiondef('public.save_product_variants(uuid,jsonb)'::regprocedure),
+           p.prosecdef
+      INTO v_save_rpc, v_save_security_definer
+      FROM pg_proc AS p
+     WHERE p.oid='public.save_product_variants(uuid,jsonb)'::regprocedure;
+
+    IF v_save_security_definer IS DISTINCT FROM true
+       OR position('public.is_admin()' in v_save_rpc) = 0
+       OR position('SET search_path TO' in v_save_rpc) = 0 THEN
+        RAISE EXCEPTION 'Presentation save RPC must be SECURITY DEFINER, admin-guarded and use a locked search_path';
     END IF;
 
     IF has_table_privilege('authenticated', 'public.product_variants', 'INSERT')
