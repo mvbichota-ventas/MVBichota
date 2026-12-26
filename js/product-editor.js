@@ -35,10 +35,11 @@ function renderProductVariantRows(){
  }));
 }
 function syncProductVariantMode(){
- const checkbox=$('#productHasVariants'),editor=$('#productVariantsEditor'),productAvailability=$('[data-product-availability-switch]');
+ const checkbox=$('#productHasVariants'),editor=$('#productVariantsEditor'),productAvailability=$('[data-product-availability-switch]'),comboField=$('.allow-combo-field');
  if(!checkbox||!editor)return;
  editor.hidden=!checkbox.checked;
  if(productAvailability)productAvailability.hidden=checkbox.checked;
+ if(comboField)comboField.hidden=checkbox.checked;
 }
 window.MV_OPEN_PRODUCT_EDITOR=async function(product){
  editing=product||null;items=product?parseImages(product):[];productVariants=[];selectedIndex=0;
@@ -70,7 +71,7 @@ window.MV_OPEN_PRODUCT_EDITOR=async function(product){
   <button type="button" class="btn ghost" id="addProductVariant" ${productVariantsSupported?'':'disabled'}>＋ Agregar presentación</button>
  </div>
 </section>
-<section class="product-form-section"><h3>Disponibilidad y visibilidad</h3><div class="product-switches"><label class="product-switch" data-product-availability-switch><input type="checkbox" name="is_available" ${product?.is_available!==false?'checked':''}><span><b>Disponible para comprar</b><small>La existencia cero también bloquea la compra.</small></span></label><label class="product-switch"><input type="checkbox" name="active" ${product?.active!==false?'checked':''}><span><b>Visible en la tienda</b><small>Independiente de la disponibilidad.</small></span></label></div><div class="form-grid">${field('Destacado','featured','','checkbox')}${field('Permitir en combos','allow_in_combo','','checkbox')}</div></section>`;
+<section class="product-form-section"><h3>Disponibilidad y visibilidad</h3><div class="product-switches"><label class="product-switch" data-product-availability-switch><input type="checkbox" name="is_available" ${product?.is_available!==false?'checked':''}><span><b>Disponible para comprar</b><small>La existencia cero también bloquea la compra.</small></span></label><label class="product-switch"><input type="checkbox" name="active" ${product?.active!==false?'checked':''}><span><b>Visible en la tienda</b><small>Independiente de la disponibilidad.</small></span></label></div><div class="form-grid">${field('Destacado','featured','','checkbox')}${field('Permitir en combos','allow_in_combo','','checkbox','allow-combo-field')}</div></section>`;
  const form=$('#editorForm');
  renderProductVariantRows();
  const variantToggle=$('#productHasVariants');if(variantToggle)variantToggle.addEventListener('change',syncProductVariantMode);
