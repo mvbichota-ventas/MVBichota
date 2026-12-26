@@ -3,6 +3,7 @@ DO $test$
 DECLARE
     v_rls boolean;
     v_rpc text;
+    v_rpc_security_definer boolean;
 BEGIN
     IF to_regclass('public.product_variants') IS NULL THEN
         RAISE EXCEPTION 'public.product_variants is missing';
@@ -14,6 +15,38 @@ BEGIN
      WHERE c.oid = 'public.product_variants'::regclass;
     IF v_rls IS DISTINCT FROM true THEN
         RAISE EXCEPTION 'RLS must be enabled on public.product_variants';
+    END IF;
+
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_policies
+         WHERE schemaname='public' AND tablename='product_variants'
+           AND policyname='Public sees active product variants'
+    ) OR NOT EXISTS (
+        SELECT 1 FROM pg_policies
+         WHERE schemaname='public' AND tablename='product_variants'
+           AND policyname='Admin manages product variants'
+    ) THEN
+        RAISE EXCEPTION 'Product variant RLS policies are incomplete';
+    END IF;
+
+    IF has_column_privilege('anon', 'public.product_variants', 'sku', 'SELECT') THEN
+        RAISE EXCEPTION 'The anonymous API must not expose internal variant SKUs';
+    END IF;
+
+    IF NOT has_column_privilege('anon', 'public.product_variants', 'price', 'SELECT') THEN
+        RAISE EXCEPTION 'The anonymous API must expose public variant prices';
+    END IF;
+
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_indexes
+         WHERE schemaname='public' AND tablename='product_variants'
+           AND indexname='uq_product_variants_name_per_product'
+    ) OR NOT EXISTS (
+        SELECT 1 FROM pg_indexes
+         WHERE schemaname='public' AND tablename='product_variants'
+           AND indexname='uq_product_variants_sku'
+    ) THEN
+        RAISE EXCEPTION 'Product variant uniqueness indexes are missing';
     END IF;
 
     IF NOT EXISTS (
@@ -29,11 +62,16 @@ BEGIN
         RAISE EXCEPTION 'order_items is missing the selected variant snapshot columns';
     END IF;
 
-    SELECT pg_get_functiondef('public.create_public_order(jsonb,jsonb)'::regprocedure)
-      INTO v_rpc;
-    IF position('variant_id' in v_rpc) = 0
+    SELECT pg_get_functiondef('public.create_public_order(jsonb,jsonb)'::regprocedure),
+           p.prosecdef
+      INTO v_rpc, v_rpc_security_definer
+      FROM pg_proc AS p
+     WHERE p.oid='public.create_public_order(jsonb,jsonb)'::regprocedure;
+
+    IF v_rpc_security_definer IS DISTINCT FROM true
+       OR position('variant_id' in v_rpc) = 0
        OR position('product_variants' in v_rpc) = 0 THEN
-        RAISE EXCEPTION 'create_public_order does not validate selected product variants';
+        RAISE EXCEPTION 'create_public_order must remain SECURITY DEFINER and validate product variants';
     END IF;
 END;
 $test$;
