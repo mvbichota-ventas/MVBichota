@@ -65,7 +65,7 @@ window.MV_OPEN_PRODUCT_EDITOR=async function(product){
   <button type="button" class="btn ghost" id="addProductVariant" ${productVariantsSupported?'':'disabled'}>＋ Agregar presentación</button>
  </div>
 </section>
-<section class="product-form-section"><h3>Disponibilidad y visibilidad</h3><div class="product-switches"><label class="product-switch"><input type="checkbox" name="is_available" ${product?.is_available!==false?'checked':''}><span><b>Disponible para comprar</b><small>La existencia cero también bloquea la compra.</small></span></label><label class="product-switch"><input type="checkbox" name="active" ${product?.active!==false?'checked':''}><span><b>Visible en la tienda</b><small>Independiente de la disponibilidad.</small></span></label></div><div class="form-grid">${field('Destacado','featured','','checkbox')}${field('Permitir en combos','allow_in_combo','','checkbox')}</div></section>`;
+<section class="product-form-section"><h3>Disponibilidad y visibilidad</h3><div class="product-switches"><label class="product-switch"><input type="checkbox" name="is_available" ${product?.is_available!==false?'checked':''}><span><b>Disponible para comprar</b><small>En productos con presentaciones, este interruptor habilita o pausa la compra de todas sus opciones. Las existencias cero siguen bloqueando cada presentación.</small></span></label><label class="product-switch"><input type="checkbox" name="active" ${product?.active!==false?'checked':''}><span><b>Visible en la tienda</b><small>Independiente de la disponibilidad.</small></span></label></div><div class="form-grid">${field('Destacado','featured','','checkbox')}${field('Permitir en combos','allow_in_combo','','checkbox')}</div></section>`;
  const form=$('#editorForm');
  renderProductVariantRows();
  const variantToggle=$('#productHasVariants');if(variantToggle)variantToggle.addEventListener('change',syncProductVariantMode);
@@ -277,7 +277,7 @@ async function save(e){e.preventDefault();const form=e.target;if(form.dataset.sa
   sale_price:row.querySelector('[data-v-sale]')?.value===''?null:Number(row.querySelector('[data-v-sale]')?.value),
   stock:Number(row.querySelector('[data-v-stock]')?.value||0),
   sku:String(row.querySelector('[data-v-sku]')?.value||'').trim()||null,
-  active:!!row.querySelector('[data-v-active]')?.checked,is_available:true,sort_order:index
+  active:!!row.querySelector('[data-v-active]')?.checked,is_available:checked('is_available'),sort_order:index
  })): [];
  if(hasVariants&&!productVariantsSupported)throw Error('Las presentaciones aún no están disponibles. Aplica la migración de Supabase incluida en el Pull Request.');
  if(hasVariants&&!variantRows.length)throw Error('Agrega al menos una presentación o desactiva la opción de varias presentaciones.');
