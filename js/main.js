@@ -382,7 +382,7 @@
                 <div class="product-card__footer">
                     <div class="product-card__price">
                         ${hasDiscount ? `<span class="price-original">USD ${product.originalPrice.toFixed(2)}</span>` : ''}
-                        <span class="price-current">USD ${Number(product.price || 0).toFixed(2)}</span>
+                        <span class="price-current">${product.hasVariants ? 'Desde ' : ''}USD ${Number(product.price || 0).toFixed(2)}</span>
                         ${product.priceCup != null ? `<span class="price-cup">CUP ${Number(product.priceCup).toFixed(2)}</span>` : ''}
                     </div>
                     <button class="product-card__cart-btn" data-product-id="${product.id}" aria-label="Agregar ${product.name} al carrito">
