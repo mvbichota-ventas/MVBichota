@@ -91,7 +91,7 @@
       if (productResult.error) throw productResult.error;
       const products = productResult.data || [];
       let variantRows = [];
-      const variantResult = await client.from('product_variants').select('*').eq('active', true).order('sort_order');
+      const variantResult = await client.from('product_variants').select('*').in('product_id', productIds).eq('active', true).order('sort_order');
       if (variantResult.error) {
         const missingVariantTable = variantResult.error.code === 'PGRST205' ||
           variantResult.error.code === '42P01' ||
