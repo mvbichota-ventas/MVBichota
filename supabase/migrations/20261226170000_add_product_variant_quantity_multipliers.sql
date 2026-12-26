@@ -239,17 +239,21 @@ BEGIN
       FROM jsonb_array_elements(p_variants)
            WITH ORDINALITY AS x(value, ordinality);
 
-    v_result := public.save_product_variants(
-        p_product_id,
-        v_normalized_variants
-    );
-
-    -- Clear stale mode metadata first, then set the submitted values by UUID.
+    -- Clear previous multiplier mode before the legacy save RPC updates prices.
+    -- Otherwise the BEFORE trigger would recalculate from stale multipliers and
+    -- override manually supplied prices when the admin switches back to manual mode.
     UPDATE public.product_variants
        SET quantity_multiplier = NULL
      WHERE product_id = p_product_id
        AND quantity_multiplier IS NOT NULL;
 
+    v_result := public.save_product_variants(
+        p_product_id,
+        v_normalized_variants
+    );
+
+    -- Set the requested mode metadata by stable UUID; the BEFORE trigger then
+    -- recalculates the server-side price for every multiplier presentation.
     UPDATE public.product_variants AS pv
        SET quantity_multiplier = v.quantity_multiplier
       FROM jsonb_to_recordset(p_variants) AS v(
