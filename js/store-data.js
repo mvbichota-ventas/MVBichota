@@ -139,7 +139,7 @@
     if (document.querySelector('link[data-mv-catalog-styles]')) return;
     const stylesheet = document.createElement('link');
     stylesheet.rel = 'stylesheet';
-    stylesheet.href = 'css/catalog-grid.css?v=20261221-sale-unit-quantity1';
+    stylesheet.href = 'css/catalog-grid.css?v=20261226-variant-pills1';
     stylesheet.dataset.mvCatalogStyles = 'true';
     document.head.appendChild(stylesheet);
   }
