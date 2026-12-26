@@ -44,8 +44,7 @@ REVOKE ALL ON TABLE public.product_variants FROM anon, authenticated;
 GRANT SELECT (
     id, product_id, name, unit, price, price_cup, sale_price,
     stock, active, is_available, sort_order
-) ON public.product_variants TO anon;
-GRANT SELECT ON public.product_variants TO authenticated;
+) ON public.product_variants TO anon, authenticated;
 
 DROP POLICY IF EXISTS "Public sees active product variants" ON public.product_variants;
 CREATE POLICY "Public sees active product variants"
@@ -98,6 +97,31 @@ CREATE INDEX IF NOT EXISTS idx_order_items_variant_id
 
 -- Preserve the live server-authoritative order function and extend only
 -- product-line validation/pricing with the selected product_variant.
+-- Admin-only read path for internal SKU values. Public catalog roles receive
+-- column-level SELECT grants that intentionally exclude sku.
+CREATE OR REPLACE FUNCTION public.get_admin_product_variants(p_product_id uuid)
+RETURNS SETOF public.product_variants
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO pg_catalog, pg_temp
+AS $function$
+BEGIN
+    IF NOT public.is_admin() THEN
+        RAISE EXCEPTION 'No tienes permisos para consultar los SKU internos.'
+            USING ERRCODE = '42501';
+    END IF;
+
+    RETURN QUERY
+    SELECT pv.*
+      FROM public.product_variants AS pv
+     WHERE pv.product_id = p_product_id
+     ORDER BY pv.sort_order, pv.created_at;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.get_admin_product_variants(uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.get_admin_product_variants(uuid) TO authenticated;
+
 -- Save all presentations for one product in a single transaction.
 -- Explicit admin check; the browser cannot write variant rows directly.
 CREATE OR REPLACE FUNCTION public.save_product_variants(
