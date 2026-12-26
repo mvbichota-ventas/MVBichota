@@ -1175,3 +1175,16 @@ html[data-theme="dark"] .admin-global-search-result:hover,html[data-theme="dark"
 
 /* MFA del acceso administrativo */
 .admin-mfa-step{margin-top:22px}.admin-mfa-step h2{font:700 23px 'Playfair Display',serif;margin:8px 0}.admin-mfa-step>p{font-size:13px;line-height:1.55}.admin-mfa-step form{display:grid;gap:12px;margin-top:18px}.admin-mfa-step label{font-size:13px;font-weight:700}.admin-mfa-step input{width:100%;border:1px solid var(--line);border-radius:10px;padding:13px;background:#fff;color:var(--ink);font-size:20px;letter-spacing:5px;text-align:center}.admin-mfa-qr{display:block;width:190px;height:190px;object-fit:contain;margin:18px auto;border:1px solid var(--line);border-radius:12px;padding:8px;background:#fff}.admin-mfa-secret-label{font-weight:700;margin-bottom:5px}.admin-mfa-secret{display:block;overflow-wrap:anywhere;padding:10px;background:#f7f6f9;border-radius:8px;font-size:12px;user-select:all}.admin-mfa-step [hidden]{display:none!important}
+
+
+/* Editor de presentaciones de productos */
+.product-variants-section [hidden]{display:none!important}
+.product-variant-row{padding:14px;margin:12px 0;border:1px solid var(--line);border-radius:12px;background:#fcfafb}
+.product-variant-row__head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;color:var(--plum)}
+.product-variant-row__grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.product-variant-row__grid .field{min-width:0}
+.product-variant-row__grid input{width:100%;min-width:0;box-sizing:border-box}
+.product-variant-active{margin-top:10px}
+.product-variants-section>.hint{display:block;margin:10px 0;color:var(--muted)}
+html[data-theme="dark"] .product-variant-row{background:#272022;border-color:var(--line)}
+@media(max-width:700px){.product-variant-row__grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
