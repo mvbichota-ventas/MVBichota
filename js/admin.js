@@ -164,8 +164,8 @@ function globalSearchMarkup(query){
  products.forEach(p=>{
   const category=categories.find(c=>String(c.id)===String(p.category_id));
   const hay=normalizeSearch([p.name,p.slug,p.description,p.unit,category?.name].join(' '));
-  if(hay.includes(q))results.push({type:'product',id:p.id,title:p.name,meta:'Producto · '+(category?.name||'Sin categoría'),icon:'▤',view:'products'});
-  if(p.allow_in_combo&&normalizeSearch([p.name,p.slug,category?.name].join(' ')).includes(q))results.push({type:'combo',id:p.id,title:p.name,meta:'Disponible en Arma tu Combo',icon:'◇',view:'products'});
+  if(hay.includes(q))results.push({type:'product',id:p.id,title:p.name,meta:'Producto · '+(category?.name||'Sin categoría'),image:p.image_url||'',icon:'▤',view:'products'});
+  if(p.allow_in_combo&&normalizeSearch([p.name,p.slug,category?.name].join(' ')).includes(q))results.push({type:'combo',id:p.id,title:p.name,meta:'Disponible en Arma tu Combo',image:p.image_url||'',icon:'◇',view:'products'});
  });
  categories.forEach(c=>{if(normalizeSearch([c.name,c.slug].join(' ')).includes(q))results.push({type:'category',id:c.id,title:c.name,meta:'Categoría',icon:'▧',view:'categories'})});
  calendarOrders.forEach(o=>{
@@ -175,7 +175,7 @@ function globalSearchMarkup(query){
  });
  const unique=[],seen=new Set();for(const item of results){const key=item.type+':'+item.id;if(!seen.has(key)){seen.add(key);unique.push(item)}}
  if(!unique.length)return '<div class="admin-global-search-empty">No se encontraron coincidencias en productos, categorías, pedidos, clientes o combos.</div>';
- return '<div class="admin-global-search-summary">'+unique.length+' resultado'+(unique.length===1?'':'s')+(unique.length>10?' · mostrando los primeros 10':'')+'</div>'+unique.slice(0,10).map((x,i)=>'<button type="button" class="admin-global-search-result" role="option" data-global-type="'+x.type+'" data-global-id="'+esc(x.id)+'" data-global-view="'+x.view+'" id="adminGlobalResult'+i+'"><span class="admin-global-search-result-icon">'+x.icon+'</span><span class="admin-global-search-result-copy"><strong>'+esc(x.title)+'</strong><small>'+esc(x.meta)+'</small></span><span class="admin-global-search-result-type">'+(x.type==='combo'?'Combo':x.type==='customer'?'Cliente':x.type==='order'?'Pedido':x.type==='category'?'Categoría':'Producto')+'</span></button>').join('');
+ return '<div class="admin-global-search-summary">'+unique.length+' resultado'+(unique.length===1?'':'s')+(unique.length>10?' · mostrando los primeros 10':'')+'</div>'+unique.slice(0,10).map((x,i)=>'<button type="button" class="admin-global-search-result" role="option" data-global-type="'+x.type+'" data-global-id="'+esc(x.id)+'" data-global-view="'+x.view+'" id="adminGlobalResult'+i+'">'+(x.image&&/^https?:\/\//i.test(x.image)?'<span class="admin-global-search-result-thumb"><img src="'+esc(x.image)+'" alt="" loading="lazy" onerror="this.hidden=true;this.parentElement.classList.add(\'is-placeholder\')"></span>':'<span class="admin-global-search-result-icon">'+x.icon+'</span>')+'<span class="admin-global-search-result-copy"><strong>'+esc(x.title)+'</strong><small>'+esc(x.meta)+'</small></span><span class="admin-global-search-result-type">'+(x.type==='combo'?'Combo':x.type==='customer'?'Cliente':x.type==='order'?'Pedido':x.type==='category'?'Categoría':'Producto')+'</span></button>').join('');
 }
 function runGlobalSearch(){
  const input=$('#adminGlobalSearchInput'),panel=$('#adminGlobalSearchResults');if(!input||!panel)return;
