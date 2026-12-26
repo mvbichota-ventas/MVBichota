@@ -12,6 +12,17 @@ function parseImages(p){let list=Array.isArray(p.images)?p.images:[];list=list.m
 function field(label,name,value='',type='text',extra=''){return `<label class="field ${extra}"><span>${label}</span><input name="${name}" type="${type}" value="${esc(value)}" ${type==='number'?'step="0.01"':''}></label>`}
 function createVariantUuid(){if(window.crypto&&typeof window.crypto.randomUUID==='function')return window.crypto.randomUUID();return'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)})}
 function refreshVariantCalculatedPrices(){const base=Number($('#editorFields [name=price]')?.value||0);$('#productVariantRows')?.querySelectorAll('[data-variant-row]').forEach(row=>{const multiplier=Number(row.querySelector('[data-v-multiplier]')?.value||0),price=row.querySelector('[data-v-price]');if(price)price.value=Number.isInteger(multiplier)&&multiplier>0?(base*multiplier).toFixed(2):''})}
+function syncRequiredMultiplierBase(){
+ const box=$('#productVariantRows');if(!box)return;
+ box.querySelectorAll('[data-variant-row]').forEach(row=>{
+  const multiplier=Number(row.querySelector('[data-v-multiplier]')?.value||0);
+  const active=row.querySelector('[data-v-active]');
+  const isActiveBase=variantMultiplierMode&&multiplier===1&&!!active?.checked;
+  const remove=row.querySelector('[data-remove-variant]');
+  if(remove){remove.disabled=isActiveBase;remove.title=isActiveBase?'La presentación activa de 1 unidad es obligatoria en el cálculo automático.':'';}
+  if(active){active.disabled=isActiveBase;active.title=isActiveBase?'La presentación activa de 1 unidad es obligatoria en el cálculo automático.':'';}
+ });
+}
 function syncManualUnitBasePrice(){if(variantMultiplierMode)return;const row=Array.from($('#productVariantRows')?.querySelectorAll('[data-variant-row]')||[]).find(item=>Number(item.querySelector('[data-v-units]')?.value)===1);const source=row?.querySelector('[data-v-price]'),target=$('#editorFields [name=price]');if(source&&target&&source.value!=='')target.value=source.value}
 function renderVariantPriceFields(v){
  if(variantMultiplierMode)return '<label class="field"><span>Unidades *</span><input data-v-multiplier type="number" min="1" max="1000" step="1" value="'+esc(v.quantity_multiplier??v.units_in_presentation??'')+'" placeholder="Ej.: 6"></label><label class="field"><span>Precio USD calculado</span><input data-v-price type="number" min="0" step="0.01" value="'+esc(v.price??'')+'" readonly><small>Precio de una unidad × unidades incluidas.</small></label><label class="field"><span>Precio CUP (opcional)</span><input data-v-cup type="number" min="0" step="0.01" value="'+esc(v.price_cup??'')+'"></label>';
@@ -47,6 +58,7 @@ function renderProductVariantRows(){
  }));
  box.querySelectorAll('[data-v-active]').forEach(input=>input.addEventListener('change',()=>{
   if(!input.checked){const featured=input.closest('[data-variant-row]')?.querySelector('[data-v-featured]');if(featured)featured.checked=false;}
+  syncRequiredMultiplierBase();
  }));
  box.querySelectorAll('[data-v-image-file]').forEach(input=>input.addEventListener('change',()=>{
   const file=input.files?.[0],preview=input.closest('label')?.querySelector('[data-v-image-preview]');
@@ -56,11 +68,12 @@ function renderProductVariantRows(){
   const preview=input.closest('label')?.querySelector('[data-v-image-preview]');
   if(preview&&!input.closest('label')?.querySelector('[data-v-image-file]')?.files?.length){preview.src=input.value;preview.hidden=!input.value;}
  }));
- box.querySelectorAll('[data-v-multiplier]').forEach(input=>input.addEventListener('input',refreshVariantCalculatedPrices));
+ box.querySelectorAll('[data-v-multiplier]').forEach(input=>input.addEventListener('input',()=>{refreshVariantCalculatedPrices();syncRequiredMultiplierBase();}));
  box.querySelectorAll('[data-v-units],[data-v-price]').forEach(input=>input.addEventListener('input',()=>{syncManualUnitBasePrice();syncProductVariantMode()}));
  refreshVariantCalculatedPrices();
  syncManualUnitBasePrice();
  syncProductVariantMode();
+ syncRequiredMultiplierBase();
 }
 function syncProductVariantMode(){
  const checkbox=$('#productHasVariants'),editor=$('#productVariantsEditor'),productAvailability=$('[data-product-availability-switch]'),comboField=$('.allow-combo-field'),multiplierToggle=$('#productVariantMultiplierMode');
@@ -72,21 +85,24 @@ function syncProductVariantMode(){
  const basePriceInput=$('#editorFields [name=price]');
  const hasManualUnitRow=!!$('#productVariantRows [data-v-units]')&&Array.from($('#productVariantRows')?.querySelectorAll('[data-v-units]')||[]).some(input=>input.value!=='');
  if(basePriceInput){basePriceInput.readOnly=checkbox.checked&&!variantMultiplierMode&&productVariantUnitsSupported&&hasManualUnitRow;basePriceInput.title=basePriceInput.readOnly?'El precio principal se toma de la presentación de 1 unidad.':'';}
+ syncRequiredMultiplierBase();
 }
 window.MV_OPEN_PRODUCT_EDITOR=async function(product){
  editing=product||null;items=product?parseImages(product):[];productVariants=[];selectedIndex=0;
- const [categoryResult,cupProbe,unitsProbe,variantProbe,variantMediaProbe,variantMultiplierProbe,variantUnitsProbe]=await Promise.all([
+ const needsProductSchemaProbe=cupPriceSupported===null||unitsPerSaleSupported===null;
+ const [categoryResult,productSchemaProbe,variantProbe,variantMediaProbe,variantMultiplierProbe,variantUnitsProbe]=await Promise.all([
   sb.from('categories').select('id,name').order('sort_order'),
-  cupPriceSupported===null?sb.from('products').select('price_cup').limit(1):Promise.resolve({error:cupPriceSupported?null:new Error('price_cup todavía no está disponible')}),
-  unitsPerSaleSupported===null?sb.from('products').select('units_per_sale').limit(1):Promise.resolve({error:unitsPerSaleSupported?null:new Error('units_per_sale todavía no está disponible')}),
+  needsProductSchemaProbe?sb.from('products').select('*').limit(1):Promise.resolve({data:[],error:null}),
   productVariantsSupported===null?sb.from('product_variants').select('id').limit(1):Promise.resolve({error:productVariantsSupported?null:new Error('product_variants todavía no está disponible')}),
   productVariantMediaSupported===null?sb.from('product_variants').select('description,image_url,is_featured').limit(1):Promise.resolve({error:productVariantMediaSupported?null:new Error('La ampliación de presentaciones todavía no está disponible')}),
   productVariantMultiplierSupported===null?sb.from('product_variants').select('quantity_multiplier').limit(1):Promise.resolve({error:productVariantMultiplierSupported?null:new Error('El cálculo automático por unidad todavía no está disponible')}),
   productVariantUnitsSupported===null?sb.from('product_variants').select('units_in_presentation').limit(1):Promise.resolve({error:productVariantUnitsSupported?null:new Error('El campo de unidades todavía no está disponible')})
  ]);
  const {data,error}=categoryResult;if(error)throw error;
- if(cupPriceSupported===null)cupPriceSupported=!cupProbe.error;
- if(unitsPerSaleSupported===null)unitsPerSaleSupported=!unitsProbe.error;
+ if(productSchemaProbe.error)throw productSchemaProbe.error;
+ const productSchemaRow=productSchemaProbe.data?.[0]||{};
+ if(cupPriceSupported===null)cupPriceSupported=Object.prototype.hasOwnProperty.call(productSchemaRow,'price_cup');
+ if(unitsPerSaleSupported===null)unitsPerSaleSupported=Object.prototype.hasOwnProperty.call(productSchemaRow,'units_per_sale');
  if(productVariantsSupported===null)productVariantsSupported=!variantProbe.error;
  if(productVariantMediaSupported===null)productVariantMediaSupported=productVariantsSupported&&!variantMediaProbe.error;
  if(productVariantMultiplierSupported===null)productVariantMultiplierSupported=productVariantsSupported&&!variantMultiplierProbe.error;
@@ -107,7 +123,7 @@ window.MV_OPEN_PRODUCT_EDITOR=async function(product){
  <p class="hint full-field">${productVariantMediaSupported?'Cada presentación puede tener descripción, imagen y estado destacado propios.':'Las imágenes, descripciones y el destacado necesitan la migración complementaria de esta ampliación.'}</p>
  <label class="product-switch"><input type="checkbox" id="productVariantMultiplierMode" ${variantMultiplierMode?'checked':''} ${productVariantMultiplierSupported&&productVariantMediaSupported?'':'disabled'}><span><b>Calcular automáticamente los precios por unidades</b><small>Desactivado: introduces el precio USD/CUP de cada opción. Activado: el precio USD se calcula desde el precio de una unidad.</small></span></label>
  <p class="hint full-field">${productVariantMultiplierSupported?'En este modo el precio de cada presentación se calcula automáticamente y se actualiza cuando cambias el precio unitario.':'El cálculo automático necesita la migración adicional de multiplicadores.'}</p>
- <p class="hint full-field">La opción de 1 unidad conserva el precio principal que se muestra en la tarjeta del catálogo. Los paquetes mantienen sus propios precios.</p>
+ <p class="hint full-field">La presentación de 1 unidad conserva el precio principal de la tarjeta. En cálculo automático, esa fila debe permanecer activa; el editor la protegerá para evitar desactivarla o eliminarla accidentalmente.</p>
  <p class="hint full-field">Los productos con varias presentaciones no se podrán incluir en combos personalizados hasta que el constructor de combos permita elegir una presentación concreta.</p>
  <div id="productVariantsEditor" ${productVariants.some(v=>v.active===true)?'':'hidden'}>
   <div id="productVariantRows"></div>
@@ -372,7 +388,7 @@ async function save(e){e.preventDefault();const form=e.target;if(form.dataset.sa
   if(activeWithUnits>0&&activeWithUnits!==activeRows.length)throw Error('Indica las unidades en todas las presentaciones activas.');
   if(activeWithUnits>0&&!activeRows.some(v=>v.units_in_presentation===1))throw Error('Incluye la opción de 1 unidad para conservar el precio base del producto.');
   if(activeWithUnits>0&&!productVariantUnitsSupported)throw Error('El campo Unidades necesita la migración adicional de presentaciones.');
-  if(variantMultiplierMode&&!variantRows.some(v=>v.active&&v.quantity_multiplier===1))throw Error('El cálculo automático necesita mantener la presentación de 1 unidad activa.');
+  if(variantMultiplierMode&&!variantRows.some(v=>v.active&&v.quantity_multiplier===1))throw Error('El cálculo automático requiere una presentación activa de 1 unidad. Usa Agregar presentación para añadirla y déjala activa.');
   if(variantRows.filter(v=>v.active&&v.is_featured).length>1)throw Error('Solo puedes destacar una presentación por producto.');
   if(variantRows.some(v=>!Number.isInteger(v.sort_order)))throw Error('El orden de cada presentación debe ser un número entero.');
  }
