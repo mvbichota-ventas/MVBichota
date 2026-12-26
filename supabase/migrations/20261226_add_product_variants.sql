@@ -8,6 +8,7 @@ CREATE TABLE IF NOT EXISTS public.product_variants (
     name text NOT NULL CHECK (length(btrim(name)) BETWEEN 1 AND 80),
     unit text NOT NULL DEFAULT 'unidad' CHECK (length(btrim(unit)) BETWEEN 1 AND 40),
     price numeric(12,2) NOT NULL CHECK (price >= 0),
+    price_cup numeric(12,2) CHECK (price_cup IS NULL OR price_cup >= 0),
     sale_price numeric(12,2),
     stock integer NOT NULL DEFAULT 0 CHECK (stock >= 0),
     active boolean NOT NULL DEFAULT true,
