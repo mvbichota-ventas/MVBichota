@@ -481,7 +481,18 @@
               <div class="mv-detail-price">${oldPrice > price ? '<del>USD ' + oldPrice.toFixed(2) + '</del>' : ''}<strong>USD ${price.toFixed(2)}</strong>${product.priceCup != null ? '<span>CUP ' + Number(product.priceCup).toFixed(2) + '</span>' : ''}</div>
               <p class="mv-detail-availability ${available ? 'is-available' : 'is-unavailable'}"><span aria-hidden="true"></span>${available ? 'Disponible' : 'Agotado / No disponible'}</p>
               <p class="mv-detail-unit">Presentación: <strong>${unit}</strong>${unitsPerSale>1 ? ' · Contiene '+unitsPerSale+' unidades' : ''}${available && Number(product.stock) > 0 ? ' · Existencias: ' + Number(product.stock) : ''}</p>
-              <div class="mv-product-help"><span aria-hidden="true">💬</span><span>¿Tienes dudas sobre este producto? <a href="https://wa.me/5354658602?text=${encodeURIComponent('Hola, MV Bichota. Quisiera información sobre: ' + String(product.name || 'este producto'))}" target="_blank" rel="noopener noreferrer">Consúltanos por WhatsApp</a>.</span></div>
+              <div class="mv-product-help" role="group" aria-label="Atención al cliente por WhatsApp">
+                <span class="mv-product-help__icon" aria-hidden="true"><i data-lucide="message-circle"></i></span>
+                <div class="mv-product-help__body">
+                  <strong>¿Necesitas más información?</strong>
+                  <p>Te orientamos sobre las características, disponibilidad y detalles de compra de este producto.</p>
+                  <a class="mv-product-help__link" href="https://wa.me/5354658602?text=${encodeURIComponent('Hola, MV Bichota. Quisiera información sobre: ' + String(product.name || 'este producto'))}" target="_blank" rel="noopener noreferrer">
+                    <i data-lucide="message-circle" aria-hidden="true"></i>
+                    Consultar por WhatsApp
+                    <i data-lucide="arrow-up-right" aria-hidden="true"></i>
+                  </a>
+                </div>
+              </div>
               <div class="mv-detail-buy">
                 <div class="mv-detail-quantity" aria-label="Cantidad">
                   <button type="button" data-detail-qty="-1" aria-label="Disminuir cantidad">−</button>
@@ -504,6 +515,7 @@
                 <button type="button" class="mv-detail-suggestion-add" data-detail-add="${escapeDetailHTML(item.id)}">Añadir</button>
               </article>`).join('') + '</div>' : '<p class="mv-detail-no-suggestions">No hay artículos similares disponibles en este momento.</p>'}
           </section>`;
+        if (typeof lucide !== 'undefined') lucide.createIcons();
         // Open robustly: native modal where available, visible dialog fallback otherwise.
         if (!dialog.open) {
             try {
