@@ -1201,3 +1201,8 @@ html[data-theme="dark"] .product-variant-row{background:#272022;border-color:var
 .product-variant-row__grid textarea{width:100%;min-height:72px;box-sizing:border-box;resize:vertical}
 .product-variant-row__grid input[type=file]{margin-top:7px}
 .product-variant-row__grid [data-v-image-preview][hidden]{display:none}
+
+/* HOT selector and unit count emphasis in product presentation editor */
+.product-variant-hot{border-color:#d5a34a!important;background:rgba(213,163,74,.08)!important}
+.product-variant-hot b{color:#7a0c0c}
+.product-variant-row__grid [data-v-units]{font-weight:700}
