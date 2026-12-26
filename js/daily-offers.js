@@ -129,7 +129,7 @@
         });
         const hasVariants = variants.length > 0;
         const availableVariants = variants.filter(variant => variant.available);
-        if (hasVariants && !availableVariants.length) return null;
+        if (hasVariants && (product.is_available === false || !availableVariants.length)) return null;
         if (!hasVariants && (product.is_available === false || Number(product.stock || 0) <= 0)) return null;
 
         const baseSale = product.sale_price == null ? null : Number(product.sale_price);
