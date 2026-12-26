@@ -135,14 +135,12 @@
         const baseSale = product.sale_price == null ? null : Number(product.sale_price);
         const baseProductPrice = Number.isFinite(baseSale) && baseSale > 0 && baseSale < Number(product.price || 0)
           ? baseSale : Number(product.price || 0);
-        const baseOriginalPrice = hasVariants
-          ? availableVariants.slice().sort((a,b)=>a.originalPrice-b.originalPrice)[0].originalPrice
-          : baseProductPrice;
-        const originalPrice = hasVariants
-          ? availableVariants.slice().sort((a,b)=>a.originalPrice-b.originalPrice)[0].originalPrice
-          : baseProductPrice;
-        const price = hasVariants
-          ? Math.min(...availableVariants.map(variant => variant.price))
+        const lowestVariant = hasVariants
+          ? availableVariants.reduce((lowest, variant) => !lowest || variant.price < lowest.price ? variant : lowest, null)
+          : null;
+        const originalPrice = lowestVariant ? lowestVariant.originalPrice : baseProductPrice;
+        const price = lowestVariant
+          ? lowestVariant.price
           : Number((baseProductPrice * (1 - discount / 100)).toFixed(2));
         if (!Number.isFinite(originalPrice) || originalPrice <= 0) return null;
 
@@ -207,7 +205,6 @@
           category: ''
         });
         if (added === false) return;
-        showNotification(offer.product.name + ' agregado al carrito.');
       });
 
       section.hidden = false;
