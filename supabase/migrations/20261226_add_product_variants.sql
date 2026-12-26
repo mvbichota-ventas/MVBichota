@@ -202,7 +202,8 @@ BEGIN
 
     IF EXISTS (
         SELECT lower(btrim(v.name))
-          FROM jsonb_to_recordset(p_variants) AS v(name text)
+          FROM jsonb_to_recordset(p_variants) AS v(name text, active boolean)
+         WHERE v.active IS TRUE
          GROUP BY lower(btrim(v.name))
         HAVING count(*) > 1
     ) THEN
@@ -211,8 +212,9 @@ BEGIN
 
     IF EXISTS (
         SELECT lower(btrim(v.sku))
-          FROM jsonb_to_recordset(p_variants) AS v(sku text)
-         WHERE NULLIF(btrim(v.sku), '') IS NOT NULL
+          FROM jsonb_to_recordset(p_variants) AS v(sku text, active boolean)
+         WHERE v.active IS TRUE
+           AND NULLIF(btrim(v.sku), '') IS NOT NULL
          GROUP BY lower(btrim(v.sku))
         HAVING count(*) > 1
     ) THEN
