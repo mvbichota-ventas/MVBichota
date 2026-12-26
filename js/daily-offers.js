@@ -178,15 +178,35 @@
           '<div class="daily-offer-card__prices"><strong>' + (product.hasVariants ? 'Desde ' : '') + money(price) + '</strong><del>' + money(originalPrice) + '</del></div>' +
           '<span class="daily-offer-card__brand">MV Bichota</span>' +
           '<div class="daily-offer-card__actions"><span class="daily-offer-card__unit">' + escapeHTML(product.hasVariants ? 'Varias presentaciones' : (product.unit || 'unidad')) + '</span>' +
-          '<button type="button" class="daily-offer-card__add" data-offer-product="' + escapeHTML(product.id) + '"><span aria-hidden="true">🛒</span> Añadir</button></div>' +
+          '<button type="button" class="daily-offer-card__add" data-offer-product="' + escapeHTML(product.id) + '"><span aria-hidden="true">' + (product.hasVariants ? '↗' : '🛒') + '</span> ' + (product.hasVariants ? 'Ver presentaciones' : 'Añadir') + '</button></div>' +
           '</article>';
       }).join('');
 
-      grid.addEventListener('click', event => {
+      grid.addEventListener('click', async event => {
         const button = event.target.closest('[data-offer-product]');
         if (!button) return;
         const offer = offers.find(item => String(item.product.id) === String(button.dataset.offerProduct));
         if (!offer) return;
+        if (offer.product.hasVariants) {
+          try {
+            let catalog = window.MV_PUBLIC_PRODUCTS || [];
+            let mapped = catalog.find(item => String(item.dbId) === String(offer.product.dbId));
+            if (!mapped && window.MVStoreData?.load) {
+              const loaded = await window.MVStoreData.load();
+              catalog = loaded.products || [];
+              mapped = catalog.find(item => String(item.dbId) === String(offer.product.dbId));
+            }
+            if (mapped && typeof window.MV_openProductDetail === 'function') {
+              window.MV_openProductDetail(mapped.id);
+            } else {
+              showNotification('Abre la ficha del producto para seleccionar una presentación.');
+            }
+          } catch (error) {
+            console.error('[MV Bichota] No se pudo abrir el selector desde Ofertas del Día:', error);
+            showNotification('No se pudo cargar la ficha. Inténtalo desde el catálogo.');
+          }
+          return;
+        }
         if (!window.mvCart || typeof window.mvCart.addItem !== 'function') {
           showNotification('El carrito todavía se está cargando. Inténtalo de nuevo.');
           return;
