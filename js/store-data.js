@@ -319,7 +319,7 @@
         .eq('active', true).order('sort_order')
         .then(async result => {
           if (!result.error) return result;
-          const missingNewColumns = /description|image_url|is_featured|column .* does not exist|schema cache/i.test(result.error.message || '');
+          const missingNewColumns = result.error.code === 'PGRST204' || result.error.code === '42703' || /column .* does not exist|could not find the .* column .* schema cache/i.test(result.error.message || '');
           if (!missingNewColumns) return result;
           return await client.from('product_variants')
             .select('id,product_id,name,unit,price,price_cup,sale_price,stock,active,is_available,sort_order')
