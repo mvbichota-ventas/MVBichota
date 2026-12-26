@@ -22,6 +22,7 @@ function renderProductVariantRows(){
     <label class="field"><span>Precio CUP (opcional)</span><input data-v-cup type="number" min="0" step="0.01" value="${esc(v.price_cup??'')}"></label>
     <label class="field"><span>Precio promocional USD</span><input data-v-sale type="number" min="0" step="0.01" value="${esc(v.sale_price??'')}"></label>
     <label class="field"><span>Existencias de esta presentación</span><input data-v-stock type="number" min="0" step="1" value="${esc(v.stock??0)}"></label>
+    <label class="field"><span>SKU (opcional)</span><input data-v-sku maxlength="80" value="${esc(v.sku||'')}" placeholder="Código interno"></label>
    </div>
    <label class="product-switch product-variant-active"><input type="checkbox" data-v-active ${v.active!==false?'checked':''}><span><b>Presentación activa</b><small>Puede seleccionarse en la tienda. Las existencias cero se mostrarán como agotadas.</small></span></label>
   </article>`).join(''):'<p class="hint">Todavía no has agregado presentaciones.</p>';
@@ -274,6 +275,7 @@ async function save(e){e.preventDefault();const form=e.target;if(form.dataset.sa
   price_cup:row.querySelector('[data-v-cup]')?.value===''?null:Number(row.querySelector('[data-v-cup]')?.value),
   sale_price:row.querySelector('[data-v-sale]')?.value===''?null:Number(row.querySelector('[data-v-sale]')?.value),
   stock:Number(row.querySelector('[data-v-stock]')?.value||0),
+  sku:String(row.querySelector('[data-v-sku]')?.value||'').trim()||null,
   active:!!row.querySelector('[data-v-active]')?.checked,is_available:true,sort_order:index
  })): [];
  if(hasVariants&&!productVariantsSupported)throw Error('Las presentaciones aún no están disponibles. Aplica la migración de Supabase incluida en el Pull Request.');
@@ -302,7 +304,7 @@ async function save(e){e.preventDefault();const form=e.target;if(form.dataset.sa
   const {error:disableError}=await sb.from('product_variants').update({active:false,is_available:false,updated_at:new Date().toISOString()}).eq('product_id',productId);
   if(disableError)throw disableError;
   if(hasVariants){
-   const rows=variantRows.map(v=>({...(v.id?{id:v.id}:{}),product_id:productId,name:v.name,unit:v.unit,price:v.price,price_cup:v.price_cup,sale_price:v.sale_price,stock:v.stock,active:v.active,is_available:v.is_available,sort_order:v.sort_order,updated_at:new Date().toISOString()}));
+   const rows=variantRows.map(v=>({...(v.id?{id:v.id}:{}),product_id:productId,name:v.name,unit:v.unit,price:v.price,price_cup:v.price_cup,sale_price:v.sale_price,sku:v.sku,stock:v.stock,active:v.active,is_available:v.is_available,sort_order:v.sort_order,updated_at:new Date().toISOString()}));
    const {error:variantError}=await sb.from('product_variants').upsert(rows,{onConflict:'id'});
    if(variantError)throw variantError;
   }
