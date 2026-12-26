@@ -380,7 +380,7 @@ async function save(e){e.preventDefault();const form=e.target;if(form.dataset.sa
  if(productVariantsSupported){
   const rows=hasVariants?await Promise.all(variantRows.map(async(v,index)=>({id:v.id||createVariantUuid(),name:v.name,unit:v.unit,price:v.price,price_cup:v.price_cup,sale_price:v.sale_price,sku:v.sku,stock:v.stock,active:v.active,is_available:v.is_available,sort_order:v.sort_order,...(productVariantMediaSupported?{description:v.description,image_url:await uploadVariantImage(v.image_file,productId,index)||v.image_url,is_featured:v.is_featured}:{}),...(productVariantMultiplierSupported?{quantity_multiplier:v.quantity_multiplier}: {}),...(productVariantUnitsSupported?{units_in_presentation:v.units_in_presentation}: {})}))):[];
   const hasUnitCountRows=hasVariants&&variantRows.some(v=>v.units_in_presentation!==null);
-  const saveRpc=variantMultiplierMode?'save_product_variants_with_multipliers':(hasUnitCountRows?'save_product_variants_with_units':'save_product_variants');
+  const saveRpc=productVariantUnitsSupported?'save_product_variants_with_units':(productVariantMultiplierSupported?'save_product_variants_with_multipliers':'save_product_variants');
   if(variantMultiplierMode&&!productVariantMultiplierSupported)throw Error('El cálculo automático necesita la migración de multiplicadores.');
   if(hasUnitCountRows&&!productVariantUnitsSupported)throw Error('El campo Unidades necesita la migración adicional de presentaciones.');
   const {data:variantSaveResult,error:variantError}=await sb.rpc(saveRpc,{p_product_id:productId,p_variants:rows});
