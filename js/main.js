@@ -672,7 +672,7 @@
         if (!product) return;
 
         if (window.mvCart) {
-            window.mvCart.addItem({
+            const added = window.mvCart.addItem({
                 id: product.id,
                 dbId: product.dbId,
                 name: product.name,
@@ -685,6 +685,7 @@
                 unit: product.unit || 'unidad',
                 unitsPerSale: product.unitsPerSale || 1
             });
+            if (added === false) return;
         }
 
         // Button animation
