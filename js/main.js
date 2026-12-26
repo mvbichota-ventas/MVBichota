@@ -445,6 +445,11 @@
             if (detailImage) detailImage.src = variant.image || product.image || '';
             if (detailDescription) detailDescription.textContent = variant.description || product.description || '';
             const original = Number(variant.originalPrice || 0);
+            dialog.querySelectorAll('[data-detail-variant]').forEach(button => {
+                const selected = String(button.dataset.detailVariant) === String(variant.dbId || variant.id);
+                button.classList.toggle('is-selected', selected);
+                button.setAttribute('aria-pressed', selected ? 'true' : 'false');
+            });
             if (price) price.innerHTML = (original > Number(variant.price) ? '<del>USD ' + original.toFixed(2) + '</del>' : '') +
                 '<strong>USD ' + Number(variant.price).toFixed(2) + '</strong>' +
                 (variant.priceCup != null ? '<span>CUP ' + Number(variant.priceCup).toFixed(2) + '</span>' : '');
@@ -463,6 +468,15 @@
             }
         });
         dialog.addEventListener('click', event => {
+            const variantButton = event.target.closest('[data-detail-variant]');
+            if (variantButton) {
+                const variantInput = dialog.querySelector('#mvDetailVariant');
+                if (variantInput) {
+                    variantInput.value = variantButton.dataset.detailVariant || '';
+                    variantInput.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+                return;
+            }
             const qtyButton = event.target.closest('[data-detail-qty]');
             if (qtyButton) {
                 const input = dialog.querySelector('#mvDetailQuantity');
@@ -591,7 +605,7 @@
               <p class="mv-detail-category">${category}</p>
               <h2 id="mvDetailTitle">${name}${usesUnitPresentations && selectedVariant ? ' · ' + escapeDetailHTML(selectedVariant.name) : ''}</h2>
               <p class="mv-detail-description" id="mvDetailDescription">${escapeDetailHTML(selectedVariant?.description || product.description || '')}</p>
-              ${hasVariants ? '<div class="mv-detail-variant-picker"><label for="mvDetailVariant">Presentaciones disponibles</label><select id="mvDetailVariant" data-product-id="' + escapeDetailHTML(product.id) + '">' + variants.map(variant => '<option value="' + escapeDetailHTML(variant.dbId || variant.id) + '" ' + (String(variant.dbId || variant.id) === String(selectedVariant?.dbId || selectedVariant?.id) ? 'selected' : '') + '' + '>' + (variant.isFeatured ? 'HOT · ' : '') + (variant.unitsInPresentation ? Number(variant.unitsInPresentation) + ' unidades · ' : '') + escapeDetailHTML(variant.name) + ' · USD ' + Number(variant.price || 0).toFixed(2) + (variant.priceCup != null ? ' · CUP ' + Number(variant.priceCup).toFixed(2) : '') + (variant.available ? '' : ' · Agotado') + '</option>').join('') + '</select><span class="mv-detail-hot-badge" id="mvDetailHotBadge" ' + (selectedVariant?.isFeatured ? '' : 'hidden') + '>HOT · Más vendido</span><small>' + (product.usesUnitMultipliers ? 'El precio de cada opción se calcula automáticamente a partir del precio de una unidad.' : 'Elige la cantidad, título y precio de presentación que deseas comprar.') + '</small></div>' : ''}
+              ${hasVariants ? '<div class="mv-detail-variant-picker"><span class="mv-detail-variant-label">Presentaciones disponibles</span><input type="hidden" id="mvDetailVariant" data-product-id="' + escapeDetailHTML(product.id) + '" value="' + escapeDetailHTML(selectedVariant?.dbId || selectedVariant?.id || '') + '"><div class="mv-detail-variant-options" role="group" aria-label="Seleccionar presentación">' + variants.map(variant => '<button type="button" class="mv-detail-variant-option ' + (String(variant.dbId || variant.id) === String(selectedVariant?.dbId || selectedVariant?.id) ? 'is-selected' : '') + (variant.available ? '' : ' is-unavailable') + '" data-detail-variant="' + escapeDetailHTML(variant.dbId || variant.id) + '" aria-pressed="' + (String(variant.dbId || variant.id) === String(selectedVariant?.dbId || selectedVariant?.id) ? 'true' : 'false') + '"><span class="mv-detail-variant-option__name">' + (variant.isFeatured ? '<span class="mv-detail-variant-option__hot">HOT</span> ' : '') + escapeDetailHTML(variant.name) + '</span><strong>USD ' + Number(variant.price || 0).toFixed(2) + '</strong>' + (variant.priceCup != null ? '<small>CUP ' + Number(variant.priceCup).toFixed(2) + '</small>' : '') + (variant.available ? '' : '<em>Agotado</em>') + '</button>').join('') + '</div><span class="mv-detail-hot-badge" id="mvDetailHotBadge" ' + (selectedVariant?.isFeatured ? '' : 'hidden') + '>HOT · Más vendido</span><small>' + (product.usesUnitMultipliers ? 'El precio de cada opción se calcula automáticamente a partir del precio de una unidad.' : 'Elige la presentación que deseas comprar.') + '</small></div>' : ''}
               <div class="mv-detail-price" id="mvDetailPrice">${priceMarkup(selectedVariant)}</div>
               <p class="mv-detail-availability ${available ? 'is-available' : 'is-unavailable'}" id="mvDetailAvailability">${availableMarkup(selectedVariant)}</p>
               <p class="mv-detail-unit" id="mvDetailUnit">${unitMarkup(selectedVariant)}</p>
