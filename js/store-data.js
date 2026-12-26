@@ -329,6 +329,7 @@
       let categoryResult;
       let dailyOfferResult;
       let popularityRows = [];
+      let variantResult;
       try {
         [productResult, categoryResult, dailyOfferResult, popularityRows, variantResult] = await Promise.race([request, timeout]);
       } finally {
