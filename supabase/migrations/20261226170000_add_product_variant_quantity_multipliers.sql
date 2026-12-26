@@ -195,6 +195,20 @@ BEGIN
         RAISE EXCEPTION 'El cálculo automático requiere una presentación activa de 1 unidad.';
     END IF;
 
+    IF v_multiplier_count > 0 AND EXISTS (
+        SELECT 1
+          FROM jsonb_to_recordset(p_variants) AS v(
+              id uuid,
+              active boolean,
+              quantity_multiplier integer
+          )
+         WHERE v.active IS TRUE
+           AND v.quantity_multiplier IS NOT NULL
+           AND v.id IS NULL
+    ) THEN
+        RAISE EXCEPTION 'Cada presentación calculada necesita un identificador estable.';
+    END IF;
+
     IF EXISTS (
         SELECT v.quantity_multiplier
           FROM jsonb_to_recordset(p_variants) AS v(
