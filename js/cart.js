@@ -206,7 +206,8 @@ class MVCart {
             item.dbId = nextDbId;
             item.variantName = nextVariantName;
             item.stock = nextStock;
-            item.available = source.available !== false;
+            item.available = source.available !== false &&
+                (!variant || Number(item.quantity || 0) <= Number(source.stock || 0));
             item.hasVariants = product.hasVariants === true;
             if (product.name) item.name = product.name;
             if (product.image) item.image = product.image;
