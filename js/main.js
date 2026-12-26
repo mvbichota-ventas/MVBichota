@@ -568,6 +568,7 @@
             const variantStock = hasVariants ? Number(variant?.stock || 0) : Number(product.stock || 0);
             const presentation = hasVariants ? variant?.name : (product.unit || 'unidad');
             return 'Presentación: <strong>' + escapeDetailHTML(presentation || 'unidad') + '</strong>' +
+                (hasVariants && variant?.unit ? ' · Unidad: ' + escapeDetailHTML(variant.unit) : '') +
                 (!hasVariants && unitsPerSale > 1 ? ' · Contiene ' + unitsPerSale + ' unidades' : '') +
                 (variantStock > 0 ? ' · Existencias: ' + variantStock : '');
         };
@@ -674,6 +675,24 @@
             card.dataset.mvDetailBound = 'true';
             // Un único listener delegado: imagen, título y cualquier zona no interactiva abren la ficha.
             // Los controles internos (carrito/favoritos) conservan sus propios eventos.
+            card.addEventListener('pointerover', event => {
+                if (event.pointerType === 'touch') return;
+                const pill = event.target.closest('[data-card-variant]');
+                if (!pill) return;
+                const product = allProducts.find(item => String(item.id) === String(card.dataset.id));
+                const variant = product?.variants?.find(item => String(item.id) === String(pill.dataset.cardVariant));
+                const image = card.querySelector('[data-card-image]');
+                if (image && variant) image.src = variant.image || product.image || '';
+            });
+            card.addEventListener('pointerout', event => {
+                if (event.pointerType === 'touch') return;
+                const pill = event.target.closest('[data-card-variant]');
+                if (!pill) return;
+                const product = allProducts.find(item => String(item.id) === String(card.dataset.id));
+                const selected = product?.variants?.find(item => String(item.id) === String(card.dataset.selectedVariant));
+                const image = card.querySelector('[data-card-image]');
+                if (image && product) image.src = selected?.image || product.image || '';
+            });
             card.addEventListener('click', event => {
                 const pill = event.target.closest('[data-card-variant]');
                 if (pill) {
