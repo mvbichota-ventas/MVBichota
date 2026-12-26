@@ -229,5 +229,15 @@ BEGIN
        OR has_function_privilege('authenticated', 'public.sync_variant_prices_after_product_price_change()', 'EXECUTE') THEN
         RAISE EXCEPTION 'Trigger helper functions must not be directly executable by client roles';
     END IF;
+
+    SELECT pg_get_functiondef(
+        'public.save_product_variants_with_multipliers(uuid,jsonb)'::regprocedure
+    )
+      INTO v_save_rpc;
+
+    IF position('public.is_admin()' in v_save_rpc) = 0
+       OR position('SET search_path TO' in v_save_rpc) = 0 THEN
+        RAISE EXCEPTION 'Multiplier-aware save RPC must check admin and lock search_path';
+    END IF;
 END;
 $test$;
