@@ -473,8 +473,9 @@
                 const variant = product.hasVariants ? product.variants?.find(item => String(item.dbId || item.id) === String(variantSelect?.value || '')) : null;
                 if (product.hasVariants && (!variant || !variant.available)) return;
                 if (!product.hasVariants && product.available === false) return;
+                const isSuggestion = !!addButton.closest('.mv-detail-suggestions');
                 const quantityInput = dialog.querySelector('#mvDetailQuantity');
-                const quantity = Math.max(1, Math.min(99, Number(quantityInput?.value || 1), Number(variant?.stock || product.stock || 99)));
+                const quantity = isSuggestion ? 1 : Math.max(1, Math.min(99, Number(quantityInput?.value || 1), Number(variant?.stock || product.stock || 99)));
                 const added = window.mvCart.addItem({
                     id: product.id, dbId: product.dbId, name: product.name,
                     variantDbId: variant?.dbId || variant?.id || null,
