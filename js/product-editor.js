@@ -328,6 +328,7 @@ async function save(e){e.preventDefault();const form=e.target;if(form.dataset.sa
   price_cup:row.querySelector('[data-v-cup]')?.value===''?null:Number(row.querySelector('[data-v-cup]')?.value),
   sale_price:variantMultiplierMode?null:(!row.querySelector('[data-v-sale]')||row.querySelector('[data-v-sale]').value==='')?null:Number(row.querySelector('[data-v-sale]').value),
   quantity_multiplier:variantMultiplierMode?Number(row.querySelector('[data-v-multiplier]')?.value):null,
+  units_in_presentation:!variantMultiplierMode&&row.querySelector('[data-v-units]')?.value!==''?Number(row.querySelector('[data-v-units]')?.value):null,
   stock:Number(row.querySelector('[data-v-stock]')?.value||0),
   sku:String(row.querySelector('[data-v-sku]')?.value||'').trim()||null,
   description:String(row.querySelector('[data-v-description]')?.value||'').trim()||null,
@@ -341,7 +342,7 @@ async function save(e){e.preventDefault();const form=e.target;if(form.dataset.sa
  if(hasVariants&&!variantRows.length)throw Error('Agrega al menos una presentación o desactiva la opción de varias presentaciones.');
  if(hasVariants){
   const names=new Set(),skus=new Set();
-  const multipliers=new Set();
+  const multipliers=new Set(),unitCounts=new Set();
   for(const variant of variantRows){
    const key=variant.name.toLocaleLowerCase('es');
    const skuKey=String(variant.sku||'').trim().toLocaleLowerCase('es');
@@ -351,28 +352,36 @@ async function save(e){e.preventDefault();const form=e.target;if(form.dataset.sa
    if(variant.active&&skuKey&&skus.has(skuKey))throw Error('No repitas el SKU entre presentaciones activas.');
    if(variant.active&&skuKey)skus.add(skuKey);
    if(variantMultiplierMode){if(!Number.isInteger(variant.quantity_multiplier)||variant.quantity_multiplier<1||variant.quantity_multiplier>1000)throw Error('Indica la cantidad de unidades de cada presentación (1 a 1000).');if(variant.active&&multipliers.has(variant.quantity_multiplier))throw Error('No repitas la cantidad de unidades entre presentaciones activas.');if(variant.active)multipliers.add(variant.quantity_multiplier);variant.price=Number((price*variant.quantity_multiplier).toFixed(2));variant.sale_price=null;}
+   else if(variant.units_in_presentation!==null){if(!Number.isInteger(variant.units_in_presentation)||variant.units_in_presentation<1||variant.units_in_presentation>1000)throw Error('Indica un número de unidades entre 1 y 1000.');if(variant.active&&unitCounts.has(variant.units_in_presentation))throw Error('No repitas la cantidad de unidades entre presentaciones activas.');if(variant.active)unitCounts.add(variant.units_in_presentation);}
    if(!Number.isFinite(variant.price)||variant.price<0)throw Error('Cada presentación necesita un precio USD válido.');
    if(variant.price_cup!==null&&(!Number.isFinite(variant.price_cup)||variant.price_cup<0))throw Error('El precio CUP de cada presentación debe ser un número válido.');
    if(variant.sale_price!==null&&(!Number.isFinite(variant.sale_price)||variant.sale_price<=0||variant.sale_price>=variant.price))throw Error('El precio promocional debe ser mayor que cero y menor que el precio regular.');
    if(!Number.isInteger(variant.stock)||variant.stock<0)throw Error('Las existencias de cada presentación deben ser un entero igual o mayor que cero.');
   }
   if(!variantRows.some(v=>v.active))throw Error('Activa al menos una presentación.');
+  const activeRows=variantRows.filter(v=>v.active),activeWithUnits=activeRows.filter(v=>v.units_in_presentation!==null).length;
+  if(activeWithUnits>0&&activeWithUnits!==activeRows.length)throw Error('Indica las unidades en todas las presentaciones activas.');
+  if(activeWithUnits>0&&!activeRows.some(v=>v.units_in_presentation===1))throw Error('Incluye la opción de 1 unidad para conservar el precio base del producto.');
+  if(activeWithUnits>0&&!productVariantUnitsSupported)throw Error('El campo Unidades necesita la migración adicional de presentaciones.');
   if(variantMultiplierMode&&!variantRows.some(v=>v.active&&v.quantity_multiplier===1))throw Error('El cálculo automático necesita mantener la presentación de 1 unidad activa.');
   if(variantRows.filter(v=>v.active&&v.is_featured).length>1)throw Error('Solo puedes destacar una presentación por producto.');
   if(variantRows.some(v=>!Number.isInteger(v.sort_order)))throw Error('El orden de cada presentación debe ser un número entero.');
  }
  const activeVariantRows=variantRows.filter(v=>v.active);
- const variantBasePrice=hasVariants?Math.min(...activeVariantRows.map(v=>v.price)):price;
+ const hasManualUnitPresentations=hasVariants&&!variantMultiplierMode&&activeVariantRows.some(v=>v.units_in_presentation!==null);
+ const variantBasePrice=hasManualUnitPresentations?Number(activeVariantRows.find(v=>v.units_in_presentation===1)?.price??price):(hasVariants?Math.min(...activeVariantRows.map(v=>v.price)):price);
  const variantBaseStock=hasVariants?activeVariantRows.reduce((sum,v)=>sum+v.stock,0):Math.max(0,Number(v('stock')||0));
  const variantBaseUnit=hasVariants?activeVariantRows[0].unit:unitValue;
  const variantBaseAvailable=hasVariants?activeVariantRows.some(v=>v.stock>0):checked('is_available');
- const inventoryScope=String(v('inventory_scope')||'unclassified');if(!['mv_bichota','external_supplier','unclassified'].includes(inventoryScope))throw Error('Selecciona una procedencia válida para el producto.');const preserveVariantParentSummary=!!editing&&hasVariants&&!variantMultiplierMode;
+ const inventoryScope=String(v('inventory_scope')||'unclassified');if(!['mv_bichota','external_supplier','unclassified'].includes(inventoryScope))throw Error('Selecciona una procedencia válida para el producto.');const preserveVariantParentSummary=!!editing&&hasVariants&&!variantMultiplierMode&&!hasManualUnitPresentations;
  const base={name,slug,description:String(v('description')||''),price:variantMultiplierMode?price:(preserveVariantParentSummary?Number(editing.price||0):variantBasePrice),sale_price:variantMultiplierMode?null:(preserveVariantParentSummary?(editing.sale_price??null):(hasVariants?null:sale)),...(cupPriceSupported?{price_cup:cupValue}:{}),unit:variantMultiplierMode?unitValue:(preserveVariantParentSummary?(editing.unit||variantBaseUnit):variantBaseUnit),...(unitsPerSaleSupported?{units_per_sale:unitsPerSale}:{}),inventory_scope:inventoryScope,stock:preserveVariantParentSummary?Math.max(0,Number(editing.stock||0)):variantBaseStock,category_id:v('category_id')||null,active:checked('active'),is_available:hasVariants?(preserveVariantParentSummary?editing.is_available!==false:false):checked('is_available'),featured:checked('featured'),allow_in_combo:hasVariants?(preserveVariantParentSummary?editing.allow_in_combo!==false:false):checked('allow_in_combo'),sort_order:Number(v('sort_order')||0),featured_order:Number(v('featured_order')||0)};
  if(productId){const {error}=await sb.from('products').update(base).eq('id',productId);if(error)throw error}else{const {data,error}=await sb.from('products').insert(base).select('id').single();if(error)throw error;productId=data.id}
  if(productVariantsSupported){
-  const rows=hasVariants?await Promise.all(variantRows.map(async(v,index)=>({id:v.id||createVariantUuid(),name:v.name,unit:v.unit,price:v.price,price_cup:v.price_cup,sale_price:v.sale_price,sku:v.sku,stock:v.stock,active:v.active,is_available:v.is_available,sort_order:v.sort_order,...(productVariantMediaSupported?{description:v.description,image_url:await uploadVariantImage(v.image_file,productId,index)||v.image_url,is_featured:v.is_featured}:{}),...(productVariantMultiplierSupported?{quantity_multiplier:v.quantity_multiplier}: {})}))):[];
-  const saveRpc=productVariantMultiplierSupported?'save_product_variants_with_multipliers':'save_product_variants';
+  const rows=hasVariants?await Promise.all(variantRows.map(async(v,index)=>({id:v.id||createVariantUuid(),name:v.name,unit:v.unit,price:v.price,price_cup:v.price_cup,sale_price:v.sale_price,sku:v.sku,stock:v.stock,active:v.active,is_available:v.is_available,sort_order:v.sort_order,...(productVariantMediaSupported?{description:v.description,image_url:await uploadVariantImage(v.image_file,productId,index)||v.image_url,is_featured:v.is_featured}:{}),...(productVariantMultiplierSupported?{quantity_multiplier:v.quantity_multiplier}: {}),...(productVariantUnitsSupported?{units_in_presentation:v.units_in_presentation}: {})}))):[];
+  const hasUnitCountRows=hasVariants&&variantRows.some(v=>v.units_in_presentation!==null);
+  const saveRpc=variantMultiplierMode?'save_product_variants_with_multipliers':(hasUnitCountRows?'save_product_variants_with_units':'save_product_variants');
   if(variantMultiplierMode&&!productVariantMultiplierSupported)throw Error('El cálculo automático necesita la migración de multiplicadores.');
+  if(hasUnitCountRows&&!productVariantUnitsSupported)throw Error('El campo Unidades necesita la migración adicional de presentaciones.');
   const {data:variantSaveResult,error:variantError}=await sb.rpc(saveRpc,{p_product_id:productId,p_variants:rows});
   if(variantError)throw variantError;
   if(!variantSaveResult?.success)throw Error('Supabase no confirmó el guardado de las presentaciones.');
