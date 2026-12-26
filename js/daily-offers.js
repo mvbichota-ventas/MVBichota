@@ -152,6 +152,7 @@
           category: ''
         });
         if (added === false) return;
+        showNotification(offer.product.name + ' agregado al carrito.');
       });
 
       section.hidden = false;
