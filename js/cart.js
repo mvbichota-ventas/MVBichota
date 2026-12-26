@@ -170,11 +170,19 @@ class MVCart {
             const variant = item.variantDbId
                 ? (product.variants || []).find(candidate => String(candidate.dbId || candidate.id) === String(item.variantDbId))
                 : null;
-            if (item.variantDbId && !variant) {
-                if (item.available !== false) changed = true;
+            if (product.hasVariants && !item.variantDbId) {
+                if (item.available !== false || item.needsVariantSelection !== true) changed = true;
                 item.available = false;
+                item.needsVariantSelection = true;
                 return;
             }
+            if (item.variantDbId && !variant) {
+                if (item.available !== false || item.needsVariantSelection !== false) changed = true;
+                item.available = false;
+                item.needsVariantSelection = false;
+                return;
+            }
+            item.needsVariantSelection = false;
             const source = variant || product;
             const nextPrice = Number(source.price || 0);
             const nextOriginal = source.offerOriginalPrice == null ? null : Number(source.offerOriginalPrice);
@@ -626,6 +634,7 @@ class MVCart {
             <div class="cart-item__info">
                 <h4 class="cart-item__name">${item.name}</h4>
                 ${item.variantName ? '<p class="cart-item__variant">Presentación: ' + item.variantName + '</p>' : ''}
+                ${item.needsVariantSelection ? '<p class="cart-item__variant cart-item__variant--warning">Este producto ahora tiene presentaciones. Elimínalo y vuelve a elegir una desde su ficha.</p>' : ''}
                 <p class="cart-item__price">USD ${Number(item.price || 0).toFixed(2)}${item.variantName ? ' / presentación' : ' / '+item.unit}${!item.variantName && Number(item.unitsPerSale||1)>1 ? ' · '+Number(item.unitsPerSale)+' unidades por '+item.unit : ''}${item.priceCup != null ? `<span class=\"cart-item__cup-price\">CUP ${Number(item.priceCup).toFixed(2)}</span>` : ''}</p>
                 <div class="cart-item__quantity">
                     <button type="button" class="qty-btn qty-minus" data-id="${item.id}" aria-label="Disminuir cantidad de ${item.name}">−</button>
