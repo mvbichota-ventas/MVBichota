@@ -40,6 +40,9 @@ function renderProductVariantRows(){
  box.querySelectorAll('[data-v-featured]').forEach(input=>input.addEventListener('change',()=>{
   if(input.checked)box.querySelectorAll('[data-v-featured]').forEach(other=>{if(other!==input)other.checked=false;});
  }));
+ box.querySelectorAll('[data-v-active]').forEach(input=>input.addEventListener('change',()=>{
+  if(!input.checked){const featured=input.closest('[data-variant-row]')?.querySelector('[data-v-featured]');if(featured)featured.checked=false;}
+ }));
  box.querySelectorAll('[data-v-image-file]').forEach(input=>input.addEventListener('change',()=>{
   const file=input.files?.[0],preview=input.closest('label')?.querySelector('[data-v-image-preview]');
   if(preview&&file){preview.src=URL.createObjectURL(file);preview.hidden=false;}
