@@ -45,7 +45,7 @@ function renderProductVariantRows(){
  }));
  box.querySelectorAll('[data-v-image-file]').forEach(input=>input.addEventListener('change',()=>{
   const file=input.files?.[0],preview=input.closest('label')?.querySelector('[data-v-image-preview]');
-  if(preview&&file){preview.src=URL.createObjectURL(file);preview.hidden=false;}
+  if(preview&&file){if(preview.dataset.objectUrl)URL.revokeObjectURL(preview.dataset.objectUrl);preview.dataset.objectUrl=URL.createObjectURL(file);preview.src=preview.dataset.objectUrl;preview.hidden=false;}
  }));
  box.querySelectorAll('[data-v-image-url]').forEach(input=>input.addEventListener('input',()=>{
   const preview=input.closest('label')?.querySelector('[data-v-image-preview]');
