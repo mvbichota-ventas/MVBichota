@@ -451,6 +451,10 @@
           clearTimeout(refreshTimer);
           refreshTimer = setTimeout(refresh, 350);
         })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'product_variants' }, () => {
+          clearTimeout(refreshTimer);
+          refreshTimer = setTimeout(refresh, 350);
+        })
         .subscribe();
     } catch (error) {
       console.warn('[MV Bichota] Realtime no está disponible; se usará actualización periódica:', error.message);
