@@ -455,6 +455,35 @@
         return dialog;
     }
 
+    function initSuggestionCarouselHint(dialog) {
+        const viewport = dialog.querySelector('.mv-detail-suggestions-viewport');
+        const track = viewport?.querySelector('.mv-detail-suggestions-grid');
+        const hint = viewport?.querySelector('.mv-detail-suggestions-hint');
+        if (!viewport || !track || !hint) return null;
+
+        const update = () => {
+            const maxScroll = track.scrollWidth - track.clientWidth;
+            const hasMoreToRight = maxScroll > 2;
+            const reachedEnd = track.scrollLeft >= maxScroll - 2;
+            hint.classList.toggle('is-visible', hasMoreToRight && !reachedEnd);
+        };
+
+        track.addEventListener('scroll', update, { passive: true });
+
+        if (typeof ResizeObserver !== 'undefined') {
+            const observer = new ResizeObserver(update);
+            observer.observe(viewport);
+            observer.observe(track);
+            viewport._mvSuggestionResizeObserver = observer;
+        }
+
+        track.querySelectorAll('img').forEach(image => {
+            image.addEventListener('load', update, { once: true });
+        });
+
+        return update;
+    }
+
     function openProductDetail(productId) {
         const product = allProducts.find(item => String(item.id) === String(productId));
         if (!product) return;
@@ -506,16 +535,17 @@
           </section>
           <section class="mv-detail-suggestions" aria-labelledby="mvDetailSuggestionsTitle">
             <div class="mv-detail-suggestions-heading"><div><span>OTROS PRODUCTOS PARA DESCUBRIR</span><h3 id="mvDetailSuggestionsTitle">También te puede interesar</h3></div></div>
-            ${suggestions.length ? '<div class="mv-detail-suggestions-grid">' + suggestions.map(item => `
+            ${suggestions.length ? '<div class="mv-detail-suggestions-viewport"><div class="mv-detail-suggestions-grid">' + suggestions.map(item => `
               <article class="mv-detail-suggestion">
                 <button type="button" class="mv-detail-suggestion-open" data-detail-product="${escapeDetailHTML(item.id)}" aria-label="Ver ${escapeDetailHTML(item.name)}">
                   <img src="${escapeDetailHTML(item.image || '')}" alt="" loading="lazy"><span>${escapeDetailHTML(item.name)}</span>
                 </button>
                 <strong>USD ${Number(item.price || 0).toFixed(2)}</strong>
                 <button type="button" class="mv-detail-suggestion-add" data-detail-add="${escapeDetailHTML(item.id)}">Añadir</button>
-              </article>`).join('') + '</div>' : '<p class="mv-detail-no-suggestions">No hay artículos similares disponibles en este momento.</p>'}
+              </article>`).join('') + '</div><span class="mv-detail-suggestions-hint" aria-hidden="true"><span class="mv-detail-suggestions-hint__arrow"><i data-lucide="chevron-right"></i></span></span></div>' : '<p class="mv-detail-no-suggestions">No hay artículos similares disponibles en este momento.</p>'}
           </section>`;
         if (typeof lucide !== 'undefined') lucide.createIcons();
+        const updateSuggestionHint = initSuggestionCarouselHint(dialog);
         // Open robustly: native modal where available, visible dialog fallback otherwise.
         if (!dialog.open) {
             try {
@@ -527,6 +557,7 @@
             }
         }
         document.body.classList.add('mv-detail-open');
+        if (updateSuggestionHint) window.requestAnimationFrame(updateSuggestionHint);
     }
 
     window.MV_openProductDetail = openProductDetail;
