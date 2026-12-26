@@ -457,7 +457,8 @@
             const qtyButton = event.target.closest('[data-detail-qty]');
             if (qtyButton) {
                 const input = dialog.querySelector('#mvDetailQuantity');
-                const next = Math.max(1, Math.min(99, Number(input?.value || 1) + Number(qtyButton.dataset.detailQty)));
+                const max = Math.max(1, Math.min(99, Number(input?.max || 99)));
+                const next = Math.max(1, Math.min(max, Number(input?.value || 1) + Number(qtyButton.dataset.detailQty)));
                 if (input) input.value = String(next);
             }
             const addButton = event.target.closest('[data-detail-add]');
@@ -465,6 +466,10 @@
                 const product = allProducts.find(item => String(item.id) === String(addButton.dataset.detailAdd));
                 if (!product || !window.mvCart) return;
                 const variantSelect = dialog.querySelector('#mvDetailVariant');
+                if (product.hasVariants && String(variantSelect?.dataset.productId || '') !== String(product.id)) {
+                    openProductDetail(product.id);
+                    return;
+                }
                 const variant = product.hasVariants ? product.variants?.find(item => String(item.dbId || item.id) === String(variantSelect?.value || '')) : null;
                 if (product.hasVariants && (!variant || !variant.available)) return;
                 if (!product.hasVariants && product.available === false) return;
@@ -607,7 +612,7 @@
                   <img src="${escapeDetailHTML(item.image || '')}" alt="" loading="lazy"><span>${escapeDetailHTML(item.name)}</span>
                 </button>
                 <strong>${item.hasVariants ? 'Desde ' : ''}USD ${Number(item.price || 0).toFixed(2)}</strong>
-                <button type="button" class="mv-detail-suggestion-add" data-detail-add="${escapeDetailHTML(item.id)}">Añadir</button>
+                <button type="button" class="mv-detail-suggestion-add" data-detail-add="${escapeDetailHTML(item.id)}">${item.hasVariants ? 'Ver presentaciones' : 'Añadir'}</button>
               </article>`).join('') + '</div><span class="mv-detail-suggestions-hint" aria-hidden="true"><span class="mv-detail-suggestions-hint__arrow"><i data-lucide="chevron-right"></i></span></span></div>' : '<p class="mv-detail-no-suggestions">No hay artículos similares disponibles en este momento.</p>'}
           </section>`;
         if (typeof lucide !== 'undefined') lucide.createIcons();
@@ -671,6 +676,10 @@
 
         const product = allProducts.find(p => p.id === productId);
         if (!product) return;
+        if (product.hasVariants) {
+            openProductDetail(product.id);
+            return;
+        }
 
         if (window.mvCart) {
             const added = window.mvCart.addItem({
