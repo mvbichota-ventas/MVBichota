@@ -4,6 +4,8 @@ DECLARE
     v_rls boolean;
     v_rpc text;
     v_rpc_security_definer boolean;
+    v_admin_read_rpc text;
+    v_admin_read_security_definer boolean;
 BEGIN
     IF to_regclass('public.product_variants') IS NULL THEN
         RAISE EXCEPTION 'public.product_variants is missing';
@@ -42,6 +44,17 @@ BEGIN
     IF has_function_privilege('anon', 'public.get_admin_product_variants(uuid)', 'EXECUTE')
        OR NOT has_function_privilege('authenticated', 'public.get_admin_product_variants(uuid)', 'EXECUTE') THEN
         RAISE EXCEPTION 'Internal variant read RPC must be restricted to authenticated users with an admin check';
+    END IF;
+
+    SELECT pg_get_functiondef('public.get_admin_product_variants(uuid)'::regprocedure),
+           p.prosecdef
+      INTO v_admin_read_rpc, v_admin_read_security_definer
+      FROM pg_proc AS p
+     WHERE p.oid='public.get_admin_product_variants(uuid)'::regprocedure;
+
+    IF v_admin_read_security_definer IS DISTINCT FROM true
+       OR position('public.is_admin()' in v_admin_read_rpc) = 0 THEN
+        RAISE EXCEPTION 'Internal variant read RPC must be SECURITY DEFINER with explicit admin validation';
     END IF;
 
     IF NOT has_column_privilege('anon', 'public.product_variants', 'price', 'SELECT') THEN
