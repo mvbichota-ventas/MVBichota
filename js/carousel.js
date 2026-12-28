@@ -37,7 +37,10 @@ class ProductCarousel {
 
     async loadProducts() {
         try {
-            const data = window.MVStoreData ? await window.MVStoreData.load() : await (async()=>{const response=await fetch('data/products.json');if(!response.ok)throw new Error('fetch failed');return response.json()})();
+            if (!window.MVStoreData || typeof window.MVStoreData.load !== 'function') {
+                throw new Error('La fuente del catálogo de Supabase no está disponible');
+            }
+            const data = await window.MVStoreData.load();
             this.products = data.products || [];
         } catch (error) {
             console.error('[MV Bichota] No se pudieron cargar los productos destacados desde Supabase:', error);
