@@ -32,27 +32,59 @@ class MVCart {
     }
 
     loadCart() {
+        const emptyCart = () => ({ items: [], combos: [] });
+        let saved;
         try {
-            const saved = localStorage.getItem(this.storageKey);
-            return saved ? JSON.parse(saved) : { items: [], combos: [] };
-        } catch (e) {
-            console.error('Error loading cart:', e);
-            return { items: [], combos: [] };
+            saved = localStorage.getItem(this.storageKey);
+        } catch (error) {
+            console.warn('[MV Bichota] El navegador no permite leer el carrito guardado:', error);
+            return emptyCart();
+        }
+        if (!saved) return emptyCart();
+        try {
+            const parsed = JSON.parse(saved);
+            if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+                console.warn('[MV Bichota] El carrito guardado no tiene el formato esperado; se iniciará uno nuevo.');
+                return emptyCart();
+            }
+            const isRecord = value => value && typeof value === 'object' && !Array.isArray(value);
+            const items = Array.isArray(parsed.items) ? parsed.items.filter(isRecord) : [];
+            const combos = Array.isArray(parsed.combos)
+                ? parsed.combos.filter(isRecord).map(combo => ({
+                    ...combo,
+                    items: Array.isArray(combo.items) ? combo.items.filter(isRecord) : []
+                }))
+                : [];
+            return { ...parsed, items, combos };
+        } catch (error) {
+            console.warn('[MV Bichota] No se pudo interpretar el carrito guardado; se iniciará uno nuevo:', error);
+            return emptyCart();
         }
     }
 
     saveCart() {
+        this.cart = {
+            ...(this.cart && typeof this.cart === 'object' ? this.cart : {}),
+            items: Array.isArray(this.cart?.items) ? this.cart.items : [],
+            combos: Array.isArray(this.cart?.combos) ? this.cart.combos : []
+        };
+        let persisted = false;
         try {
             localStorage.setItem(this.storageKey, JSON.stringify(this.cart));
+            persisted = true;
+        } catch (error) {
+            console.warn('[MV Bichota] No se pudo persistir el carrito; se conservará en memoria durante esta sesión:', error);
+        }
+        try {
             this.updateCartCount();
             this.updateCartDisplay();
-            // Keep the checkout invoice synchronized with every cart mutation.
             window.dispatchEvent(new CustomEvent('mvbichota:cart-updated', {
                 detail: { cart: this.cart }
             }));
-        } catch (e) {
-            console.error('Error saving cart:', e);
+        } catch (error) {
+            console.error('[MV Bichota] No se pudo actualizar la interfaz del carrito:', error);
         }
+        return persisted;
     }
 
     // ================================================
@@ -519,8 +551,12 @@ class MVCart {
             const eventPath = typeof e.composedPath === 'function' ? e.composedPath() : [];
             const clickedInsideSidebar = eventPath.includes(this.sidebar) || this.sidebar.contains(e.target);
             const clickedCartButton = e.target instanceof Element && e.target.closest('.cart-btn');
-
-            if (this.sidebar.classList.contains('open') && !clickedInsideSidebar && !clickedCartButton) {
+            // El clic de agregar abre el panel dentro del mismo ciclo; no debe cerrarlo luego.
+            const addControls = '.product-card__cart-btn, .carousel-card__cart-btn, [data-detail-add], [data-offer-product]';
+            const clickedAddControl = eventPath.some(node =>
+                node instanceof Element && node.matches(addControls)
+            );
+            if (this.sidebar.classList.contains('open') && !clickedInsideSidebar && !clickedCartButton && !clickedAddControl) {
                 this.closeCart();
             }
         });
