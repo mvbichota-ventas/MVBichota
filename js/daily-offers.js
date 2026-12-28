@@ -185,6 +185,8 @@
       grid.addEventListener('click', async event => {
         const button = event.target.closest('[data-offer-product]');
         if (!button) return;
+        event.preventDefault();
+        event.stopPropagation();
         const offer = offers.find(item => String(item.product.id) === String(button.dataset.offerProduct));
         if (!offer) return;
         if (offer.product.hasVariants) {
