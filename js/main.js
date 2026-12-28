@@ -486,8 +486,14 @@
             }
             const addButton = event.target.closest('[data-detail-add]');
             if (addButton) {
+                event.preventDefault();
+                event.stopPropagation();
                 const product = allProducts.find(item => String(item.id) === String(addButton.dataset.detailAdd));
-                if (!product || !window.mvCart) return;
+                if (!product) return;
+                if (!window.mvCart || typeof window.mvCart.addItem !== 'function') {
+                    showNotification('El carrito todavía se está cargando. Inténtalo de nuevo.', 'error');
+                    return;
+                }
                 const variantSelect = dialog.querySelector('#mvDetailVariant');
                 if (product.hasVariants && String(variantSelect?.dataset.productId || '') !== String(product.id)) {
                     openProductDetail(product.id);
@@ -766,27 +772,29 @@
         }
         if (!product.hasVariants && product.available === false) return;
 
-        if (window.mvCart) {
-            const added = window.mvCart.addItem({
-                id: product.id,
-                dbId: product.dbId,
-                name: product.name,
-                variantDbId: variant?.id || null,
-                variantName: variant?.name || null,
-                hasVariants: product.hasVariants === true,
-                available: variant ? variant.available : product.available,
-                stock: variant ? Number(variant.stock || 0) : Number(product.stock || 0),
-                price: variant?.price ?? product.price,
-                priceCup: variant?.priceCup ?? product.priceCup,
-                offerOriginalPrice: variant?.offerOriginalPrice ?? product.offerOriginalPrice,
-                offerPercent: variant?.offerPercent ?? product.offerPercent,
-                image: variant?.image || product.image,
-                category: getCategoryName(product.category),
-                unit: variant?.unit || product.unit || 'unidad',
-                unitsPerSale: product.unitsPerSale || 1
-            });
-            if (added === false) return;
+        if (!window.mvCart || typeof window.mvCart.addItem !== 'function') {
+            showNotification('El carrito todavía se está cargando. Inténtalo de nuevo.', 'error');
+            return;
         }
+        const added = window.mvCart.addItem({
+            id: product.id,
+            dbId: product.dbId,
+            name: product.name,
+            variantDbId: variant?.id || null,
+            variantName: variant?.name || null,
+            hasVariants: product.hasVariants === true,
+            available: variant ? variant.available : product.available,
+            stock: variant ? Number(variant.stock || 0) : Number(product.stock || 0),
+            price: variant?.price ?? product.price,
+            priceCup: variant?.priceCup ?? product.priceCup,
+            offerOriginalPrice: variant?.offerOriginalPrice ?? product.offerOriginalPrice,
+            offerPercent: variant?.offerPercent ?? product.offerPercent,
+            image: variant?.image || product.image,
+            category: getCategoryName(product.category),
+            unit: variant?.unit || product.unit || 'unidad',
+            unitsPerSale: product.unitsPerSale || 1
+        });
+        if (added !== true) return;
 
         // Button animation
         this.style.transform = 'scale(0.95)';
