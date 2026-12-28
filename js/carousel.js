@@ -37,10 +37,15 @@ class ProductCarousel {
 
     async loadProducts() {
         try {
-            const data = window.MVStoreData ? await window.MVStoreData.load() : await (async()=>{const response=await fetch('data/products.json');if(!response.ok)throw new Error('fetch failed');return response.json()})();
+            if (!window.MVStoreData || typeof window.MVStoreData.load !== 'function') {
+                throw new Error('La fuente del catálogo de Supabase no está disponible');
+            }
+            const data = await window.MVStoreData.load();
             this.products = data.products || [];
         } catch (error) {
-            this.products = this.getEmbeddedProducts();
+            console.error('[MV Bichota] No se pudieron cargar los productos destacados desde Supabase:', error);
+            // No mostrar productos ni fotografías de demostración cuando el catálogo real no está disponible.
+            this.products = [];
         }
         
         this.refreshFeaturedProducts();
@@ -72,19 +77,6 @@ class ProductCarousel {
         this.setupNavigation();
         this.goToSlide(0);
         this.resetAutoplay();
-    }
-
-    getEmbeddedProducts() {
-        return [
-            {id:"arroz",name:"Arroz",category:"alimentos",price:2.50,unit:"paquete",image:"https://images.unsplash.com/photo-1607920591413-4ec007e70023?w=300&h=300&fit=crop",active:true,featured:true,featuredOrder:1,stock:100},
-            {id:"pollo",name:"Pollo",category:"alimentos",price:8.50,unit:"caja",image:"https://images.unsplash.com/photo-1571091718767-18b5b1457add?w=300&h=300&fit=crop",active:true,featured:true,featuredOrder:2,stock:50},
-            {id:"huevos",name:"Huevos",category:"alimentos",price:4.00,unit:"docena",image:"https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?w=300&h=300&fit=crop",active:true,featured:true,featuredOrder:3,stock:200},
-            {id:"cerdo",name:"Cerdo",category:"alimentos",price:9.50,unit:"libra",image:"https://images.unsplash.com/photo-1607623814075-e51df1bdc82f?w=300&h=300&fit=crop",active:true,featured:true,featuredOrder:4,stock:40},
-            {id:"galletas-dulce",name:"Galletas de Dulce",category:"confituras",price:2.50,unit:"paquete",image:"https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=300&h=300&fit=crop",active:true,featured:true,featuredOrder:5,stock:80},
-            {id:"helado",name:"Helado",category:"bufet",price:12.00,unit:"cubeta",image:"https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=300&h=300&fit=crop",active:true,featured:true,featuredOrder:6,stock:25},
-            {id:"tres-leches",name:"Dulce Tres Leches",category:"bufet",price:4.50,unit:"unidad",image:"https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=300&h=300&fit=crop",active:true,featured:true,featuredOrder:7,stock:35},
-            {id:"ventilador",name:"Ventilador Recargable F6",category:"electrodomesticos",price:28.00,unit:"unidad",image:"https://images.unsplash.com/photo-1583394838336-acd977736f90?w=300&h=300&fit=crop",active:true,featured:true,featuredOrder:8,stock:20}
-        ];
     }
 
     setupCarousel() {
@@ -136,8 +128,7 @@ class ProductCarousel {
                             <button class="carousel-card__wishlist" aria-label="Agregar a favoritos">
                                 <i data-lucide="heart"></i>
                             </button>
-                            <img src="${product.image}" alt="${product.name}" loading="lazy"
-                                 onerror="this.src='https://via.placeholder.com/300?text=Producto'">
+                            <img src="${product.image}" alt="${product.name}" loading="lazy">
                         </div>
                         <div class="carousel-card__content">
                             <span class="carousel-card__category">${this.getCategoryName(product.category)}</span>
@@ -158,6 +149,15 @@ class ProductCarousel {
                 </div>
             `;
         }).join('');
+
+        // Si una foto real no carga, ocultamos solo esa imagen; nunca la sustituimos
+        // por una fotografía genérica o de demostración.
+        track.querySelectorAll('.carousel-card__image img').forEach(image => {
+            image.addEventListener('error', () => {
+                image.hidden = true;
+                image.alt = 'Imagen de producto no disponible';
+            }, { once: true });
+        });
 
         if (typeof lucide !== 'undefined') {
             lucide.createIcons();
