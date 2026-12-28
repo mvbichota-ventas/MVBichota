@@ -209,6 +209,7 @@ class ProductCarousel {
         track.querySelectorAll('.carousel-card__cart-btn').forEach(btn => {
             btn.addEventListener('click', (e) => {
                 e.preventDefault();
+                e.stopPropagation();
                 const productId = btn.dataset.id;
                 this.addToCart(productId);
             });
@@ -237,8 +238,12 @@ class ProductCarousel {
         const product = this.products.find(p => p.id === productId);
         if (!product) return;
 
-        if (typeof mvCart !== 'undefined') {
-            const added = mvCart.addItem({
+        if (!window.mvCart || typeof window.mvCart.addItem !== 'function') {
+            this.showToast('El carrito todavía se está cargando. Inténtalo de nuevo.', 'info');
+            return false;
+        }
+        {
+            const added = window.mvCart.addItem({
                 id: product.id,
                 dbId: product.dbId || null,
                 hasVariants: product.hasVariants === true,
@@ -250,8 +255,9 @@ class ProductCarousel {
                 image: product.image,
                 quantity: 1
             });
-            if (added === false) return;
+            if (added !== true) return false;
             this.showToast(`${product.name} agregado al carrito`, 'success');
+            return true;
         }
     }
 
