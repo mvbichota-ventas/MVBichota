@@ -776,27 +776,25 @@
             showNotification('El carrito todavía se está cargando. Inténtalo de nuevo.', 'error');
             return;
         }
-        {
-            const added = window.mvCart.addItem({
-                id: product.id,
-                dbId: product.dbId,
-                name: product.name,
-                variantDbId: variant?.id || null,
-                variantName: variant?.name || null,
-                hasVariants: product.hasVariants === true,
-                available: variant ? variant.available : product.available,
-                stock: variant ? Number(variant.stock || 0) : Number(product.stock || 0),
-                price: variant?.price ?? product.price,
-                priceCup: variant?.priceCup ?? product.priceCup,
-                offerOriginalPrice: variant?.offerOriginalPrice ?? product.offerOriginalPrice,
-                offerPercent: variant?.offerPercent ?? product.offerPercent,
-                image: variant?.image || product.image,
-                category: getCategoryName(product.category),
-                unit: variant?.unit || product.unit || 'unidad',
-                unitsPerSale: product.unitsPerSale || 1
-            });
-            if (added !== true) return;
-        }
+        const added = window.mvCart.addItem({
+            id: product.id,
+            dbId: product.dbId,
+            name: product.name,
+            variantDbId: variant?.id || null,
+            variantName: variant?.name || null,
+            hasVariants: product.hasVariants === true,
+            available: variant ? variant.available : product.available,
+            stock: variant ? Number(variant.stock || 0) : Number(product.stock || 0),
+            price: variant?.price ?? product.price,
+            priceCup: variant?.priceCup ?? product.priceCup,
+            offerOriginalPrice: variant?.offerOriginalPrice ?? product.offerOriginalPrice,
+            offerPercent: variant?.offerPercent ?? product.offerPercent,
+            image: variant?.image || product.image,
+            category: getCategoryName(product.category),
+            unit: variant?.unit || product.unit || 'unidad',
+            unitsPerSale: product.unitsPerSale || 1
+        });
+        if (added !== true) return;
 
         // Button animation
         this.style.transform = 'scale(0.95)';
