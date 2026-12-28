@@ -242,23 +242,21 @@ class ProductCarousel {
             this.showToast('El carrito todavía se está cargando. Inténtalo de nuevo.', 'info');
             return false;
         }
-        {
-            const added = window.mvCart.addItem({
-                id: product.id,
-                dbId: product.dbId || null,
-                hasVariants: product.hasVariants === true,
-                variants: product.variants || [],
-                name: product.name,
-                price: product.price,
-                offerOriginalPrice: product.offerOriginalPrice,
-                offerPercent: product.offerPercent,
-                image: product.image,
-                quantity: 1
-            });
-            if (added !== true) return false;
-            this.showToast(`${product.name} agregado al carrito`, 'success');
-            return true;
-        }
+        const added = window.mvCart.addItem({
+            id: product.id,
+            dbId: product.dbId || null,
+            hasVariants: product.hasVariants === true,
+            variants: product.variants || [],
+            name: product.name,
+            price: product.price,
+            offerOriginalPrice: product.offerOriginalPrice,
+            offerPercent: product.offerPercent,
+            image: product.image,
+            quantity: 1
+        });
+        if (added !== true) return false;
+        this.showToast(`${product.name} agregado al carrito`, 'success');
+        return true;
     }
 
     showToast(message, type = 'info') {
