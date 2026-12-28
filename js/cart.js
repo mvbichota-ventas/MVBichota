@@ -552,7 +552,7 @@ class MVCart {
             const clickedInsideSidebar = eventPath.includes(this.sidebar) || this.sidebar.contains(e.target);
             const clickedCartButton = e.target instanceof Element && e.target.closest('.cart-btn');
             // El clic de agregar abre el panel dentro del mismo ciclo; no debe cerrarlo luego.
-            const addControls = '.product-card__cart-btn, .carousel-card__cart-btn, [data-detail-add], [data-offer-product]';
+            const addControls = '.product-card__cart-btn, .carousel-card__cart-btn, [data-detail-add], [data-offer-product], #comboPanelAddBtn, #selectorAddToCartBtn, #addToCartBtn';
             const clickedAddControl = eventPath.some(node =>
                 node instanceof Element && node.matches(addControls)
             );
