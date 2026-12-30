@@ -454,3 +454,177 @@ html[data-theme="dark"] .mv-product-detail-dialog .mv-detail-variant-picker>smal
 .mv-product-detail-dialog .mv-detail-hot-badge{display:inline-flex;align-items:center;justify-self:start;padding:5px 10px;border-radius:999px;background:#7a0c0c;color:#fff;font:800 11px/1 Inter,Arial,sans-serif;letter-spacing:.06em}
 .mv-product-detail-dialog .mv-detail-hot-badge[hidden]{display:none!important}
 html[data-theme="dark"] .mv-product-detail-dialog .mv-detail-hot-badge{background:#a52a35;color:#fff}
+
+
+/* =========================================================
+   MV Bichota — ficha móvil con compra siempre visible
+   Barra de compra separada del área de contenido desplazable.
+   ========================================================= */
+.mv-product-detail-dialog[open] {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    max-height: 100vh !important;
+    max-height: 100dvh !important;
+    inset: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+    z-index: 10050 !important;
+}
+.mv-product-detail-dialog[open] .mv-detail-shell {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    box-sizing: border-box;
+}
+.mv-product-detail-dialog[open] .mv-detail-topbar {
+    position: relative;
+    top: auto;
+    flex: 0 0 auto;
+    z-index: 20;
+}
+.mv-product-detail-dialog[open] .mv-detail-content {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 18px;
+}
+.mv-detail-buy-dock {
+    position: sticky;
+    bottom: 0;
+    left: 0;
+    z-index: 100;
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 10px 18px;
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+    border-top: 1px solid #eadede;
+    background: #fff;
+    box-shadow: 0 -5px 18px rgba(35,10,10,.12);
+    box-sizing: border-box;
+}
+.mv-detail-buy-dock:empty { display: none; }
+.mv-detail-buy-dock .mv-detail-buy {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 850px;
+    gap: 12px;
+    margin: 0;
+}
+.mv-detail-buy-dock .mv-detail-quantity { flex: 0 0 auto; }
+.mv-detail-buy-dock .mv-detail-add {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 48px;
+    background: #7a0c0c;
+    color: #fff;
+}
+.mv-detail-buy-dock .mv-detail-add:hover { background: #650909; }
+
+@media (max-width: 767px) {
+    .mv-product-detail-dialog[open] .mv-detail-topbar {
+        min-height: 48px;
+        padding: 6px 13px;
+    }
+    .mv-product-detail-dialog[open] .mv-detail-content {
+        padding: 0 0 14px;
+    }
+    .mv-product-detail-dialog[open] .mv-detail-product {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+    }
+    .mv-product-detail-dialog[open] .mv-detail-gallery {
+        width: 100%;
+        height: 200px;
+        min-height: 200px;
+        max-height: 200px;
+        aspect-ratio: auto;
+        border: 0;
+        border-radius: 0;
+        background: #fff;
+    }
+    .mv-product-detail-dialog[open] .mv-detail-gallery img {
+        width: 100%;
+        height: 100%;
+        max-height: 200px;
+        padding: 6px;
+        object-fit: contain;
+        box-sizing: border-box;
+    }
+    .mv-product-detail-dialog[open] .mv-detail-info {
+        width: 100%;
+        padding: 10px 15px 12px;
+        box-sizing: border-box;
+    }
+    .mv-product-detail-dialog[open] .mv-detail-info h2 {
+        margin-bottom: 7px;
+        font-size: 20px;
+        line-height: 1.25;
+    }
+    .mv-product-detail-dialog[open] .mv-detail-price {
+        gap: 7px;
+        margin-bottom: 7px;
+    }
+    .mv-product-detail-dialog[open] .mv-detail-price strong { font-size: 23px; }
+    .mv-product-detail-dialog[open] .mv-detail-availability { margin-bottom: 5px; }
+    .mv-product-detail-dialog[open] .mv-detail-unit { margin-bottom: 9px; }
+    .mv-product-detail-dialog[open] .mv-product-help { margin-top: 8px; }
+
+    .mv-detail-buy-dock {
+        position: sticky;
+        bottom: 0;
+        width: 100%;
+        min-height: 66px;
+        padding: 8px 12px;
+        padding-bottom: max(10px, env(safe-area-inset-bottom));
+        background: #fff;
+        border-top: 1px solid #eadede;
+        box-shadow: 0 -5px 18px rgba(35,10,10,.13);
+    }
+    .mv-detail-buy-dock .mv-detail-buy {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: center;
+        gap: 9px;
+    }
+    .mv-detail-buy-dock .mv-detail-quantity {
+        width: max-content;
+        min-width: 132px;
+        min-height: 46px;
+        height: 46px;
+    }
+    .mv-detail-buy-dock .mv-detail-quantity button { height: 40px; }
+    .mv-detail-buy-dock .mv-detail-add {
+        width: 100%;
+        min-width: 0;
+        min-height: 46px;
+        padding: 9px 8px;
+        border-radius: 10px;
+        font-size: 13px;
+        white-space: nowrap;
+    }
+}
+html[data-theme="dark"] .mv-detail-buy-dock {
+    background: #241b1e;
+    border-color: #594047;
+}
