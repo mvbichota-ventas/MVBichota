@@ -412,7 +412,16 @@
         dialog.id = 'mvProductDetailDialog';
         dialog.className = 'mv-product-detail-dialog';
         dialog.setAttribute('aria-label', 'Detalle del producto');
-        dialog.innerHTML = '<div class="mv-detail-shell"><header class="mv-detail-topbar"><button type="button" class="mv-detail-back" data-detail-close>← <span>Volver al catálogo</span></button><button type="button" class="mv-detail-close" data-detail-close aria-label="Cerrar">×</button></header><div class="mv-detail-content" id="mvDetailContent"></div></div>';
+        dialog.innerHTML = `
+            <div class="mv-detail-shell">
+                <header class="mv-detail-topbar">
+                    <button type="button" class="mv-detail-back" data-detail-close>← <span>Volver al catálogo</span></button>
+                    <button type="button" class="mv-detail-close" data-detail-close aria-label="Cerrar">×</button>
+                </header>
+                <div class="mv-detail-content" id="mvDetailContent"></div>
+                <div class="mv-detail-buy-dock" id="mvDetailBuyDock" aria-label="Controles de compra"></div>
+            </div>
+        `;
         dialog.addEventListener('close', () => {
             document.body.classList.remove('mv-detail-open');
         });
@@ -649,6 +658,12 @@
                 <button type="button" class="mv-detail-suggestion-add" data-detail-add="${escapeDetailHTML(item.id)}">${item.hasVariants ? 'Ver presentaciones' : 'Añadir'}</button>
               </article>`).join('') + '</div><span class="mv-detail-suggestions-hint" aria-hidden="true"><span class="mv-detail-suggestions-hint__arrow"><i data-lucide="chevron-right"></i></span></span></div>' : '<p class="mv-detail-no-suggestions">No hay artículos similares disponibles en este momento.</p>'}
           </section>`;
+        // Reubicar los controles originales en la barra inferior persistente.
+        // Se conserva un único selector y botón para mantener intacta la lógica del carrito.
+        const buyBar = content.querySelector('.mv-detail-buy');
+        const buyDock = dialog.querySelector('#mvDetailBuyDock');
+        if (buyBar && buyDock) buyDock.replaceChildren(buyBar);
+
         if (typeof lucide !== 'undefined') lucide.createIcons();
         const updateSuggestionHint = initSuggestionCarouselHint(dialog);
         if (!dialog.open) {
