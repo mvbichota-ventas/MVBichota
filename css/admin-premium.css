@@ -4,8 +4,13 @@
 body.admin-page{background:var(--mv-bg);color:var(--mv-ink)}
 .admin-shell{grid-template-columns:264px minmax(0,1fr);background:var(--mv-bg)}
 .sidebar{z-index:30;background:linear-gradient(165deg,var(--mv-wine) 0%,#61090e 58%,var(--mv-wine-deep) 100%);border:0;padding:28px 17px 20px;box-shadow:8px 0 30px rgba(48,8,10,.08)}
-.sidebar .brand{display:flex;align-items:center;gap:7px;padding:0 12px;color:#fff;font-size:27px;letter-spacing:-1.1px}
-.sidebar .brand span{color:#e4c77f}
+.sidebar .brand{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:4px 12px 0;color:#fff;text-align:center;text-decoration:none}
+.sidebar .brand .admin-brand-logo{display:block;width:118px;height:118px;max-width:100%;object-fit:contain;border-radius:16px;background:rgba(255,255,255,.96);padding:7px;box-shadow:0 8px 22px rgba(25,0,0,.2)}
+.sidebar .brand .brand-name{color:#f6e5c2;font-size:23px;font-weight:750;letter-spacing:-.6px;line-height:1.1}
+.topbar-calendar-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:8px 13px;border:1px solid #ddcda9;border-radius:10px;background:#fff;color:var(--mv-wine);font:700 12px inherit;white-space:nowrap;cursor:pointer;box-shadow:0 3px 10px #35100d0a;transition:background .16s,border-color .16s,transform .16s}
+.topbar-calendar-button:hover{background:#fbf5ea;border-color:var(--mv-gold);transform:translateY(-1px)}
+.topbar-calendar-button>span:first-child{font-size:16px;color:#9a7438}
+.topbar-calendar-button:focus-visible{outline:3px solid rgba(201,164,92,.65);outline-offset:2px}
 .sidebar .side-caption{margin:42px 12px 13px;color:#d9bda2;letter-spacing:2px}
 .sidebar nav{gap:5px}
 .sidebar .nav-item{position:relative;min-height:45px;padding:11px 13px;border:1px solid transparent;border-radius:11px;color:#f0dede;font-size:13px;gap:13px;transition:background .18s,border-color .18s,transform .18s}
@@ -101,7 +106,7 @@ body.admin-page{background:var(--mv-bg);color:var(--mv-ink)}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(201,164,92,.65);outline-offset:2px}
 html[data-theme="dark"] body.admin-page{background:#151111}
 html[data-theme="dark"] .sidebar{background:linear-gradient(165deg,#3f080c,#260609);border:0}
-html[data-theme="dark"] .topbar{background:rgba(31,23,22,.95);border-color:#493633}
+html[data-theme="dark"] .topbar{background:rgba(31,23,22,.95);border-color:#493633}\nhtml[data-theme="dark"] .topbar-calendar-button{background:#302522;border-color:#705b3d;color:#f0d8bd}\nhtml[data-theme="dark"] .sidebar .brand .admin-brand-logo{background:#fff}
 html[data-theme="dark"] .topbar h1,html[data-theme="dark"] .section-head h2,html[data-theme="dark"] .panel-heading h2,html[data-theme="dark"] .panel h2{color:#f7e9e5}
 html[data-theme="dark"] .dashboard-welcome{background:linear-gradient(115deg,#261b1a,#30221d);border-color:#574237}
 html[data-theme="dark"] .dashboard-welcome h2{color:#f5dfd0}
@@ -126,7 +131,7 @@ html[data-theme="dark"] .editor{background:#211a19;border-color:#493633;color:#f
  .topbar{height:78px;padding:12px 14px;gap:10px}
  .topbar h1{font-size:22px}
  .topbar-heading{min-width:0}
- .user-pill{max-width:118px;padding:7px 9px;font-size:10px}
+ .user-pill{max-width:118px;padding:7px 9px;font-size:10px}\n .topbar-calendar-button{min-height:36px;padding:7px 9px;gap:5px;font-size:10px}\n .topbar-calendar-button>span:first-child{font-size:14px}\n .sidebar .brand .admin-brand-logo{width:104px;height:104px}
  .admin-page .topbar .theme-toggle{width:38px;min-height:38px;padding:6px}
  .view{padding:17px 13px 34px}
  .admin-global-search{width:calc(100% - 26px);margin:12px 13px 0}
