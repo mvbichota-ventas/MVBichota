@@ -157,3 +157,9 @@ html[data-theme="dark"] .top-calendar-btn{background:#382824;border-color:#72583
 html[data-theme="dark"] .top-calendar-btn>span:first-child{color:#e8c77d}
 @media(max-width:700px){.top-calendar-btn{min-height:38px;padding:7px 9px;gap:5px;font-size:10px}.top-calendar-btn>span:first-child{font-size:16px}}
 @media(max-width:390px){.top-calendar-label{display:none}.top-calendar-btn{width:38px;padding:6px}}
+
+/* Logo oficial encima del nombre en la barra lateral del administrador */
+.sidebar .brand{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:0 8px;text-align:center}
+.sidebar .brand .admin-brand-logo{display:block;width:104px;height:104px;max-width:100%;object-fit:contain;object-position:center}
+.sidebar .brand .admin-brand-title{display:block;color:#fff;font-size:25px;font-weight:750;letter-spacing:-.8px;line-height:1.1}
+@media(max-width:700px){.sidebar .brand .admin-brand-logo{width:92px;height:92px}.sidebar .brand .admin-brand-title{font-size:23px}}
