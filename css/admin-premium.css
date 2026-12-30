@@ -147,3 +147,13 @@ html[data-theme="dark"] .editor{background:#211a19;border-color:#493633;color:#f
  .dashboard-footnote{line-height:1.5}
 }
 @media(max-width:380px){.stats-grid{grid-template-columns:1fr}.stat-card{min-height:112px}}
+
+/* Acceso directo al calendario desde la barra superior */
+.top-calendar-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:8px 13px;border:1px solid #dfcda7;border-radius:999px;background:linear-gradient(135deg,#fffaf0,#f5ead5);color:#741014;font-size:12px;font-weight:750;white-space:nowrap;box-shadow:0 3px 10px rgba(70,30,20,.06);cursor:pointer;transition:transform .16s,background .16s,border-color .16s}
+.top-calendar-btn>span:first-child{font-size:18px;color:#9a702d;line-height:1}
+.top-calendar-btn:hover{transform:translateY(-1px);border-color:#c9a45c;background:#f6e8ca}
+.top-calendar-btn:focus-visible{outline:3px solid rgba(201,164,92,.55);outline-offset:2px}
+html[data-theme="dark"] .top-calendar-btn{background:#382824;border-color:#72583d;color:#f2dfb5}
+html[data-theme="dark"] .top-calendar-btn>span:first-child{color:#e8c77d}
+@media(max-width:700px){.top-calendar-btn{min-height:38px;padding:7px 9px;gap:5px;font-size:10px}.top-calendar-btn>span:first-child{font-size:16px}}
+@media(max-width:390px){.top-calendar-label{display:none}.top-calendar-btn{width:38px;padding:6px}}
